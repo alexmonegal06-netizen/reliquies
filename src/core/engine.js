@@ -1,0 +1,30 @@
+import * as THREE from 'three';
+import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
+export const PROFILES={
+  rendiment:{name:'Rendiment',dpr:1.1,min:.75,shadow:0,bloom:false,part:700,lights:0,env:64,detail:0,fps:60,msaa:0},
+  equilibrat:{name:'Equilibrat',dpr:1.5,min:.85,shadow:1024,bloom:true,part:1400,lights:1,env:128,detail:1,fps:60,msaa:2},
+  qualitat:{name:'Qualitat',dpr:2,min:1,shadow:2048,bloom:true,part:2600,lights:2,env:256,detail:1,fps:60,msaa:4},
+};
+export class Engine{
+  constructor(canvas,profile){
+    this.q=PROFILES[profile]||PROFILES.equilibrat;this.qn=profile;
+    const r=this.r=new THREE.WebGLRenderer({canvas,antialias:!this.q.bloom,powerPreference:'high-performance',stencil:false});
+    r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=this.q.shadow>0;r.shadowMap.type=THREE.PCFShadowMap;
+    this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(60,1,.12,900);
+    this.fill=new THREE.DirectionalLight(0xdfe8ff,.7);this.scene.add(this.fill,this.fill.target);this.scale=1;this.acc=0;this.n=0;this.lost=false;
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;this.onLost&&this.onLost();});
+    this.mkComp();
+    this.resize();addEventListener('resize',()=>this.resize());addEventListener('orientationchange',()=>setTimeout(()=>this.resize(),250));
+  }
+  setProfile(n){if(!PROFILES[n]||n===this.qn)return;this.q=PROFILES[n];this.qn=n;this.scale=1;this.r.shadowMap.enabled=this.q.shadow>0;this.comp?.dispose();this.comp=null;this.mkComp();this.resize();}
+  mkComp(){const r=this.r;if(this.q.bloom){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:this.q.msaa});const c=this.comp=new EffectComposer(r,rt);c.addPass(new RenderPass(this.scene,this.cam));this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.32,.5,1.0);c.addPass(this.bloom);c.addPass(new OutputPass());}}
+  resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;const p=Math.min(devicePixelRatio||1,this.q.dpr)*this.scale;this.r.setPixelRatio(p);this.r.setSize(w,h,false);
+    if(this.comp){this.comp.setPixelRatio(p);this.comp.setSize(w,h);this.bloom.setSize(w*p*.5,h*p*.5);}
+    this.cam.aspect=w/h;this.cam.updateProjectionMatrix();}
+  // resolució dinàmica segons el temps real de fotograma
+  adapt(ms){if(ms>200)return;this.acc+=ms;this.n++;if(this.n<90)return;const a=this.acc/this.n;this.acc=this.n=0;this.fps=1000/a;let s=this.scale;if(a>21)s*=.88;else if(a<17.4&&s<1)s*=1.06;s=Math.max(this.q.min/Math.min(devicePixelRatio||1,this.q.dpr)*.8,Math.min(1,s));if(Math.abs(s-this.scale)>.02){this.scale=s;this.resize();}}
+  render(){if(this.lost)return;const sm=this.r.shadowMap;if(this.q.shadow&&this.q.shadow<2000){sm.autoUpdate=false;this.fr=(this.fr||0)+1;if(this.fr%2)sm.needsUpdate=true;}else sm.autoUpdate=true;this.fill.position.copy(this.cam.position);this.cam.getWorldDirection(this.fill.target.position).add(this.cam.position);if(this.comp)this.comp.render();else this.r.render(this.scene,this.cam);}
+}
