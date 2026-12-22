@@ -3,13 +3,15 @@ import {clamp,rand,pick} from './util.js';
 const mtof=m=>440*2**((m-69)/12);
 export class Audio{
   constructor(opt){this.o=opt;this.last={};this.int=0;this.tint=0;this.mood='menu';this.motif=[0,7,10,12,10,7,5,7];this.root=45;this.step=0;}
-  unlock(){if(this.c){if(this.c.state!=='running')this.c.resume().catch(()=>{});return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
+  // tot es construeix durant la càrrega; el primer toc només ha de despertar-lo
+  unlock(){if(!this.c)this.prep();const c=this.c;if(!c)return;if(!this.tm){this.vol();this.next=c.currentTime+.1;this.tm=setInterval(()=>this.sched(),60);}if(c.state!=='running')c.resume().catch(()=>{});}
+  prep(){if(this.c)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
     const c=this.c=new AC();const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;cp.connect(c.destination);this.sb=c.createGain();this.mb=c.createGain();this.sb.connect(cp);this.mb.connect(cp);
     const n=c.sampleRate*2.2|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}this.rv=c.createConvolver();this.rv.buffer=b;const rg=c.createGain();rg.gain.value=.5;this.rv.connect(rg);rg.connect(cp);this.ms=c.createGain();this.ms.gain.value=.45;this.ms.connect(this.rv);this.mb.connect(this.ms);this.sr=c.createGain();this.sr.gain.value=.16;this.sb.connect(this.sr);this.sr.connect(this.rv);
-    const nb=this.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.vol();this.next=c.currentTime+.1;this.tm=setInterval(()=>this.sched(),60);c.resume().catch(()=>{});}
+    const nb=this.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.vol();}
   vol(){if(!this.c)return;this.sb.gain.value=this.o.sfx*.9;this.mb.gain.value=this.o.mus*.55;}
   duck(k){if(!this.c||!this.mb)return;const g=this.mb.gain,t=this.c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(this.o.mus*.55*k,t,.12);}
-  pause(p){if(!this.c)return;p?this.c.suspend().catch(()=>{}):this.c.resume().catch(()=>{});}
+  pause(p){if(!this.c||!this.tm)return;p?this.c.suspend().catch(()=>{}):this.c.resume().catch(()=>{});}
   N(out,t,dur,g,type,f0,f1,q=1,at=.003){const c=this.c,s=c.createBufferSource(),f=c.createBiquadFilter(),a=c.createGain();s.buffer=this.nb;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+at);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(out);s.start(t,rand(1.5));s.stop(t+dur+.02);}
   T(out,t,dur,g,type,f0,f1,at=.003){const c=this.c,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(15,f1||f0),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+at);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(out);o.start(t);o.stop(t+dur+.02);}
   play(n,v=1,pan=0){const c=this.c;if(!c||c.state!=='running'||this.o.sfx<=0||v<.02)return;const t=c.currentTime,l=this.last[n]||0;if(t-l<.04)return;this.last[n]=t;const g=c.createGain();g.gain.value=v;let out=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(this.sb);}else g.connect(this.sb);

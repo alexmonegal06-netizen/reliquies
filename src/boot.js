@@ -13,7 +13,7 @@ const msg=(t,d)=>{const e=document.createElement('div');e.className='box';e.inne
 try{G=new Game(cv,save,snd,inp);}catch(e){console.error(e);msg('No s’ha pogut obrir el motor 3D','Cal un navegador amb WebGL 2 (Safari 15 o posterior).');}
 if(G){
   const ui=new UI(G,document.getElementById('ui'));window.G=G;if(DEV)window.view=view;
-  ui.load({title:'Relíquies',camp:0},async()=>{G.toMenu();ui.title();if(TOUCH){CFG.face=560;CFG.near=6;}await Promise.race([G.menuReady(),new Promise(r=>setTimeout(r,9000))]);if(view.rot)setTimeout(()=>ui.toast('Gira el dispositiu: es juga en horitzontal'),500);}).catch(e=>{console.error(e);});
+  ui.load({title:'Relíquies',camp:0},async()=>{G.toMenu();ui.title();if(TOUCH){CFG.face=560;CFG.near=6;}try{G.audio.prep();}catch(e){G.audio.c=null;}await Promise.race([G.menuReady(),new Promise(r=>setTimeout(r,9000))]);if(view.rot)setTimeout(()=>ui.toast('Gira el dispositiu: es juga en horitzontal'),500);}).catch(e=>{console.error(e);});
   G.eng.onLost=()=>msg('Safari ha aturat els gràfics','El dispositiu s’ha quedat sense memòria gràfica. El progrés està desat. Prova el perfil Rendiment.');
   for(const e of['pointerdown','keydown','touchend'])addEventListener(e,()=>snd.unlock(),{passive:true});
   document.addEventListener('touchstart',()=>{},{passive:true});
