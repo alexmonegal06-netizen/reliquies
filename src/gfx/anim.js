@@ -50,20 +50,28 @@ export const CLIPS={
  point:{k:K([0,{chest:[0,.3,0],uaR:[-1.5,.1,0],faR:[-.05,0,0]}],[1,{chest:[0,.3,0],uaR:[-1.5,.1,0],faR:[-.05,0,0]}])},
  talk:{k:K([0,{uaR:[-.5,0,-.2],faR:[-1.2,0,0]}],[.3,{uaR:[-.7,0,-.45],faR:[-1,0,0],chest:[0,.1,0]}],[.6,{uaR:[-.45,0,-.2],faR:[-1.5,0,0],head:[.08,0,0]}],[1,{uaR:[-.2,0,-.15],faR:[-.8,0,0]}])},
 };
+// Clips de cop: càrrega sostinguda, cop sec i rebot. El maluc acompanya el tors i el cap no perd l'enemic de vista.
+CLIPS.twist={flip:TAU,spin:TAU,k:K([0,{chest:[-.2,0,0],'ua*':[-.4,0,1.2],'fa*':[-.3,0,0],'th*':[-.5,0,.05],'sh*':[.7,0,0]}],[.4,{chest:[.1,0,0],'ua*':[-1.2,0,-.35],'fa*':[-1.9,0,0],'th*':[-.2,0,.03],'sh*':[.3,0,0]}],[.85,{chest:[-.25,0,0],'ua*':[.2,0,1.3],'fa*':[-.2,0,0],'th*':[.1,0,.1],'sh*':[.2,0,0]}])};
+CLIPS.layout={flip:-TAU,k:K([0,{chest:[-.4,0,0],'ua*':[-2.6,0,.5],'fa*':[-.2,0,0],'th*':[.3,0,.05],'sh*':[.2,0,0]}],[.45,{chest:[-.5,0,0],head:[-.4,0,0],'ua*':[-.2,0,1.5],'fa*':[-.1,0,0],thL:[.4,0,.05],shL:[.1,0,0],thR:[-.7,0,-.05],shR:[1.3,0,0]}],[.85,{chest:[.2,0,0],'ua*':[.3,0,1],'fa*':[-.4,0,0],'th*':[-.7,0,.15],'sh*':[1,0,0]}])};
+export const LIMB={punchR:'R',punchL:'L',hookR:'R',uppercut:'R',thrust:'R',swingR:'R',swingL:'R',upswing:'R',slam:'LR',spinAtk:'LR',clawR:'R',clawL:'L',claw2:'LR',kickR:'F',spinKick:'F',divekick:'F',stomp:'F',throwR:'R',throwL:'L'};
+for(const n in LIMB){const c=CLIPS[n];if(n==='spinAtk'||n==='divekick')continue;const kick=LIMB[n]==='F';const mod=(p,g)=>{const o={};for(const k in p)o[k]=[...p[k]];const y=(o.chest?.[1]||0);const h=o.hips||(o.hips=[0,0,0]);h[1]+=y*.5*g;if(o.chest)o.chest[1]=y*.8*g;if(!o.head)o.head=[0,0,0];o.head[1]-=y*1.05*g+(o.spine?.[1]||0);
+   for(const s of['L','R']){const t=o['th'+s];if(t&&!kick)t[1]-=y*.45*g;}for(const k of['uaL','uaR','faL','faR'])if(o[k])o[k][0]*=g>1?1.08:1;return o;};
+  const k=c.k,ts=k[1][0],w=mod(k[0][1],1.25),st=mod(k[1][1],1.12),n2=k.length>2?mod(k[k.length-1][1],.9):st;const mid=k.slice(2,-1).map(([t,p])=>[t,mod(p,1.12)]);
+  c.k=mid.length?[[0,w],...mid.length?[[ts,mod(k[1][1],1.2)]]:[],...mid,[Math.max(.9,k[k.length-1][0]),n2]]:[[0,w],[ts*.62,w],[ts,st],[ts+.14,st],[Math.max(.82,k[k.length-1][0]),n2]];c.hit=1;}
 const STY={ // postura d'espera per heroi
  def:{ua:[.05,0,.14],fa:[-.3,0,0],th:[-.08,0,.07],sh:[.14,0,0],lean:.03},voltar:{ua:[.05,0,.22],fa:[-.45,0,0],th:[-.05,0,.16],sh:[.1,0,0],lean:-.05},nexar:{ua:[.12,0,.24],fa:[-.35,0,0],th:[-.03,0,.12],sh:[.06,0,0],lean:-.03},
  aegis:{ua:[-.25,0,.18],fa:[-.9,0,0],th:[-.3,0,.12],sh:[.5,0,0],lean:.08},arcan:{ua:[-.35,0,.28],fa:[-1.2,0,0],th:[-.03,0,.05],sh:[.06,0,0],lean:-.02},vertex:{ua:[-.35,0,.35],fa:[-1.0,0,0],th:[-.75,0,.3],sh:[1.25,0,0],lean:.4},
  solara:{ua:[.12,0,.3],fa:[-.4,0,0],th:[-.02,0,.08],sh:[.05,0,0],lean:-.06},hawker:{ua:[-.1,0,.2],fa:[-.6,0,0],th:[-.2,0,.12],sh:[.35,0,0],lean:.08},ragnor:{ua:[-.3,0,.45],fa:[-.75,0,0],th:[-.5,0,.3],sh:[.8,0,0],lean:.42},ragnor_h:{ua:[0,0,.12],fa:[-.4,0,0],th:[-.05,0,.06],sh:[.1,0,0],lean:.08},
  noxar:{ua:[.1,0,.4],fa:[-.9,0,0],th:[-.55,0,.2],sh:[.95,0,0],lean:.3},grunt:{ua:[-.2,0,.2],fa:[-.8,0,0],th:[-.2,0,.12],sh:[.35,0,0],lean:.08},gun:{ua:[-.6,0,.05],fa:[-1.1,0,0],th:[-.2,0,.12],sh:[.35,0,0],lean:.05},heavy:{ua:[-.1,0,.42],fa:[-.55,0,0],th:[-.3,0,.22],sh:[.5,0,0],lean:.18},boss:{ua:[.05,0,.25],fa:[-.4,0,0],th:[-.02,0,.1],sh:[.05,0,0],lean:-.06}};
 export class Animator{
-  constructor(rig,style='def',type){this.r=rig;this.st=STY[style]||STY.def;this.sn=style;this.type=type||rig.look.anim||'biped';this.c=new Float32Array(48);this.g=new Float32Array(48);this.ph=Math.random()*6;this.t=Math.random()*9;this.y=0;this.clip=null;this.ct=0;this.cd=1;this.extra={flip:0,spin:0};this.lean=0;}
+  constructor(rig,style='def',type){this.r=rig;this.st=STY[style]||STY.def;this.sn=style;this.type=type||rig.look.anim||'biped';this.c=new Float32Array(48);this.vv=new Float32Array(48);this.g=new Float32Array(48);this.ph=Math.random()*6;this.t=Math.random()*9;this.y=0;this.clip=null;this.ct=0;this.cd=1;this.extra={flip:0,spin:0};this.lean=0;}
   play(name,dur=.5,hold=false){this.clip=CLIPS[name]||null;this.cn=name;this.ct=0;this.cd=dur;this.hold=hold;}
   stop(){this.clip=null;}
   set(b,x,y,z){const g=this.g,i=B[b]*3;g[i]=x;g[i+1]=y;g[i+2]=z;}
   // s: {speed,state,vy,turn}
   update(dt,s){
     const g=this.g,S=this.st,t=this.t+=dt;g.fill(0);let ry=0,k=13;const set=(b,x,y=0,z=0)=>this.set(b,x,y,z);const sp=s.speed||0,H=this.r.look.H||1;
-    const lr=(n,x,y,z)=>{set(n+'L',x,y,z);set(n+'R',x,-y,-z);};
+    const lr=(n,x,y=0,z=0)=>{set(n+'L',x,y,z);set(n+'R',x,-y,-z);};
     if(this.type==='core'){const b=this.r.bones;b[1].rotation.set(t*.7,t*.4,0);b[2].rotation.set(0,t*.9,t*.5);b[0].position.y=this.r.hipY+sin(t*1.5)*.08;b[3].rotation.set(sin(t)*.1,sin(t*.7)*.15,0);return;}
     const br=sin(t*1.8)*.03;
     const state=s.state||'ground';
@@ -75,8 +83,14 @@ export class Animator{
       if(pr>.5){if(this.sn==='voltar'){set('uaR',-2.95,0,.05);set('faR',-.1);set('uaL',.25,0,.2);set('faL',-.3);}else if(this.sn==='nexar'){lr('ua',.35,0,.28);lr('fa',-.1);lr('ha',.4);}else if(this.sn==='solara'){lr('ua',-2.9,0,.12);lr('fa',-.1);}else{lr('ua',.3,0,.75);lr('fa',-.5);}
         set('thL',.12+sin(t*2.3)*.04,0,.03);set('thR',.02,0,-.03);set('shL',.15);set('shR',.35);lr('ft',.7);}
       else{lr('ua',S.ua[0]-.1,0,S.ua[2]+.25+sin(t*1.7)*.05);lr('fa',S.fa[0]-.2);set('thL',-.35,0,.05);set('shL',.75);set('thR',.08,0,-.05);set('shR',.35);lr('ft',.5);}ry=sin(t*2)*.05;}
-    else if(state==='swing'){set('hips',.5-(s.vy||0)*.03);set('uaR',-3.0,0,.1);set('faR',-.1);set('uaL',.4,0,.7);set('faL',-.6);set('head',-.4);const q=clamp((s.vy||0)/12,-1,1);set('thL',-1.1+q*.5,0,.15);set('shL',1.3);set('thR',-.2+q*.4,0,-.1);set('shR',1.0);}
+    else if(state==='swing'){ // mà principal a la corda; baixa estirat, es recull a baix i xuta endavant en pujar
+      const q=clamp((s.vy||0)/13,-1,1),dn=max(0,-q),up=max(0,q),mid=1-abs(q),m=s.side?'L':'R',o=s.side?'R':'L',z=s.side?1:-1,w=sin(t*2.1)*.06;
+      set('ua'+m,-3.02,0,-z*.08);set('fa'+m,-.12-mid*.25);set('ha'+m,-.2);
+      set('ua'+o,-2.55*dn-.5*mid+.75*up,0,-z*(.12*dn+.85*mid+1.15*up));set('fa'+o,-.75*dn-.9*mid-.25*up);
+      set('hips',.1*dn-.12*mid-.5*up,z*(.35*up+.15*mid),w);set('spine',-.12*dn+.2*mid+.1*up);set('chest',-.3*dn+.22*mid-.15*up,z*.3*(up+mid*.5),0);set('head',-.2*dn-.25*mid+.25*up,-z*.35*up,0);
+      set('th'+o,.32*dn-1.25*mid-1.35*up,0,-z*.08);set('sh'+o,.35*dn+1.5*mid+.35*up);set('th'+m,.12*dn-.75*mid-.35*up,0,z*.06);set('sh'+m,.75*dn+1.55*mid+1.15*up);lr('ft',.65);k=11;}
     else if(state==='climb'){this.ph+=(s.climb||0)*dt*2.2;const p=this.ph;set('hips',.1);set('uaL',-2.3+.55*sin(p),0,.35);set('uaR',-2.3-.55*sin(p),0,-.35);lr('fa',-.7);set('thL',-1.0-.4*sin(p+PI),0,.55);set('thR',-1.0+.4*sin(p+PI),0,-.55);lr('sh',1.5);set('head',-.5);}
+    else if(state==='air'&&this.sn==='vertex'&&(s.vy||0)<-7){const d=smooth((-(s.vy||0)-7)/9),w=sin(t*11)*.04;set('hips',.35+1.15*d,0,this.lean);set('chest',-.15*d);set('head',-.3-.75*d);lr('ua',-.6+1.15*d+w,0,1.15-.7*d);lr('fa',-.55+.35*d);set('thL',-.7+.75*d,0,.06);set('shL',1-.7*d);set('thR',-.2+.25*d,0,-.06);set('shR',.9-.3*d);lr('ft',.6);}
     else if(state==='air'){const v=clamp((s.vy||0)/10,-1,1);lr('ua',-.3-(1-v)*.35,0,.6+(1-v)*.35);lr('fa',-.7);set('thL',-.9+v*.3,0,.1);set('shL',1.1);set('thR',-.1-v*.2,0,-.1);set('shR',.9);set('chest',.12-v*.15);if(this.type==='beast'){set('hips',.8);set('head',-.8);}}
     else{const a=clamp(sp/7.5),run=clamp((sp-3)/5);this.ph+=sp*dt*(1.55-.1*sp/9)/H*1.12;const p=this.ph,q=1-a;
       const am=a*(.55+.4*run);set('thL',S.th[0]*q-am*sin(p)-.12*run,0,S.th[2]*q+.03);set('thR',S.th[0]*q+am*sin(p)-.12*run,0,-S.th[2]*q-.03);
@@ -92,7 +106,13 @@ export class Animator{
       else{const w=clamp(u),ks=c.k;let i=0;while(i<ks.length-2&&w>ks[i+1][0])i++;const A=ks[i],Q=ks[Math.min(i+1,ks.length-1)],f=smooth((w-A[0])/Math.max(.001,Q[0]-A[0]));
         for(const n of new Set([...Object.keys(A[1]),...Object.keys(Q[1])])){const j=B[n]*3,a=A[1][n],b=Q[1][n];for(let m=0;m<3;m++){const x=a?a[m]:g[j+m],y=b?b[m]:g[j+m];g[j+m]=x+(y-x)*f;}}
         if(c.root)ry=c.root;if(c.flip)fl=c.flip*smooth(w/.9);if(c.spin)spn=c.spin*smooth(w/.85);k=Math.max(26,14/this.cd);}}
-    const e=1-Math.exp(-k*dt),cc=this.c,b=this.r.bones;for(let i=0;i<48;i++)cc[i]+=(g[i]-cc[i])*e;
+    // peus a terra: el cos baixa el que calgui segons les cames, i el peu que toca queda pla
+    if(this.type==='biped'&&state==='ground'&&(!this.clip||!this.clip.root&&!this.clip.flip)){const h=g[0],a1=h*.35+g[B.thL*3],a2=a1+g[B.shL*3],b1=h*.35+g[B.thR*3],b2=b1+g[B.shR*3];const dl=.43*cos(a1)*cos(g[B.thL*3+2])+.42*cos(a2),dr=.43*cos(b1)*cos(g[B.thR*3+2])+.42*cos(b2),mx=max(dl,dr);const run=this.clip?0:clamp((sp-3)/5);
+      ry=mx-.85+(this.clip?0:.05*run*abs(cos(this.ph)))+br*.1;for(const[n,d,a]of[['ftL',dl,a2],['ftR',dr,b2]]){const pl=clamp(1-(mx-d)*7),i=B[n]*3;g[i]=(-clamp(a,-.7,.9))*pl+g[i]*(1-pl)+.35*(1-pl);}}
+    const e=1-Math.exp(-k*dt),cc=this.c,vv=this.vv,b=this.r.bones,hit=c&&c.hit&&this.clip,q=clamp(.42/this.cd,.75,1.3);
+    // molla per canal: el tors obre el moviment i avantbraç, mà i cap arriben una mica després
+    for(let i=0;i<48;i++){const n=i/3|0;let w,z;if(hit){w=(n<3?50:n===3?30:n===4||n===7?46:n===5||n===8?40:n===6||n===9?26:40)*q;z=n===5||n===8||n===6||n===9?.55:.72;}else{w=k*(n===6||n===9?1.1:n===3?1.3:1.65);z=n===5||n===8||n===6||n===9?.72:.9;}
+      const N=Math.max(1,Math.ceil(dt*w/.45)),h=dt/N;let x=cc[i],v=vv[i];for(let j=0;j<N;j++){v+=((g[i]-x)*w*w-2*z*w*v)*h;x+=v*h;}if(x!==x){x=0;v=0;}cc[i]=x;vv[i]=v;}
     for(let i=0;i<16;i++)b[i].rotation.set(cc[i*3]+(i===0?fl:0),cc[i*3+1]+(i===0?spn:0),cc[i*3+2]);
     this.y+=(ry-this.y)*e;b[0].position.y=this.r.hipY+this.y;
   }

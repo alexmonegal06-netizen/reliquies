@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {V,clamp,damp,dampAng,rand,fwd,yawTo,angDiff,dist2} from '../core/util.js';
 import {makeRig} from '../gfx/body.js';
-import {Animator} from '../gfx/anim.js';
+import {Animator,LIMB} from '../gfx/anim.js';
+const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_m=new THREE.Matrix4(),_i=new THREE.Quaternion(),PV=new THREE.Vector3(0,1,0);
 const G0=24;
 export class Actor{
   constructor(G,o){this.G=G;this.id=o.id;this.name=o.name||'';this.team=o.team;this.pos=V().copy(o.pos||V());this.vel=V();this.want=V();this.yaw=o.yaw||0;this.maxHp=this.hp=o.hp||100;this.speed=o.speed||6;this.scale=o.scale||1;
@@ -22,7 +23,7 @@ export class Actor{
     if(this.dead||this.invT>0||this.G.freeze)return 0;
     d*=this.dr*(this.stunT>0&&this.stagMax?1.35:1);this.hp-=d;this.flashT=.12;this.lastHit=this.G.time;
     const G=this.G,col=o.color||src?.color||'#fff',p=o.at||this.c;
-    if(!o.quiet){G.fx.hit(p,col,o.heavy);G.sfx(o.heavy?'hitH':'hit',p);}
+    if(!o.quiet){G.fx.hit(p,col,o.heavy,src&&src.pos?this.pos.clone().sub(src.pos).setY(o.launch?1.5:.25).normalize():null,src?.id);G.sfx(o.heavy?'hitH':'hit',p);}
     G.number(this,d,o);
     if(src&&src.onDeal)src.onDeal(d,this,o);
     if(this.hp<=0){this.die(src,o);return d;}
@@ -53,8 +54,15 @@ export class Actor{
     if(this.pos.y<W.killY){this.pos.set(this.pos.x*.7,30,this.pos.z*.7);this.vel.set(0,0,0);}
     if(this.dead)this.deadT+=dt;}
   sync(dt,st){const g=this.rig?.grp;if(!g)return;g.position.copy(this.pos);const pv=g.rotation.y;g.rotation.y=dampAng(pv,this.yaw,16,dt||1);const tr=dt?angDiff(pv,this.yaw)/dt*.12:0;this.flashT=Math.max(0,this.flashT-dt);const u=this.rig.u,sp=Math.hypot(this.vel.x,this.vel.z);
-    const f=this.flashT>0?.55:0;u.uFlash.value.setRGB(f,f*(this.team==='hero'?.15:.8),f*(this.team==='hero'?.1:.7));u.uGhost.value=damp(u.uGhost.value,this.dead&&this.team!=='hero'?clamp(this.deadT-.6):this.ghost,6,dt||1);u.uWind.value=damp(u.uWind.value,clamp(sp/22),5,dt||1);
-    if(dt)this.an.update(dt,{speed:sp,vy:this.vel.y,turn:tr,state:st||(this.fly?'fly':this.ground?'ground':'air'),climb:this.climbV});}
+    const f=this.flashT>.05?.11:0;u.uFlash.value.setRGB(f,f*(this.team==='hero'?.15:.8),f*(this.team==='hero'?.1:.7));u.uGhost.value=damp(u.uGhost.value,this.dead&&this.team!=='hero'?clamp(this.deadT-.6):this.ghost,6,dt||1);u.uWind.value=damp(u.uWind.value,clamp(sp/22),5,dt||1);
+    if(dt)this.an.update(dt,{speed:sp,vy:this.vel.y,turn:tr,state:st||(this.fly?'fly':this.ground?'ground':'air'),climb:this.climbV,side:this.swS});
+    if(dt)this.tiltTo(dt);if(dt&&!this.G.fast)this.streak();}
+  // os en coordenades del món; (x,y,z) és un punt local de l'os
+  bone(i,y=0,z=0){const b=this.rig.bones[i];b.updateWorldMatrix(true,false);return V(0,y,z).applyMatrix4(b.matrixWorld);}
+  tiltTo(dt){const m=this.rig.mesh,u=this.tiltUp;if(!u&&!this.tl)return;if(u){this.tl=1;const f=V(this.vel.x,this.vel.y,this.vel.z);f.addScaledVector(u,-f.dot(u));if(f.lengthSq()<1)f.copy(fwd(this.yaw)).addScaledVector(u,-fwd(this.yaw).dot(u));f.normalize();const x=V().crossVectors(u,f);_m.makeBasis(x,u,f);_q.setFromRotationMatrix(_m);_q2.copy(this.rig.grp.quaternion).invert();_q.premultiply(_q2);}else _q.copy(_i);
+    m.quaternion.slerp(_q,1-Math.exp(-(u?8:7)*dt));if(!u&&m.quaternion.angleTo(_i)<.01){m.quaternion.identity();this.tl=0;}m.position.copy(PV).applyQuaternion(m.quaternion).negate().add(PV);}
+  streak(){const a=this.act,n=this.an.clip&&this.an.cn,l=n&&LIMB[n],u=this.an.ct,R=this.rb||={};const on=l&&u>.12&&u<.72&&(this.team==='hero'||this.type==='boss');
+    for(const s of['L','R','F']){const k=on&&(l===s||l==='LR'&&s!=='F');if(!k){R[s]=null;continue;}const w=s!=='F'&&this.rig.wp[s]?.visible!==false&&this.rig.wp[s],big=this.act?.ev?.length&&0;const p=s==='F'?this.bone(15,-.03,.08):this.bone(s==='L'?6:9,w?-.05:-.08,w&&this.id!=='noxar'?.5:0);if(!R[s])R[s]=this.G.fx.ribbon(this.color,(w?.34:s==='F'?.24:.19)*this.H);R[s].push(p);}}
   remove(){if(this.rig){this.G.scene.remove(this.rig.grp);this.rig.mat.dispose();this.rig.mesh.skeleton.dispose();this.rig=null;}this.gone=true;}
 }
 // Objecte de missió amb vida: generadors, presons de cristall, nuclis a defensar

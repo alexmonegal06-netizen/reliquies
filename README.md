@@ -30,7 +30,7 @@ El progrés es desa al navegador de cada dispositiu. Per passar-lo d'un a l'altr
 ## Desenvolupament
 - `npm install`, `npm run dev` (http://localhost:5178), `npm run build` (genera `dist`), `npm test`.
 - `src/core` motor, àudio, entrada, desat · `src/gfx` cossos, animació, efectes · `src/world` escenaris · `src/game` combat, herois, enemics, missions, cinemàtiques · `src/data` textos i números · `src/ui` HUD i menús.
-- `tools/bot.js` (només en desenvolupament): a la consola, `await bot('c1m1')` juga una missió sola, `await skills()` prova totes les habilitats, `await touch()` i `await mouse()` proven els controls, i `whole(['vertex','aegis'])`, `grid([['ciutat','dia'],['regne','']])` i `boom()` ensenyen personatges, escenaris i efectes.
+- `tools/bot.js` (només en desenvolupament): a la consola, `await bot('c1m1')` juga una missió sola, `await skills()` prova totes les habilitats, `await touch()` i `await mouse()` proven els controls, i `whole(['vertex','aegis'])`, `grid([['ciutat','dia'],['regne','']])` i `boom()` ensenyen personatges, escenaris i efectes; `multi([['aegis',2,4]])` i `swing()` ensenyen cops i balanceig fotograma a fotograma, i `limbs()` comprova que cap extremitat desaparegui.
 - La web compilada és a la branca `gh-pages`.
 
 ## Límits coneguts
