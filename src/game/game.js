@@ -10,6 +10,7 @@ import {Hero,newCtl} from './hero.js';
 import {Enemy,Boss} from './enemy.js';
 import {Mission} from './mission.js';
 import {Cine} from './cine.js';
+import {Style} from './style.js';
 import {HEROES,HERO_IDS,PAIRS} from '../data/heroes.js';
 import {HERO_LOOKS,ENEMY_LOOKS,BOSS_LOOKS} from '../data/looks.js';
 import {BOSSES} from '../data/enemies.js';
@@ -20,7 +21,7 @@ export class Game{
     this.save=save;this.audio=audio;this.input=input;this.eng=new Engine(canvas,save.d.opt.gfx);this.scene=this.eng.scene;this.fx=new FX(this.eng,this.scene);this.fx.focus=()=>this.hero&&!this.hero.dead?this.hero.c:null;this.time=0;this.state='menu';
     this.reset();this.camYaw=0;this.camPitch=.22;this.camD=5;this.camP=V(0,5,-8);this.camF=V();this.fov=60;this.lookT=9;this.ts=1;this.slowT=0;this.stopT=0;this.auto=false;this.freeze=false;this.rockM=new THREE.MeshStandardMaterial({color:'#7a6a60',roughness:.9,emissive:'#ff5a1a',emissiveIntensity:.18});
   }
-  reset(){for(const a of[...(this.team||[]),...(this.enemies||[]),...(this.structs||[]),...(this.decoys||[])])a.remove();for(const p of this.projs||[])this.killProj(p);for(const p of this.pick||[])this.fx.kill(p.e);this.team=[];this.enemies=[];this.structs=[];this.decoys=[];this.projs=[];this.fields=[];this.timers=[];this.pick=[];this.threats=[];this.hero=null;this.link=0;this.comboN=0;this.comboT=0;this.usedInstant=false;this.lvK={hp:1,dmg:1,bhp:1};this.fx?.clear();this.boss=null;this.stage=null;}
+  reset(){this.style?this.style.reset():this.style=new Style(this);for(const a of[...(this.team||[]),...(this.enemies||[]),...(this.structs||[]),...(this.decoys||[])])a.remove();for(const p of this.projs||[])this.killProj(p);for(const p of this.pick||[])this.fx.kill(p.e);this.team=[];this.enemies=[];this.structs=[];this.decoys=[];this.projs=[];this.fields=[];this.timers=[];this.pick=[];this.threats=[];this.hero=null;this.link=0;this.comboN=0;this.comboT=0;this.usedInstant=false;this.lvK={hp:1,dmg:1,bhp:1};this.fx?.clear();this.boss=null;this.stage=null;}
   level(id,variant){if(this.world&&this.world.id===id&&this.world.variant===(variant||'')&&!this.worldDirty)return;this.world?.dispose();this.world=new World(this.eng,this.fx,id,variant||'');this.fx.gy=p=>this.world.ground(p.x,p.z,p.y+.5);this.worldDirty=false;this.eng.r.compile(this.scene,this.eng.cam);}
   relic(id){const d=this.curDef;return!!d&&d.camp!==1&&this.save.d.relics.includes(id);}
   sfx(n,p){let v=1,pan=0;if(p&&this.state==='play'){const c=this.eng.cam,d=c.position.distanceTo(p);v=clamp(1.15-d/55)**1.5;_v.copy(p).sub(c.position).applyQuaternion(_q.copy(c.quaternion).invert());pan=clamp(_v.x/(d+4))*.7+Math.min(0,_v.x/(d+4))*.7;}if(!this.fast)this.audio.play(n,v,pan);}
@@ -88,6 +89,7 @@ export class Game{
     if(a.stat){this.mission?.onStruct(a);return;}
     this.sfx('boom',a.pos);const xp=a.xp||10;this.mission&&(this.mission.xp+=xp);this.fx.burst(a.c,a.color,14,7,.7,.28);if(Math.random()<.2)this.spawnPickup('hp',a.c);if(Math.random()<.25)this.spawnPickup('en',a.c);if(Math.random()<.35)this.spawnPickup('frag',a.c);
     if(this.cry&&a.type!=='boss'){const p=a.c;this.fx.warn(a.pos,2.6,.7,'#7fe6ff');this.after(.7,()=>{this.fx.blast(p,'#9aeaff',3);this.sfx('slash',p);for(const h of this.foes({team:'enemy'}))if(h.pos.distanceTo(p)<3.2)h.hurt(6*this.lvK.dmg,null,{knock:5});});}
+    if(a!==this.boss&&!this.boss&&this.state==='play'&&this.team.some(h=>h===src)&&(this.xpN=(this.xpN||0)+1)>2&&!this.mission?.q?.length&&!this.enemies.some(e=>e!==a&&!e.dead&&e.aggro)){this.xpN=0;this.slowmo(.28,.5);this.fx.ring(a.pos,a.color,7,.5);this.fx.shake=Math.max(this.fx.shake,.35);}
     if(a===this.boss){this.boss=null;this.slowmo(.18,1.6);this.fx.explode(a.c,a.color,10);this.sfx('nova',a.pos);this.flash('#fff',.4);this.projs.forEach(p=>{if(p.src.team==='enemy')p.dead=true;});for(const e of this.enemies)if(e!==a&&!e.dead)e.hurt(9999,null,{quiet:1});}}
   // ------- herois -------
   addHero(id,pos){const h=new Hero(this,id,pos,this.save.d.heroes[id]);this.team.push(h);h.pos.y=this.world.ground(pos.x,pos.z,pos.y+3);h.sync(0);return h;}
@@ -117,7 +119,7 @@ export class Game{
     this.time+=dt;const T=this.timers;for(let i=0;i<T.length;i++)T[i].t-=dt;for(let i=0;i<T.length;i++)if(T[i].t<=0){const t=T.splice(i--,1)[0];t.fn();}
     for(let i=this.fields.length-1;i>=0;i--){const f=this.fields[i];if(f.own&&f.own.dead)f.t=0;f.t-=dt;if(f.t>0)f.up&&f.up(dt,f);if(f.t<=0){this.fields.splice(i,1);f.end&&f.end(f);}}
     for(let i=this.threats.length-1;i>=0;i--)if((this.threats[i].t-=dt)<=0||this.threats[i].s.stunT>0||this.threats[i].s.dead)this.threats.splice(i,1);
-    if(this.comboT>0){this.comboT-=dt;if(this.comboT<=0)this.comboN=0;}
+    if(this.comboT>0){this.comboT-=dt;if(this.comboT<=0)this.comboN=0;}this.style.up(dt);
     const cin=!!this.cine;this.freeze=cin;const goal=this.auto&&this.mission?this.mission.goal():null;
     const td=a=>{let k=1;for(const f of this.fields)if(f.slow&&f.team===a.team&&f.p.distanceTo(a.pos)<f.R)k=Math.min(k,a.stagMax>300?.5+f.slow*.5:f.slow);return dt*k;};
     for(const h of[...this.team]){const d=td(h);if(cin){h.want.set(0,0,0);h.vel.x*=.8;h.vel.z*=.8;h.baseUpdate(d);}else{if(h!==this.hero||this.auto)h.think(d,h===this.hero?goal:null);h.update(d);}h.sync(d,cin?null:h.st);}

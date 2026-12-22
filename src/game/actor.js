@@ -27,7 +27,7 @@ export class Actor{
     G.number(this,d,o);
     if(src&&src.onDeal)src.onDeal(d,this,o);
     if(this.hp<=0){this.die(src,o);return d;}
-    if(this.stagMax){this.stag+=(o.st??d*(o.heavy?1.4:1));if(this.stag>=this.stagMax&&this.stunT<=0){this.stag=0;this.cancel();this.stunT=o.boss||3.6;this.an.play('stun',3.4,true);G.sfx('break',p);G.fx.ring(this.pos,'#ffe27a',7,.6);G.say('Trencat!',this,'#ffe27a');this.onBreak&&this.onBreak();}return d;}
+    if(this.stagMax){this.stag+=(o.st??d*(o.heavy?1.4:1));if(this.stag>=this.stagMax&&this.stunT<=0){this.stag=0;this.fin=0;this.cancel();this.stunT=o.boss||3.6;this.an.play('stun',3.4,true);G.sfx('break',p);G.fx.ring(this.pos,'#ffe27a',7,.6);G.say('Trencat!',this,'#ffe27a');this.onBreak&&this.onBreak();}return d;}
     const lvl=o.heavy||o.launch||(o.stun||0)>.6?2:1;
     if(lvl>this.poise&&!(this.act?.sup)){this.cancel();const dir=src?V(this.pos.x-src.pos.x,0,this.pos.z-src.pos.z).normalize():V();const k=(o.knock??2.5)/Math.sqrt(this.H);this.vel.x=dir.x*k;this.vel.z=dir.z*k;
       if(o.launch){this.vel.y=o.launch/Math.sqrt(this.H);this.ground=false;this.airT=.01;this.stunT=Math.max(this.stunT,1.1);this.an.play('air',1,true);}
