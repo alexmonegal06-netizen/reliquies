@@ -6,7 +6,8 @@ const to=(a,b)=>b.clone().sub(a).normalize();
 const aimDir=(h,t,from)=>t?to(from,t.c):h.aimVec();
 export const AMMO=[['Explosiva','#ff7a2a'],['Elèctrica','#7fdcff'],['Rastrejadora','#ff5ad8'],['Immobilitzadora','#9affc0']];
 export const CONF=[['Assalt','#ff6a1f'],['Bastió','#4aa8ff'],['Ràfega','#b9ff3a']];
-export function shoot(h,G,kind,t,m){const p=h.hand(kind%2?.3:-.3,.8,.72),d=h.D(m),a=aimDir(h,t,p),P=o=>G.proj({src:h,pos:p.clone(),dir:a,speed:46,dmg:d,color:h.color,size:.16,life:1.1,...o});
+export const SHOT2={};
+export function shoot(h,G,kind,t,m){if(SHOT2[kind]){const p=h.hand(kind%2?.3:-.3,.8,.72);G.fx.burst(p,h.color,4,3,.2,.18);SHOT2[kind](h,G,t,m,p,aimDir(h,t,p));return;}const p=h.hand(kind%2?.3:-.3,.8,.72),d=h.D(m),a=aimDir(h,t,p),P=o=>G.proj({src:h,pos:p.clone(),dir:a,speed:46,dmg:d,color:h.color,size:.16,life:1.1,...o});
   G.fx.burst(p,h.color,4,3,.2,.18);
   if(kind===1){G.sfx('zap',p);P({});}
   else if(kind===2){G.sfx('zap',p);for(const s of[-.3,.3])G.proj({src:h,pos:h.hand(s,.8,.72),dir:a,speed:46,dmg:d*.6,color:h.color,size:.2,life:1.1});}

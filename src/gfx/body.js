@@ -64,12 +64,14 @@ const HC=[0,1.725,.008];
 export function headPt(P,dx,dy,dz,k=1,face=1){let x=dx*.088,y=dy*.122,z=dz*.104;if(dy<0){const t=-dy;x*=1-.34*t*t;z=z*(1-.18*t)+.014*t;}
   if(dz>0&&face){z+=.024*gs(dx,.1)*gs(dy+.12,.15)*face;z-=.013*gs(Math.abs(dx)-.36,.13)*gs(dy-.06,.1)*face;z+=.006*gs(dy-.24,.08)*face;z+=.005*gs(dx,.2)*gs(dy+.5,.06)*face;}
   const s=P.head*k;return[HC[0]+x*s,HC[1]+y*s+(P.head-1)*.09,HC[2]+z*s];}
+// proporcions de superheroi: espatlla i pit amples, cintura estreta, braços i coll forts, cap una mica més petit
+export function heroP(look){const P={...DP,...look.P};P.vt=0;if(look.head?.build&&!look.beast){const F=P.fem;P.vt=F?.55:1;P.sw*=F?1.045:1.075;P.arm*=F?1.05:1.13;P.hip*=F?1:.97;P.neck*=F?1.14:1.16;P.leg*=1.02;}return P;}
 export function buildBody(look,mats,q=1,far=1){
-  const P={...DP,...look.P},G=new GB(mats),S=([.6,1.05,1.35][q|0]||1)*(look.lod||1)*far;G.P=P;G.S=S;G.cls=!!look.head?.build;if(G.cls&&!look.beast)P.head*=1.075; // herois: pell i cabell tenen acabat propi al shader
+  const P=heroP(look),G=new GB(mats),S=([.6,1.05,1.35][q|0]||1)*(look.lod||1)*far;G.P=P;G.S=S;G.cls=!!look.head?.build;if(G.cls&&!look.beast)P.head*=1.02; // herois: pell i cabell tenen acabat propi al shader
   const zt=look.zt||(()=>'main'),za=look.za||(()=>'main'),zl=look.zl||(()=>'main');
   if(!look.noBody){
   const c=P.chest,w=P.waist,h=P.hip,F=P.fem;
-  const nk=G.cls?Math.min(P.neck,1.04):P.neck;const T=[[.86,.03,.03],[.885,.1*h,.085*h],[.94,(F?.158:.146)*h,.106*h],[1.0,(F?.162:.149)*h,.108*h],[1.08,(F?.138:.139)*w,.096*w],[1.15,(F?.13:.139)*w,.092*w],[1.25,(F?.15:.164)*(c+w)/2,.104*(c+w)/2],[1.35,(F?.176:.194)*c,.122*c],[1.43,(F?.184:.2)*c,.12*c],[1.49,(F?.155:.176)*c,.096*c],...(G.cls?[[1.525,(F?.104:.134)*(nk+c)/2,.082*nk],[1.556,(F?.066:.088)*nk,.071*nk],[1.592,(F?.054:.071)*nk,.062*nk]]:[[1.535,(F?.085:.115)*(P.neck+c)/2,.076*P.neck],[1.575,(F?.055:.066)*P.neck,.062*P.neck]]),[1.66,(F?.052:.058)*nk,.058*nk]];
+  const nk=G.cls?Math.min(P.neck,1.16):P.neck,vt=P.vt,vc=1+.085*vt,vw=1-.055*vt;const T=[[.86,.03,.03],[.885,.1*h,.085*h],[.94,(F?.158:.146)*h,.106*h],[1.0,(F?.162:.149)*h,.108*h],[1.08,(F?.138:.139)*w*vw,.096*w],[1.15,(F?.13:.139)*w*vw,.092*w],[1.25,(F?.15:.164)*(c+w)/2,.104*(c+w)/2],[1.35,(F?.176:.194)*c*vc,.122*c],[1.43,(F?.184:.2)*c*vc,.12*c],[1.49,(F?.162:.18)*c*vc,.096*c],...(G.cls?[[1.525,(F?.116:.142)*(nk+c)/2,.082*nk],[1.556,(F?.075:.096)*nk,.071*nk],[1.592,(F?.056:.073)*nk,.061*nk]]:[[1.535,(F?.085:.115)*(P.neck+c)/2,.076*P.neck],[1.575,(F?.055:.066)*P.neck,.062*P.neck]]),[1.66,(F?.052:.058)*nk,.058*nk]];
   const HR=G.cls,M=HR?1.5:1,nu=Math.round((HR?48:38)*S/2)*2,nv=Math.round((HR?60:46)*S);
   // punt del tors: a = angle (0 davant, + cap a +x), h = separació de la pell
   const torso=(a,y,row,h=0)=>{const[,rx,rz]=row||interp(T,rowV(T,y)),aa=Math.abs(a);let k=1;
@@ -137,19 +139,19 @@ export function buildBody(look,mats,q=1,far=1){
 }
 export const U={time:{value:0}};
 export function charMaterial(two=false,u0=null){
-  const u=u0||{uFlash:{value:new THREE.Color(0,0,0)},uCry:{value:0},uGhost:{value:0},uHero:{value:0},uGlow:{value:1},uWind:{value:0},uRim:{value:new THREE.Color(.3,.38,.5)},uCrk:{value:new THREE.Color(1,.35,.1)},uTime:U.time};
+  const u=u0||{uFlash:{value:new THREE.Color(0,0,0)},uCry:{value:0},uGhost:{value:0},uHero:{value:0},uGlow:{value:1},uWind:{value:0},uRim:{value:new THREE.Color(.3,.38,.5)},uCrk:{value:new THREE.Color(1,.35,.1)},uTime:U.time,uAu:{value:new THREE.Color(0,0,0)},uLn:{value:new THREE.Color(0,0,0)}};
   const m=new THREE.MeshStandardMaterial({vertexColors:true,side:two?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:1.15});m.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aM;attribute float aO;varying float vO;varying vec4 vM;varying vec3 vR;uniform float uTime,uWind;')
      .replace('#include <begin_vertex>',`#include <begin_vertex>
      vM=aM;vO=aO;vR=position;if(aM.w>0.001){float f=aM.w;transformed.z-=f*(.06+uWind*.75)+f*.07*sin(uTime*(4.+uWind*6.)+position.y*5.+position.x*3.);transformed.y+=f*uWind*.42;transformed.x+=f*.05*sin(uTime*3.1+position.y*4.);}`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vM;varying float vO;varying vec3 vR;uniform vec3 uFlash,uRim,uCrk;float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}uniform float uHero,uCry,uGhost,uGlow,uTime;')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vM;varying float vO;varying vec3 vR;uniform vec3 uFlash,uRim,uCrk,uAu,uLn;float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}uniform float uHero,uCry,uGhost,uGlow,uTime;')
      .replace('#include <color_fragment>',`#include <color_fragment>
      if(uGhost>0.){vec2 gp=floor(mod(gl_FragCoord.xy,4.));float th=mod(gp.x*5.+gp.y*7.+gp.x*gp.y*3.,16.)/16.;if(th<uGhost)discard;}
      float mk=floor(vM.x+.001),rgh=vM.x-mk,isH=step(.5,mk)*step(mk,1.5),isS=step(1.5,mk);vec3 pr=vR*vec3(420.);float wf=clamp(1.-length(fwidth(pr))*.45,0.,1.);float wv=sin(pr.x+pr.y)*sin(pr.y-pr.x+pr.z)*wf;float met=step(.5,vM.y),clo=(1.-met)*(1.-isH-isS)*smoothstep(.5,.66,rgh)*step(0.,vM.z)*step(vM.z,.01);vec2 hp=vec2(atan(vR.x,vR.z+.02)*7.+vR.x*22.,vR.y*46.);vec2 hs=vec2(1.,1.732),h1=mod(hp,hs)-hs*.5,h2=mod(hp+hs*.5,hs)-hs*.5,hg=dot(h1,h1)<dot(h2,h2)?h1:h2;float hx=smoothstep(.5,.38,max(abs(hg.x),dot(abs(hg),vec2(.5,.866))));float hw=clo*clamp(1.4-length(fwidth(hp))*1.6,0.,1.);hx=mix(1.,hx,hw);float n1=vn(vR*vec3(17.,26.,17.)),n2=vn(vR*61.+3.);
      float pl=smoothstep(.0,.03,abs(fract(vR.y*9.)-.5))*.5+.5;
      diffuseColor.rgb*=mix(1.+.12*wv*clo+(n1-.5)*.3*clo,mix(mix(.6,.84,uHero),1.,pl)*(.92+.14*n2),met);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.05,met*smoothstep(.62,.8,n2)*smoothstep(.5,.9,vO)*.28);float tw=sin((vR.x*1.3+vR.y+vR.z*.7)*900.)*clamp(1.-length(fwidth(vR))*620.,0.,1.);float fd=vn(vec3(vR.x*9.+vR.z*5.,vR.y*5.5,vR.z*9.));diffuseColor.rgb*=mix(mix(.62,1.06,hx),(1.+.1*tw)*(.8+.4*fd),uHero);hx=mix(hx,1.,uHero);float hc=clo*uHero;float jm=exp(-pow((vR.y-1.165)*13.,2.))+exp(-pow((vR.y-.52)*11.,2.))+.8*exp(-pow((vR.y-.93)*13.,2.))*step(abs(vR.x),.3)+.7*exp(-pow((vR.y-.17)*16.,2.))+.35*exp(-pow((vR.y-1.44)*14.,2.));float wm=vn(vR*vec3(7.,5.,7.)+2.);float wq=vR.y*46.+wm*15.+vR.x*34.*sign(vR.x)+vR.z*16.;float wr=(1.-pow(abs(sin(wq)),.6))*jm*hc*smoothstep(.3,.7,vn(vR*vec3(15.,19.,15.)+9.))*step(vM.w,.0005);diffuseColor.rgb*=1.-wr*.3;
-     float sm=0.;{vec3 b=abs(vR);float L=step(vR.y,.9)*step(.12,vR.y),T=step(1.02,vR.y)*step(vR.y,1.42)*step(b.x,.2),lx=b.x-.1;float s1=min(abs(vR.z-.012-.03*sin(vR.y*9.)),.05),s2=abs(fract(vR.y*5.2+.8*b.x+.6*vR.z)-.5)*.19;float a=L*max(smoothstep(.0045,.0015,s1),.7*smoothstep(.004,.0012,s2)*step(.0,vR.z))+T*smoothstep(.0045,.0015,abs(b.x-.105-.06*(vR.y-1.02)))*step(0.,abs(vR.z));sm=a*hc*step(vM.w,.0005);}diffuseColor.rgb*=1.-sm*.42;float hm=met*uHero;float sc=smoothstep(.82,.9,vn(vec3((vR.x+vR.y)*26.,(vR.y-vR.x)*210.,vR.z*30.)))+smoothstep(.85,.92,vn(vec3((vR.x-vR.y)*190.,(vR.y+vR.x)*22.,vR.z*34.+7.)));sc*=hm*smoothstep(.45,.75,n1+.15);float ew=hm*smoothstep(.93,1.,vO)*smoothstep(.4,.7,n2);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.09,clamp(sc*.16+ew*.34,0.,1.));float gr=hm*(1.-smoothstep(.45,.9,vO))*(.5+.5*n1);diffuseColor.rgb*=1.-gr*.45;float du=.42*uHero*step(0.,vM.z)*(1.-isS)*smoothstep(.42,.02,vR.y)*smoothstep(.3,.75,n1*.6+n2*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.2,.17),du*.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.012,clo*smoothstep(.82,1.,vO)*.35);float oc=mix(.22,1.,vO);diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.78,.95),1.-vO)*oc;
+     float sm=0.;{vec3 b=abs(vR);float L=step(vR.y,.9)*step(.12,vR.y),T=step(1.02,vR.y)*step(vR.y,1.42)*step(b.x,.2),lx=b.x-.1;float s1=min(abs(vR.z-.012-.03*sin(vR.y*9.)),.05),s2=abs(fract(vR.y*5.2+.8*b.x+.6*vR.z)-.5)*.19;float a=L*max(smoothstep(.0045,.0015,s1),.7*smoothstep(.004,.0012,s2)*step(.0,vR.z))+T*smoothstep(.0045,.0015,abs(b.x-.105-.06*(vR.y-1.02)))*step(0.,abs(vR.z));sm=a*hc*step(vM.w,.0005);}diffuseColor.rgb*=1.-sm*.42;float hm=met*uHero;float sc=smoothstep(.82,.9,vn(vec3((vR.x+vR.y)*26.,(vR.y-vR.x)*210.,vR.z*30.)))+smoothstep(.85,.92,vn(vec3((vR.x-vR.y)*190.,(vR.y+vR.x)*22.,vR.z*34.+7.)));sc*=hm*smoothstep(.45,.75,n1+.15);float ew=hm*smoothstep(.93,1.,vO)*smoothstep(.4,.7,n2);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.09,clamp(sc*.16+ew*.34,0.,1.));float gr=hm*(1.-smoothstep(.45,.9,vO))*(.5+.5*n1);diffuseColor.rgb*=1.-gr*.45;float du=.42*uHero*step(0.,vM.z)*(1.-isS)*smoothstep(.42,.02,vR.y)*smoothstep(.3,.75,n1*.6+n2*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.2,.17),du*.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.012,clo*smoothstep(.82,1.,vO)*.35);float oc=mix(mix(.22,1.,vO),1.,.62*isS);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.8,.78,.95),vec3(1.,.9,.86),isS),1.-vO)*oc;
      float hst=isH>.5?vn(vec3(atan(vR.x,vR.z)*34.,vR.y*7.,vR.z*26.))*.65+vn(vec3(atan(vR.x,vR.z)*90.,vR.y*11.,vR.z*60.))*.35:.5;diffuseColor.rgb*=1.+isH*(hst-.5)*1.3;diffuseColor.rgb*=1.+isS*(n2-.5)*.07;
      float cn=step(.5,fract(sin(dot(floor(vR*22.),vec3(12.9,78.2,37.7)))*4375.5));
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.12,.4,.55),vec3(.55,.9,1.),cn),uCry);`)
@@ -159,17 +161,31 @@ export function charMaterial(two=false,u0=null){
      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
      {float hb=clo*(.0016*hx*hw+.0007*wv+mix(.0075*n1,.011*fd+.0004*tw,uHero)+.0012*n2)+met*(.0016*n2-.0030*(1.-pl))+(1.-clo)*(1.-met)*.0012*n2*(1.-.75*isS)*(1.-isH)+isH*.0022*hst-wr*.0055-sm*.0035-sc*.0005;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2);normal=normalize(abs(dt)*normal-gr*(1.-uCry));}`)
      .replace('#include <emissivemap_fragment>',`if(vM.z<0.){float q=abs(vn(vR*9.)-.5)+.5*abs(vn(vR*21.+4.)-.5);float ck=smoothstep(.075,.02,q);totalEmissiveRadiance+=uCrk*(ck*2.6+smoothstep(.2,.0,q)*.25)*uGlow*(1.-uCry)*(.8+.2*sin(uTime*2.+vR.y*7.));diffuseColor.rgb*=1.-ck*.5;}
+     if(uLn.r+uLn.g+uLn.b>.01){vec3 b=abs(vR);float y=vR.y,d=9.,fw=step(0.,vR.z),lm=step(vM.w,.0005)*(1.-isS)*(1.-isH)*step(0.,vM.z)*step(vM.z,.01)*step(.4,rgh)*(1.-met);
+      if(b.x<.215&&y>1.&&y<1.5){float c=1.30+.62*b.x+.05*smoothstep(.1,.13,b.x);d=min(d,abs(y-c)*.85+9.*step(b.x,.035)+9.*(1.-fw));d=min(d,abs(b.x-(.085+.10*(y-1.02)))+9.*step(1.27,y)+9.*(1.-fw));}
+      else if(b.x>=.2&&y>.9&&y<1.5){d=min(d,abs(vR.z+.012-.03*smoothstep(1.17,1.23,y))+9.*step(abs(y-1.18),.02)+9.*step(y,.99));}
+      if(y<.96&&y>.13&&b.x<.24){float lx=b.x-.105;float t=mix(-.052,.055,smoothstep(.55,.95,y));d=min(d,abs(lx-t)*.9+9.*(1.-fw)+9.*step(y,.6));d=min(d,abs(vR.z)+9.*step(lx,.0)+9.*step(.47,y));}
+      float ln=(smoothstep(.0052,.0028,d)+.22*exp(-d*60.))*lm;totalEmissiveRadiance+=uLn*ln*uGlow*(1.-uCry)*(.85+.25*sin(uTime*3.-y*9.));}
      totalEmissiveRadiance+=vColor.rgb*max(vM.z,0.)*uGlow*(1.-uCry)*(.88+.12*sin(uTime*5.+vR.y*9.));
      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.16,.05,.03)*isS;
-     float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.)*(1.-.65*isH);vec3 nN=normalize(normal);float kl=pow(clamp(dot(nN,normalize(vec3(-.5,.55,.65)))*.65+.35,0.,1.),2.2),bk=smoothstep(.05,.9,dot(nN,normalize(vec3(.75,.55,-.3))));totalEmissiveRadiance+=diffuseColor.rgb*(1.-met*.55)*step(0.,vM.z)*(kl*.2+.02)*vec3(1.05,1.,.93);totalEmissiveRadiance+=(uRim*1.9+diffuseColor.rgb*1.3)*smoothstep(.12,.75,fr)*bk*oc+(uRim*.32+diffuseColor.rgb*clo*.35)*fr*oc+uFlash+vec3(.1,.5,.7)*fr*uCry*1.5+vec3(.4,.8,1.)*fr*uGhost*1.5;`);};
+     float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.)*(1.-.65*isH);vec3 nN=normalize(normal);float kl=pow(clamp(dot(nN,normalize(vec3(-.5,.55,.65)))*.65+.35,0.,1.),2.2),bk=smoothstep(.05,.9,dot(nN,normalize(vec3(.75,.55,-.3))));totalEmissiveRadiance+=diffuseColor.rgb*(1.-met*.55)*step(0.,vM.z)*(kl*.2+.02)*vec3(1.05,1.,.93);totalEmissiveRadiance+=(uRim*1.9+diffuseColor.rgb*1.3)*smoothstep(.12,.75,fr)*bk*oc+(uRim*.32+diffuseColor.rgb*clo*.35)*fr*oc+uAu*(smoothstep(.1,.8,fr)*1.5+.05*fr)*mix(.45,1.,oc)*(1.-.5*isS)+uFlash+vec3(.1,.5,.7)*fr*uCry*1.5+vec3(.4,.8,1.)*fr*uGhost*1.5;`);};
   m.customProgramCacheKey=()=>'char'+two;return m;
 }
+const auraMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{t:U.time,k:{value:new THREE.Color()},a:{value:1}},vertexShader:`#include <common>
+#include <skinning_pars_vertex>
+uniform float t,a;varying vec3 n1,v1,p1;void main(){#include <skinbase_vertex>
+#include <beginnormal_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+float w=sin(position.y*13.-t*7.+position.x*9.)*.5+.5,w2=sin(position.y*31.-t*13.+position.z*17.)*.5+.5;transformed+=objectNormal*0.;
+#include <skinning_vertex>
+float up=max(0.,objectNormal.y*.35+.65);transformed+=normalize(objectNormal)*(.022+a*(.022+.034*w*w+.016*w2)*up);transformed.y+=a*.05*w*w2;vec4 m=modelViewMatrix*vec4(transformed,1.);n1=normalMatrix*objectNormal;v1=-m.xyz;p1=position;gl_Position=projectionMatrix*m;vec4 b=m;b.z-=.42;b=projectionMatrix*b;gl_Position.z=b.z/b.w*gl_Position.w;}`.replace('{#include','{\n#include'),fragmentShader:`uniform float t,a;uniform vec3 k;varying vec3 n1,v1,p1;void main(){float d=abs(dot(normalize(n1),normalize(v1)));float f=.6+.4*sin(p1.y*24.-t*11.+sin(p1.x*21.+t*3.)*2.);float e=smoothstep(.03,.8,d)*f;gl_FragColor=vec4(k*e*a*.42,0.);}`});
 const cache=new Map();
 export function makeRig(look,mats,key,q=1,self=false){
   let g=cache.get(key);if(!g){g=buildBody(look,mats,q).geo();cache.set(key,g);}
   // versió lleugera per a quan és lluny (rig.lod tria segons la distància a la càmera)
   let gf=null;if(look.head?.build){gf=cache.get(key+'~');if(!gf){gf=buildBody(look,mats,q,q?.4:.5).geo();cache.set(key+'~',gf);}}
-  const P={...DP,...look.P},J=joints(P),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
+  const P=heroP(look),J=joints(P),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
   PAR.forEach((p,i)=>{const o=p<0?[0,0,0]:J[p];bones[i].position.set(J[i][0]-o[0],J[i][1]-o[1],J[i][2]-o[2]);if(p>=0)bones[p].add(bones[i]);});
   const mat=charMaterial(!!look.cape||!!look.two),mesh=new THREE.SkinnedMesh(g,mat);mesh.add(bones[0]);bones[0].updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(bones),new THREE.Matrix4());mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.1,0),look.bs||2.4);mat.u.uHero.value=look.head?.build?1:0;if(mats.crk)mat.u.uCrk.value.set(mats.crk[0]);mesh.castShadow=true;mesh.receiveShadow=self;
@@ -178,6 +194,8 @@ export function makeRig(look,mats,key,q=1,self=false){
     const wm=new THREE.Mesh(wg,wmat);wm.castShadow=true;bones[s==='R'?9:6].add(wm);wp[s]=wm;}
   if(look.back){const G=new GB(mats);look.back(G);const bm=new THREE.Mesh(G.geo(false),wmat);bones[2].add(bm);wp.back=bm;}
   const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?15:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k)mesh.geometry=f?g:gf;};
-  return{grp,mesh,bones,lod,mat,u:mat.u,wp,hipY:J[0][1],look};
+  // aura d'energia: una segona pell que crema al voltant de la silueta
+  let am=null;const aura=(c,k)=>{if(k<.02){if(am)am.visible=false;return;}if(!am){am=new THREE.SkinnedMesh(gf||g,auraMat());am.bind(mesh.skeleton,mesh.bindMatrix);am.boundingSphere=mesh.boundingSphere;am.renderOrder=3;grp.add(am);}am.visible=true;am.material.uniforms.k.value.set(c);am.material.uniforms.a.value=k;};
+  return{grp,mesh,bones,lod,aura,mat,u:mat.u,wp,hipY:J[0][1],look};
 }
 export function clearRigCache(keep){for(const[k,g]of cache)if(!keep(k)){g.dispose();cache.delete(k);}}

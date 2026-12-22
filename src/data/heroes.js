@@ -1,6 +1,8 @@
 // Fitxa, estadístiques, combos i textos de cada heroi. La lògica de les habilitats és a game/skills.js
 // combo: [clip, durada, instant del cop, dany×, abast, arc(rad), extra]
-export const HERO_IDS=['voltar','nexar','aegis','arcan','vertex','solara','hawker','ragnor','noxar'];
+import {HEROES2,NEW_IDS,PAIRS2} from './heroes2.js';
+export const STORY_IDS=['voltar','nexar','aegis','arcan','vertex','solara','hawker','ragnor','noxar'];
+export const HERO_IDS=[...STORY_IDS,...NEW_IDS];
 export const HEROES={
 voltar:{name:'Voltar',title:'El senyor de les tempestes',color:'#6fdcff',hp:230,base:12,speed:7.6,fly:19,elem:'llamp',
  bio:'Rei sense regne d’Eldravar. Va aprendre a parlar amb el tro perquè ningú més l’escoltava.',plus:'Àrea i control de grups',minus:'Lent: els cops es veuen venir',
@@ -42,7 +44,8 @@ noxar:{name:'Noxar',title:'El combatent avançat',color:'#a06bff',hp:185,base:9.
  combo:[['clawR',.22,.35,.85,2.6,1.7],['clawL',.22,.35,.85,2.6,1.7],['clawR',.22,.35,.95,2.6,1.7],['spinKick',.34,.4,1.4,3,3.4],['claw2',.42,.4,2.4,3.2,1.9,{heavy:1,knock:8}]],
  heavy:'Tall creuat: travessa l’enemic d’un costat a l’altre',s:[['Llampec d’ombra','Tres desplaçaments tallants encadenats',5],['Camuflatge','6 s invisible; el primer cop fa el triple',13],['Pols cinètic','Allibera tots els impactes absorbits',4]],ult:['Nit de corbs','Quinze talls a velocitat impossible'],theme:[0,3,6,7,6,3,1,0]},
 };
-export const PAIRS={'aegis+voltar':'Tro de bastió','nexar+voltar':'Supercàrrega Zenit','arcan+vertex':'Laberint de fils','ragnor+voltar':'Martell de la muntanya','aegis+hawker':'Punt cec','nexar+solara':'Reactor estel·lar','arcan+solara':'Alba dimensional','noxar+vertex':'Fil i ombra','hawker+noxar':'Caça silenciosa','ragnor+solara':'Erupció solar','arcan+noxar':'Mil portes, mil talls','aegis+ragnor':'La paret i el puny','nexar+vertex':'Xarxa intel·ligent','hawker+nexar':'Objectius marcats'};
+Object.assign(HEROES,HEROES2);
+export const PAIRS={...PAIRS2,'aegis+voltar':'Tro de bastió','nexar+voltar':'Supercàrrega Zenit','arcan+vertex':'Laberint de fils','ragnor+voltar':'Martell de la muntanya','aegis+hawker':'Punt cec','nexar+solara':'Reactor estel·lar','arcan+solara':'Alba dimensional','noxar+vertex':'Fil i ombra','hawker+noxar':'Caça silenciosa','ragnor+solara':'Erupció solar','arcan+noxar':'Mil portes, mil talls','aegis+ragnor':'La paret i el puny','nexar+vertex':'Xarxa intel·ligent','hawker+nexar':'Objectius marcats'};
 export const RELICS=[
  {id:'impuls',name:'Relíquia de l’Impuls',color:'#ff7a2a',perk:'+10 % de dany',txt:'La primera empenta: allò que va fer moure la primera cosa.'},
  {id:'llavor',name:'Relíquia de la Llavor',color:'#5affa0',perk:'+15 % de vida',txt:'Tot el que creix ho recorda.'},

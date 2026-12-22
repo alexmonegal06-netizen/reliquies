@@ -4,11 +4,13 @@ import {makeRig} from '../gfx/body.js';
 import {Animator,LIMB} from '../gfx/anim.js';
 const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_m=new THREE.Matrix4(),_i=new THREE.Quaternion(),PV=new THREE.Vector3(0,1,0);
 const G0=24;
+// intensitat de les línies de llum del vestit
+const LINE={vertex:1,hawker:.8,noxar:.9,aegis:.6,voltar:.7,nexar:0,arcan:.6,solara:.8,kaede:.8,nivia:.8,nerea:.8,gravis:.8,sylva:.7,anubar:.8};
 export class Actor{
   constructor(G,o){this.G=G;this.id=o.id;this.name=o.name||'';this.team=o.team;this.pos=V().copy(o.pos||V());this.vel=V();this.want=V();this.yaw=o.yaw||0;this.maxHp=this.hp=o.hp||100;this.speed=o.speed||6;this.scale=o.scale||1;
     this.H=(o.look?.H||1)*this.scale;this.r=(o.r||.42)*this.H;this.h=1.85*this.H;this.dead=false;this.fly=!!o.fly;this.ground=true;this.poise=o.poise||0;this.dr=1;this.stunT=0;this.rootT=0;this.invT=0;this.slowT=0;this.flashT=0;this.act=null;this.stag=0;this.stagMax=o.stagMax||0;this.color=o.color||'#ff5a4a';this.turn=0;this.ts=1;this.ghost=0;this.airT=0;
     if(o.look){this.style=o.style;this.setRig(o.look,o.mats||o.look.mats,o.key||o.id);}}
-  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail,!!this.G.eng.q.self);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);if(old){old.mat.dispose();old.mesh.skeleton.dispose();}this.sync(0);}
+  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail,!!this.G.eng.q.self);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);this.isH=0;if(old){old.mat.dispose();old.mesh.skeleton.dispose();}this.sync(0);}
   get c(){return V(this.pos.x,this.pos.y+this.h*.55,this.pos.z);}
   get busy(){return!!this.act;}
   get canAct(){return!this.dead&&this.stunT<=0&&(!this.act||this.act.u>=(this.act.cancel??1));}
@@ -54,6 +56,7 @@ export class Actor{
     if(this.pos.y<W.killY){this.pos.set(this.pos.x*.7,30,this.pos.z*.7);this.vel.set(0,0,0);}
     if(this.dead)this.deadT+=dt;}
   sync(dt,st){const g=this.rig?.grp;if(!g)return;this.rig.lod?.(this.G.eng.cam.position,this.pos,this.H);g.position.copy(this.pos);const pv=g.rotation.y;g.rotation.y=dampAng(pv,this.yaw,16,dt||1);const tr=dt?angDiff(pv,this.yaw)/dt*.12:0;this.flashT=Math.max(0,this.flashT-dt);const u=this.rig.u,sp=Math.hypot(this.vel.x,this.vel.z);
+    if(this.isH||(this.isH=this.team==='hero'&&!!this.look.head?.build&&(u.uAu.value.set(this.color).multiplyScalar(.5),u.uLn.value.set(this.color).multiplyScalar(2.6*(LINE[this.id]??0)),1))){const m=this.G.state==='menu',T=m?(this.auK??.75):this.dead?0:this.ultC>=100?1:this.buffT>0||this.starT>0||this.ultT>0?.8:this.act?.hold?1:0;this.au=damp(this.au||0,T,5,dt||.03);this.rig.aura(this.color,this.au);}
     const f=this.flashT>.05?.11:0;u.uFlash.value.setRGB(f,f*(this.team==='hero'?.15:.8),f*(this.team==='hero'?.1:.7));u.uGhost.value=damp(u.uGhost.value,this.dead&&this.team!=='hero'?clamp(this.deadT-.6):this.ghost,6,dt||1);u.uWind.value=damp(u.uWind.value,clamp(sp/22),5,dt||1);
     if(dt)this.an.update(dt,{speed:sp,vy:this.vel.y,turn:tr,state:st||(this.fly?'fly':this.ground?'ground':'air'),climb:this.climbV,side:this.swS});
     if(dt)this.tiltTo(dt);if(dt&&!this.G.fast)this.streak();}

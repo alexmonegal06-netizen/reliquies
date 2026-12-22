@@ -4,6 +4,7 @@ import {HERO_LOOKS} from '../data/looks.js';
 import {HEROES} from '../data/heroes.js';
 import {SK,ULT,HEAVY,CONF,shoot} from './skills.js';
 import {SKX,ULTX} from './spectacle.js';
+import './skills2.js';
 import {canFinish,finisher} from './style.js';
 export const newCtl=()=>({mv:V(),mag:0,vy:0,atk:false,atkHeld:false,s:[false,false,false],ult:false,dodge:false,jump:false,jumpHeld:false,block:false});
 export class Hero extends Actor{
@@ -58,6 +59,7 @@ export class Hero extends Actor{
   onDeal(d,f,o){const G=this.G,own=this===G.hero;if(!(this.act?.hold))this.ultC=Math.min(100,this.ultC+d/this.base*(own?.95:.45)*(G.relic('eco')?1.25:1)*(own?G.style.k:1)*(o.src2?.5:1));if(own){G.style.hit(this,o);G.link=Math.min(100,G.link+d/this.base*.6);G.comboN++;G.comboT=2.6;}if(this.id==='solara')this.charge=clamp(this.charge+.012);}
   hurt(d,src,o={}){const G=this.G;if(this.dead||G.freeze)return 0;
     if(this.dodgeA>.04&&this.invT>0&&src){if(!this.pd){this.pd=1;G.slowmo(.35,.7);G.say('Esquiva perfecta',this,'#bff7ff');if(this===G.hero)G.style.add(16);this.ultC=Math.min(100,this.ultC+7);this.ctr=1.4;G.sfx('time',this.pos);}return 0;}
+    if(this.stance>0&&src){this.stance=0;this.cancel();this.invT=1;this.face(src);G.slowmo(.3,.5);G.say('Contratall!',this,this.color);G.sfx('parry',this.pos);if(this===G.hero)G.style.add(22);const d=fwd(this.yaw);this.start({clip:'swingR',dur:.4,cancel:.8,sup:1});G.fx.slash(this.c,this.yaw,'#fff',5,.1,.35);G.fx.slash(this.c,this.yaw,this.color,6,-.1,.4);G.cone(this,7,2.4,this.D(4*this.S(1)),{heavy:1,knock:9,stun:1});if(src.pos.distanceTo(this.pos)>7&&src.hurt)src.hurt(this.D(3*this.S(1)),this,{heavy:1,stun:1});return 0;}
     if(this.invT>0)return 0;
     if(this.blocking&&src&&!o.ub){const a=Math.abs(angDiff(this.yaw,yawTo(this.pos,o.at||src.pos)));if(a<1.5||this.id==='aegis'){if(this.guard<.24&&this.guard>=0){this.guard=-1;G.sfx('parry',this.pos);G.fx.ringV(this.hand(0,.7,.7),fwd(this.yaw),'#fff6c0',2.4);G.slowmo(.3,.45);this.ctr=1.6;this.ultC=Math.min(100,this.ultC+9);G.say('Desviament!',this,'#fff2a8');if(this===G.hero)G.style.add(18);if(src.pos.distanceTo(this.pos)<6){if(src.stagMax)src.stag+=src.stagMax*.16;else{src.cancel();src.stunT=1.6;src.an?.play('stun',1.6,true);}}return 0;}
       d*=this.id==='aegis'?.06:.28;G.sfx('clank',this.pos);G.fx.hit(this.hand(0,.6,.65),this.color);o={...o,heavy:0,launch:0,stun:0,quiet:1};this.vel.x*=.5;if(d<1)return 0;}}

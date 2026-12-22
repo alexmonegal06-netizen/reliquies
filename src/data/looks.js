@@ -97,6 +97,10 @@ noxar:{knuck:'plate',P:{sw:.2,arm:1.0,leg:1.02,chest:1.02,waist:.92,hip:.96,head
  extra:OUT.noxar,
  weapon:Object.fromEntries(['L','R'].map(s=>[s,G=>{for(let i=0;i<4;i++)G.path(0,[[0,-.07,-.032+i*.022,.007],[(s==='L'?1:-1)*.012,-.16,-.032+i*.024,.009],[(s==='L'?-1:1)*.015,-.27-(i%3?.03:0),-.03+i*.027,.001]],'glow',5,3);}]))},
 };
+import {LOOKS2} from './looks2.js';
+Object.assign(HERO_LOOKS,LOOKS2);
+// ulls naturals: color de l'iris viu però sense llum pròpia forta
+for(const L of Object.values(HERO_LOOKS))for(const m of[L.mats,...(L.suits||[]).map(s=>s.m||{})]){if(m.iris){const n=parseInt(m.iris[0].slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*.72).toString(16).padStart(2,'0')).join('');m.iris=m.iris[3]?['#'+c,.18,0,.22]:m.iris;}if(m.eye)m.eye=['#e4dfda',.14];}
 // ---------- ENEMICS ----------
 const EM={skin:['#6d7278',.6],main:['#515664',.55,.4],dark:['#23242c',.6,.3],plate:['#5d2430',.4,.7],trim:['#b98a3c',.3,1],glow:['#ff3a3a',.3,0,3],mask:['#515664',.4,.6],strap:['#2a2220',.75],lash:['#0a0808',.6],pupil:['#050506',.12],spec:['#ffffff',.2,0,.9],eye:['#ff3a3a',.3,0,4],iris:['#ff3a3a',.3,0,4],lip:['#333',.5],hair:['#111',.7],sole:['#0c0c10',.8],bone:['#b8ad98',.6],cape:['#1a0d12',.85]};
 const slit=(G,h=1,y=1.75)=>G.box(3,[0,y,.092*h],[.062*h,.011,.02],'eye',null,.4);
