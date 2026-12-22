@@ -53,7 +53,7 @@ export class Actor{
     if(this.pos.y>75)this.pos.y=75;
     if(this.pos.y<W.killY){this.pos.set(this.pos.x*.7,30,this.pos.z*.7);this.vel.set(0,0,0);}
     if(this.dead)this.deadT+=dt;}
-  sync(dt,st){const g=this.rig?.grp;if(!g)return;g.position.copy(this.pos);const pv=g.rotation.y;g.rotation.y=dampAng(pv,this.yaw,16,dt||1);const tr=dt?angDiff(pv,this.yaw)/dt*.12:0;this.flashT=Math.max(0,this.flashT-dt);const u=this.rig.u,sp=Math.hypot(this.vel.x,this.vel.z);
+  sync(dt,st){const g=this.rig?.grp;if(!g)return;this.rig.lod?.(this.G.eng.cam.position,this.pos,this.H);g.position.copy(this.pos);const pv=g.rotation.y;g.rotation.y=dampAng(pv,this.yaw,16,dt||1);const tr=dt?angDiff(pv,this.yaw)/dt*.12:0;this.flashT=Math.max(0,this.flashT-dt);const u=this.rig.u,sp=Math.hypot(this.vel.x,this.vel.z);
     const f=this.flashT>.05?.11:0;u.uFlash.value.setRGB(f,f*(this.team==='hero'?.15:.8),f*(this.team==='hero'?.1:.7));u.uGhost.value=damp(u.uGhost.value,this.dead&&this.team!=='hero'?clamp(this.deadT-.6):this.ghost,6,dt||1);u.uWind.value=damp(u.uWind.value,clamp(sp/22),5,dt||1);
     if(dt)this.an.update(dt,{speed:sp,vy:this.vel.y,turn:tr,state:st||(this.fly?'fly':this.ground?'ground':'air'),climb:this.climbV,side:this.swS});
     if(dt)this.tiltTo(dt);if(dt&&!this.G.fast)this.streak();}

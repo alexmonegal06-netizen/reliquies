@@ -8,11 +8,14 @@ const rnd=n=>{const s=sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s);};
 // més resolució a la cara que al clatell
 const LAT=(()=>{const N=240,c=[0];for(let i=1;i<=N;i++){const f=PI/2-(i-.5)/N*PI;c.push(c[i-1]+1+2.4*Math.exp(-(((f+.22)/.42)**2)));}return v=>{const t=v*c[N];let a=0,b=N;while(b-a>1){const m=a+b>>1;c[m]<=t?a=m:b=m;}return PI/2-(a+(t-c[a])/(c[b]-c[a]))/N*PI;};})();
 export class Head{
-  constructor(G,P,q={}){this.G=G;this.k=P.head;this.q={w:1,jaw:1,chin:1,nose:1,brow:1,cheek:1,lip:1,soc:1,...q};this.S=G.S||1;}
+  constructor(G,P,q={}){this.G=G;this.k=P.head;this.q={w:1,jaw:1,chin:1,nose:1,brow:1,cheek:1,lip:1,soc:1,age:.35,smile:0,...q};this.S=G.S||1;}
   T(x,y,z){const k=this.k;return[x*k,HY+y*k+(k-1)*.09,HZ+z*k];}
   skull(A,dy){const q=this.q,t=abs(dy),low=dy<0,c=sqrt(max(0,1-dy*dy)),fr=smooth(clamp(cos(A)*.8+.35)),c2=max(0,1-t**3.1)**(1/3.1),c3=max(0,1-t**2.35)**(1/2.35),cc=low?mix(c,c2,fr):c3;
     let x=sin(A)*cc*.0785*q.w,z=cos(A)*cc*(cos(A)>0?.092:.107);if(low){x*=1-.33/q.jaw*t*t;z+=.007*t*q.chin;if(cos(A)<0)z*=1-.3*t;}x*=1-.035*g(dy-.22,.16)*fr;return[x,dy*.122,z];}
   feat(X,Y){const q=this.q,x=abs(X);let d=0;
+    {const t=clamp((-.03-Y)/.03),cx=.0165+.0135*t;d-=.0026*(.5+q.age)*g(x-cx,.0028)*ss(-.066,-.055,Y)*ss(-.022,-.032,Y);d+=.0022*(.4+q.age)*g(x-cx-.008,.006)*ss(-.066,-.05,Y)*ss(-.018,-.03,Y);
+    d-=.0016*q.age*(1-abs(sin((Y-.045)*330+x*9)))**2*ss(.04,.05,Y)*ss(.082,.07,Y)*ss(.055,.035,x);d-=.0022*q.age*g(x-.0055,.0016)*g(Y-.03,.008);d-=.0016*q.age*g(Y+.0105+.12*(x-.031)**2*10,.002)*g(x-.031,.013);}
+    if(Y<-.035)Y-=q.smile*9*x*x;
     d+=.0065*q.brow*g(Y-.027,.0075)*g(x-.024,.02)-.0125*q.soc*g(x-.0315,.0145)*g(Y-.006,.0105);
     const n=clamp((.026-Y)/.056),w=mix(.0052,.0082,n);d+=q.nose*mix(.005,.0235,n**1.25)*g(X,w)*ss(-.043,-.031,Y)*ss(.046,.02,Y);
     d+=q.nose*.0085*g(x-.0115,.0048)*g(Y+.0315,.0058);
@@ -32,7 +35,7 @@ export class Head{
   // o: up/lo obertura, tilt (+ aixeca la comissura de fora), iris, lash
   eyes({up=.5,lo=.36,tilt=.08,ir=.52,r=.0136,lash=.0012,y=.004,x=.0312,lid='skin',tint}={}){const G=this.G,S=min(1,this.S+.2);
     for(const s of[1,-1]){const b=this.at(s*x,y),c=[s*x,y,b[2]-r*.42],yaw=s*.13,Q=(X,Y,Z)=>this.T(c[0]+X*cos(yaw)+Z*sin(yaw),c[1]+Y,c[2]-X*sin(yaw)+Z*cos(yaw));
-      G.grid(Math.round(20*S),12,(u,v)=>{const t=u*TAU,f=v<.25?v/.25*ir*.42:v<.6?mix(ir*.42,ir,(v-.25)/.35):mix(ir,1.7,(v-.6)/.4),R=r*(1+.035*g(f,ir*.7));return Q(R*sin(f)*cos(t),-R*sin(f)*sin(t),R*cos(f));},(u,v)=>v<.25?'pupil':v<.6?'iris':'eye',3);
+      G.grid(Math.round(20*S),12,(u,v)=>{const t=u*TAU,f=v<.25?v/.25*ir*.42:v<.6?mix(ir*.42,ir,(v-.25)/.35):mix(ir,1.7,(v-.6)/.4),R=r*(1+.035*g(f,ir*.7));return Q(R*sin(f)*cos(t),-R*sin(f)*sin(t),R*cos(f));},(u,v)=>v<.25?'pupil':v<.6?'iris':'eye',3,{paint:(x,y)=>{const k=1-.5*ss(.35*r,1.0*r,(y-HY-(this.k-1)*.09)/this.k-c[1]);return[k,k,k];}});
       const rim=(B,k)=>{const o=max(0,1-B*B);return k*o**.75+tilt*-B*s;},sp=(t,f,R)=>Q(R*cos(f)*cos(t),R*sin(f),R*cos(f)*sin(t)),tt=B=>PI/2+B*1.3;
       G.grid(14,5,(u,v)=>{const B=2*u-1;return sp(tt(B),mix(1.45,rim(B,up),v**.7),r*(1.12+.03*sin(v*PI)));},lid,3,{wrap:false,paint:tint&&(()=>tint)});
       G.grid(14,4,(u,v)=>{const B=2*u-1;return sp(tt(B),mix(rim(B,-lo),-1.45,v**1.4),r*(1.1+.03*sin(v*PI)));},lid,3,{wrap:false});

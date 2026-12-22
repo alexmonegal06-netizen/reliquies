@@ -14,9 +14,9 @@ export const pauld=(G,P,m,trim,k=1,{n=3,tilt=.42,spread=1}={})=>two(s=>{const a=
  G.dome(s,m,[R[0]*1.05*spread,R[1]*1.05,R[2]*1.06],[.16,1.5],[-PI,PI],{tilt,nu:26,nv:11});G.dome(s,trim,[R[0]*1.05*spread+.007,R[1]*1.05+.003,R[2]*1.06+.007],[.13,.23],[-PI,PI],{tilt,nu:26,nv:4,th:.008});});
 export const belt2=(G,m,b,{y=1.03,w=.021}={})=>{G.panel('T',1,m,PP,[y-w,y+w],.013,{nu:36,nv:5,bev:.2});G.panel('T',1,b,[-.27,.27],[y-w*1.35,y+w*1.35],.023,{nu:10,nv:6,bev:.25});G.panel('T',1,m,[-.15,.15],[y-w*.7,y+w*.7],.027,{nu:8,nv:5,bev:.3});};
 const seam=(G,K,s,m,a,y,h=.0022)=>G.panel(K,s,m,a,y,h,{nu:K==='T'?20:12,nv:4,bev:.35});
-const furRing=(G,b,c,R,n,L,m)=>{for(let k=0;k<3;k++)for(let i=0;i<n;i++){const t=(i+k*.33)/n*PI*2,r=rnd(i+k*50),x=cos(t)*R[0],z=sin(t)*R[1],dy=.03-.026*k,o=.72+.16*k;G.path(b,[[c[0]+x*o,c[1]+dy,c[2]+z*o,.013],[c[0]+x*(o+.3),c[1]+dy+.012,c[2]+z*(o+.3),.014],[c[0]+x*(o+.42+.12*r),c[1]+dy-L*(.6+.4*r),c[2]+z*(o+.42+.12*r),.002]],m,5,2);}};
+const furRing=(G,b,c,R,n,L,m)=>{for(let k=0;k<3;k++)for(let i=0;i<n;i++){const t=(i+k*.33)/n*PI*2,r=rnd(i+k*50),x=cos(t)*R[0],z=sin(t)*R[1],dy=.03-.026*k,o=.72+.16*k;G.path(b,[[c[0]+x*o,c[1]+dy+.004,c[2]+z*o,.02],[c[0]+x*(o+.22),c[1]+dy+.006,c[2]+z*(o+.22),.0215],[c[0]+x*(o+.36),c[1]+dy-L*.35,c[2]+z*(o+.36),.013],[c[0]+x*(o+.4+.16*r)+.008*(r-.5),c[1]+dy-L*(.75+.6*r),c[2]+z*(o+.4+.16*r),.0008]],m,5,2);}};
 const OUT={
-voltar(G,P){pauld(G,P,'plate','trim',1.18);vambrace(G,'plate','trim');greave(G,'plate','trim');belt2(G,'leather','trim',{w:.026});furRing(G,2,[0,1.5,-.008],[.155,.125],26,.06,'fur');
+voltar(G,P){pauld(G,P,'plate','trim',1.18);vambrace(G,'plate','trim');greave(G,'plate','trim');belt2(G,'leather','trim',{w:.026});furRing(G,2,[0,1.5,-.008],[.158,.13],30,.055,'fur');
  // cuirassa: pectorals, plastró i faldons de pells
  two(s=>{G.panel('T',1,'plate',sd(s,.045,1.3),u=>[1.325+.03*abs(u),1.452-.012*abs(u)],.013,{bulge:.008,nu:16,nv:10});for(let i=0;i<3;i++)G.panel('T',1,'plate',sd(s,.03,.72-.07*i),[1.262-.07*i,1.318-.07*i],.011,{bulge:.006,nu:12,nv:7,bev:.22});
   G.panel('T',1,'trim',sd(s,.02,1.34),u=>[1.31+.03*abs(u),1.324+.03*abs(u)],.02,{nu:16,nv:4,bev:.3});G.panel('L',s,'main',[-1.0,1.5],u=>[.66+.03*abs(u),.96],.02,{nu:14,nv:10,bev:.12,fn:(a,y)=>.004*sin(a*9)});G.panel('L',s,'trim',[-1.0,1.5],u=>[.65+.03*abs(u),.672+.03*abs(u)],.026,{nu:14,nv:4,bev:.3});
@@ -31,7 +31,9 @@ nexar(G,P){pauld(G,P,'main','acc',1.12,{n:2,tilt:.3});vambrace(G,'main','acc',{h
   G.panel('L',s,'main',PP,[.115,.43],.018,{nu:24,nv:14,bev:.08,fn:(a,y)=>.01*Math.exp(-a*a*8)+.012*Math.exp(-(((y-.33)/.08)**2))*(cos(a)<0?1:.2)});G.panel('L',s,'glow',[-.1,.1],[.2,.36],.034,{nu:4,nv:8,bev:.3});G.panel('L',s,'acc',PP,[.112,.13],.024,{nu:20,nv:4,bev:.3});
   G.panel('L',s,'main',[-.85,.85],u=>[.465+.02*abs(u),.565-.02*abs(u)],.022,{bulge:.014,nu:12,nv:8});});
  belt2(G,'dark','acc');G.cyl(2,[0,1.392,.142],.042,.05,.036,'dark',[PI/2,0,0],24);G.torus(2,[0,1.392,.162],.036,.0065,'main',[PI/2,0,0],24,6);G.cyl(2,[0,1.392,.158],.026,.026,.014,'glow',[PI/2,0,0],3);G.torus(2,[0,1.392,.162],.027,.003,'glow',[PI/2,0,0],24,5);},
-aegis(G,P){pauld(G,P,'plate','trim',1.08);vambrace(G,'dark','trim');greave(G,'plate','trim');belt2(G,'dark','trim');
+aegis(G,P){ // esquena: omòplats, columna blindada i corretges creuades
+ two(s=>{G.panel('T',1,'plate',s>0?(v=>[mix(2.55,2.05,v),2.95]):(v=>[-2.95,-mix(2.55,2.05,v)]),[1.3,1.475],.013,{bulge:.008,nu:12,nv:11,bev:.14});G.panel('T',1,'trim',s>0?(v=>[mix(2.55,2.05,v)-.05,mix(2.55,2.05,v)+.02]):(v=>[-mix(2.55,2.05,v)-.02,-mix(2.55,2.05,v)+.05]),[1.3,1.475],.018,{nu:4,nv:10,bev:.35});G.panel('T',1,'dark',s>0?(v=>[mix(1.95,2.9,v),mix(2.1,3.05,v)]):(v=>[-mix(2.1,3.05,v),-mix(1.95,2.9,v)]),[1.06,1.31],.012,{nu:5,nv:14,bev:.3});});
+ for(let i=0;i<6;i++)G.panel('T',1,i%2?'trim':'plate',[PI-.13+.008*i,PI+.13-.008*i],[1.07+.066*i,1.125+.066*i],.018,{bulge:.006,nu:7,nv:6,bev:.28});pauld(G,P,'plate','trim',1.08);vambrace(G,'dark','trim');greave(G,'plate','trim');belt2(G,'dark','trim');
  two(s=>{G.panel('T',1,'plate',sd(s,.03,1.4),u=>[1.315+.02*abs(u),1.47],.016,{bulge:.009,nu:18,nv:12,bev:.12});for(let i=0;i<4;i++)G.panel('T',1,'main',sd(s,.03,1.15),u=>[1.255-.056*i-.012*abs(u),1.31-.056*i-.012*abs(u)],.012+.002*(3-i),{nu:14,nv:6,bev:.2});
   G.panel('T',1,'acc',sd(s,1.2,1.52),[1.07,1.3],.012,{nu:6,nv:10});G.panel('L',s,'dark',PP,[.755,.785],.01,{nu:18,nv:5,bev:.25});G.panel('L',s,'dark',[.9,2.1],[.71,.83],.03,{nu:8,nv:8,bev:.25});G.panel('L',s,'trim',[1.35,1.65],[.79,.815],.036,{nu:4,nv:4,bev:.3});G.panel('L',s,'main',[-1.1,1.2],[.6,.72],.01,{nu:12,nv:8,bulge:.004});
   G.panel('T',1,'dark',sd(s,.55,.72),[1.32,1.5],.026,{nu:5,nv:12,bev:.3});G.panel('T',1,'trim',sd(s,.53,.74),[1.4,1.425],.031,{nu:6,nv:5,bev:.3});G.panel('T',1,'dark',sd(s,.6,.95),[.985,1.05],.034,{nu:7,nv:7,bev:.25});G.panel('T',1,'dark',sd(s,1.3,1.75),[.975,1.05],.034,{nu:7,nv:7,bev:.25});});
@@ -43,7 +45,9 @@ arcan(G,P){two(s=>{G.panel('T',1,'trim',s>0?(v=>[mix(.62,.16,v),mix(.72,.27,v)])
  for(let i=0;i<4;i++)G.panel('T',1,'dark',[-.16+.02*i,.16-.02*i],[1.12+.075*i,1.18+.075*i],.006,{nu:6,nv:5,bev:.3});
  G.panel('T',1,'sash',PP,[1.0,1.055],.017,{nu:36,nv:7,fn:(a,y)=>.004*sin(y*160+a*3)});G.panel('T',1,'sash',PP,[1.05,1.095],.014,{nu:36,nv:6,fn:(a,y)=>.004*sin(y*170-a*4)});G.torus(0,[-.09,1.035,.128],.028,.008,'trim',[PI/2,0,0],20,6);G.ball(0,[-.09,1.035,.13],[.019,.019,.009],'glow',null,10,8);
  G.ball(2,[0,1.42,.142],[.024,.032,.012],'glow',null,12,8);G.torus(2,[0,1.42,.137],.034,.006,'trim',[PI/2,0,0],20,6);for(let i=0;i<6;i++){const t=i/6*PI*2;G.ball(2,[sin(t)*.046,1.42+cos(t)*.046,.136],.0055,'trim',null,6,4);}},
-vertex(G,P){two(s=>{ // vestit tècnic: canesú, costats, costures i proteccions
+vertex(G,P){ // esquena: canesú en V, línies de fil i emblema gran
+ two(s=>{G.panel('T',1,'acc',s>0?(v=>[mix(3.12,1.75,v),3.18]):(v=>[-3.18,-mix(3.12,1.75,v)]),[1.24,1.5],.004,{nu:14,nv:16,bev:.1});for(let i=0;i<4;i++)seam(G,'T',1,i?'rim':'glow',s>0?[PI-.02,3.02-.0+.5]:[-3.52,-PI+.02],u=>{const a=(u*s+1)/2;return[1.36-.066*i+.075*a,1.369-.066*i+.075*a];},.0085);G.panel('T',1,'dark',s>0?[1.95,2.12]:[-2.12,-1.95],[1.02,1.3],.006,{nu:5,nv:12,bev:.3});});
+ G.panel('T',1,'dark',[PI-.07,PI+.07],[1.05,1.46],.009,{nu:5,nv:18,bev:.3});G.panel('T',1,'glow',[PI-.025,PI+.025],[1.12,1.42],.012,{nu:4,nv:14,bev:.35});two(s=>{ // vestit tècnic: canesú, costats, costures i proteccions
   G.panel('T',1,'acc',sd(s,.02,1.5),u=>[1.425-.035*(1-abs(u)),1.515],.004,{nu:18,nv:8,bev:.12});seam(G,'T',1,'dark',sd(s,.0,1.5),u=>[1.417-.035*(1-abs(u)),1.426-.035*(1-abs(u))],.006);
   G.panel('T',1,'dark',s>0?(v=>[mix(1.05,1.12,v)-.25*sin(v*PI),1.9]):(v=>[-1.9,-mix(1.05,1.12,v)+.25*sin(v*PI)]),[1.0,1.41],.004,{nu:12,nv:16,bev:.12});for(let i=0;i<4;i++)seam(G,'T',1,'acc',sd(s,1.1,1.62),[1.08+.06*i,1.088+.06*i],.007);
   G.panel('A',s,'dark',[.5,2.5],[1.25,1.42],.004,{nu:10,nv:10});seam(G,'A',s,'acc',[1.35,1.6],[1.2,1.43],.007);G.panel('A',s,'dark',[-3.9,-2.2],[1.12,1.2],.012,{bulge:.008,nu:9,nv:7,bev:.25});
@@ -55,7 +59,9 @@ vertex(G,P){two(s=>{ // vestit tècnic: canesú, costats, costures i proteccions
  // emblema: fil i vèrtex
  for(let i=0;i<3;i++)two(s=>G.panel('T',1,i?'acc':'glow',sd(s,-.015,.72-.13*i),u=>{const a=(u*s+1)/2;return[1.27-.052*i+.085*a*(1-.13*i),1.292-.052*i+.085*a*(1-.13*i)-.008*a];},.009,{nu:12,nv:5,bev:.3}));
  G.panel('T',1,'dark',PP,[1.0,1.028],.007,{nu:32,nv:4,bev:.3});},
-solara(G,P){two(s=>{G.dome(s,'plate',[.082,.072,.086],[.05,1.5],[-PI,PI],{tilt:.5,nu:22,nv:10});G.dome(s,'trim',[.088,.074,.092],[.02,.13],[-PI,PI],{tilt:.5,nu:22,nv:4,th:.007});for(let i=0;i<4;i++)G.spike(s>0?4:7,[s*(P.sw+.055+.012*i),1.525-.028*i,-.045+.03*i],.013,.12-.014*i,'plate',[(i-1.5)*.25,0,-s*(.75+.28*i)],6);
+solara(G,P){ // esquena: sol cisellat i tirants daurats
+ two(s=>{G.panel('T',1,'trim',s>0?(v=>[mix(2.95,2.2,v),mix(3.07,2.34,v)]):(v=>[-mix(3.07,2.34,v),-mix(2.95,2.2,v)]),[1.06,1.48],.008,{nu:4,nv:18,bev:.35});G.panel('T',1,'main',s>0?(v=>[mix(3.05,2.42,v),3.18]):(v=>[-3.18,-mix(3.05,2.42,v)]),[1.04,1.36],.005,{nu:9,nv:14,bev:.12});});
+ for(let i=0;i<5;i++)G.panel('T',1,'plate',[PI-.16+.022*i,PI+.16-.022*i],u=>[1.09+.056*i+.01*abs(u),1.135+.056*i+.01*abs(u)],.012,{bulge:.004,nu:7,nv:5,bev:.28});two(s=>{G.dome(s,'plate',[.082,.072,.086],[.05,1.5],[-PI,PI],{tilt:.5,nu:22,nv:10});G.dome(s,'trim',[.088,.074,.092],[.02,.13],[-PI,PI],{tilt:.5,nu:22,nv:4,th:.007});for(let i=0;i<4;i++)G.spike(s>0?4:7,[s*(P.sw+.055+.012*i),1.525-.028*i,-.045+.03*i],.013,.12-.014*i,'plate',[(i-1.5)*.25,0,-s*(.75+.28*i)],6);
   G.panel('T',1,'plate',sd(s,.03,1.35),u=>[1.318+.035*abs(u),1.418+.03*(1-abs(u))],.01,{bulge:.006,nu:18,nv:12,bev:.12});G.panel('T',1,'trim',sd(s,.02,1.5),u=>[1.305+.035*abs(u),1.32+.035*abs(u)],.015,{nu:16,nv:4,bev:.3});
   G.panel('T',1,'trim',s>0?(v=>[mix(.12,.62,v),mix(.17,.68,v)]):(v=>[-mix(.17,.68,v),-mix(.12,.62,v)]),[1.05,1.3],.007,{nu:4,nv:14,bev:.35});
   // faldons de raigs
