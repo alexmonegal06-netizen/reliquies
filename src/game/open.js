@@ -4,6 +4,7 @@ import {V,rand,pick,dist2,TAU,clamp,damp,yawTo} from '../core/util.js';
 import {Mission} from './mission.js';
 import {WORLD,ACTS,KIND,EV,PER} from '../data/open.js';
 import {REG,regionAt,LAVA} from '../world/open.js';
+import {Zones} from './zone.js';
 import {today,errant,streakK} from './daily.js';
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_c=new THREE.Color(),UP=V(0,1,0);
 export const mon=D=>D.mon;
@@ -55,9 +56,9 @@ export class Open extends Mission{
   dropEv(){const e=this.ev;if(e?.m){this.G.fx.kill(e.m);e.m.t=1e9;e.m.life=0;}this.ev=null;this.evT=rand(60,100);}
   spin(dt){const G=this.G,W=G.world,h=G.hero,M=this.M;this.sp=(this.sp||0)+dt;_q.setFromAxisAngle(UP,this.sp*1.8);let ch=0;for(let i=0;i<W.sparks.length;i++){if(M.s[i])continue;const p=W.sparks[i],d=p.distanceTo(h.c);if(d>70)continue;if(d<2.3&&!h.dead){M.s[i]=1;this.sm.setMatrixAt(i,_m.makeScale(0,0,0));ch=1;G.sfx('gold',p);G.fx.burst(p,'#ffd86a',26,7);G.fx.ringV(p,V(0,0,1),'#ffd86a',3,.5);G.save.d.frag+=12;const n=W.sparks.filter((_,k)=>M.s[k]).length;G.goal('spark');this.points(1,`Espurna ${n}/${W.sparks.length}`);continue;}this.sm.setMatrixAt(i,_m.compose(V(p.x,p.y+Math.sin(this.sp*2+i)*.2,p.z),_q,V(1,1,1)));ch=1;}if(ch)this.sm.instanceMatrix.needsUpdate=true;
     for(let i=0;i<W.chests.length;i++){if(M.c[i])continue;const p=W.chests[i],d=p.distanceTo(h.pos);if(d<60&&Math.random()<dt*3)G.fx.embers(p,'#c98aff',1,1,2.6,1.8);if(d<2.8&&!h.dead){M.c[i]=1;for(const m of[this.cm,this.lm]){m.setMatrixAt(i,_m.makeScale(0,0,0));m.instanceMatrix.needsUpdate=true;}G.sfx('gold2',p);G.fx.explode(p.clone().add(V(0,1,0)),'#c98aff',4);G.fx.rays?.(p.clone().add(V(0,1,0)),'#ffd86a',4,1);for(let k=0;k<6;k++)G.spawnPickup(k<4?'frag':k<5?'hp':'en',p.clone().add(V(0,1,0)));const f=60+10*(Math.random()*7|0);G.save.d.frag+=f;G.goal('chest');this.points(2,`Cofre · +${f} ◆`);}}}
-  update(dt){const G=this.G,W=G.world,h=G.hero;G.free=!this.A&&!G.enemies.some(e=>!e.dead&&e.aggro);this.spin(dt);this.rT=(this.rT||0)-dt;if(this.rT<=0){this.rT=.5;this.region();}
+  update(dt){const G=this.G,W=G.world,h=G.hero;G.free=!this.A&&!G.enemies.some(e=>!e.dead&&e.aggro);this.spin(dt);this.rT=(this.rT||0)-dt;if(this.rT<=0){this.rT=.5;this.region();}this.zn||=new Zones(this);if(!G.cine)this.zn.up(dt);
     // aire de cada regió: la boira i la llum canvien a poc a poc
-    const F=G.scene.fog;this.fog0||=F.color.clone();_c.copy(this.fog0);if(this.air)_c.lerp(new THREE.Color(this.air),this.airK);F.color.lerp(_c,Math.min(1,dt*.8));
+    const F=G.scene.fog;this.fog0||=F.color.clone();_c.copy(this.fog0);if(this.air)_c.lerp(new THREE.Color(this.air),Math.min(1,this.airK+(this.zn.st.k||0)*.5));F.color.lerp(_c,Math.min(1,dt*.8));
     for(const a of G.team)if(!a.dead&&a.ground&&a.pos.y<-.6)for(const p of LAVA)if(Math.hypot(a.pos.x-p[0],a.pos.z-p[1])<p[2]*1.2){a.vel.y=14;a.ground=false;a.hurt(a.maxHp*.06,null,{quiet:1});G.fx.burst(a.pos,'#ff7a2a',12,6);}
     // els companys no es perden
     if(!G.cine)for(const a of G.team)if(a!==h&&!a.dead&&a.pos.distanceTo(h.pos)>46){const y=G.camYaw,q=V(h.pos.x-Math.sin(y)*4+rand(-2,2),h.pos.y,h.pos.z-Math.cos(y)*4+rand(-2,2));a.pos.copy(q);a.pos.y=Math.max(W.ground(q.x,q.z,h.pos.y+1),h.fly&&a.d.fly?h.pos.y:-99);a.vel.set(0,0,0);a.sync(0);G.fx.ring(a.pos,a.color,3,.4);}
