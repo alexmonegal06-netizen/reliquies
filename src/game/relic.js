@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {V,rand,clamp,smooth,damp,TAU,pick} from '../core/util.js';
 import {view} from '../core/view.js';
-import {HEROES,NEW_IDS,RAR} from '../data/heroes.js';
+import {HEROES} from '../data/heroes.js';
+import {NEW_IDS} from '../data/heroes2.js';
 import {HERO_LOOKS} from '../data/looks.js';
 import {Actor} from './actor.js';
 export const FORGE=350,SURE=4; // cost de forjar-ne una i cada quantes hi ha heroi segur

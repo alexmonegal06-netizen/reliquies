@@ -65,9 +65,9 @@ export function headPt(P,dx,dy,dz,k=1,face=1){let x=dx*.088,y=dy*.122,z=dz*.104;
   if(dz>0&&face){z+=.024*gs(dx,.1)*gs(dy+.12,.15)*face;z-=.013*gs(Math.abs(dx)-.36,.13)*gs(dy-.06,.1)*face;z+=.006*gs(dy-.24,.08)*face;z+=.005*gs(dx,.2)*gs(dy+.5,.06)*face;}
   const s=P.head*k;return[HC[0]+x*s,HC[1]+y*s+(P.head-1)*.09,HC[2]+z*s];}
 // proporcions de superheroi: espatlla i pit amples, cintura estreta, braços i coll forts, cap una mica més petit
-export function heroP(look){const P={...DP,...look.P};P.vt=0;if(look.head?.build&&!look.beast){const F=P.fem;P.vt=F?.55:1;P.sw*=F?1.045:1.075;P.arm*=F?1.05:1.13;P.hip*=F?1:.97;P.neck*=F?1.14:1.16;P.leg*=1.02;}return P;}
+export function heroP(look){const P={...DP,...look.P};P.vt=0;if(look.head?.build&&!look.beast){const F=P.fem;P.vt=F?.55:1;P.sw*=F?1.045:1.075;P.arm*=F?.9:1.13;if(F){P.waist*=.93;P.fore=(P.fore||1)*.92;}P.hip*=F?1:.97;P.neck*=F?.9:1.16;P.leg*=1.02;}return P;}
 export function buildBody(look,mats,q=1,far=1){
-  const P=heroP(look),G=new GB(mats),S=([.6,1.05,1.35][q|0]||1)*(look.lod||1)*far;G.P=P;G.S=S;G.cls=!!look.head?.build;if(G.cls&&!look.beast)P.head*=1.02; // herois: pell i cabell tenen acabat propi al shader
+  const P=heroP(look),G=new GB(mats),S=([.6,1.05,1.35][q|0]||1)*(look.lod||1)*far;G.P=P;G.S=S;G.cls=!!look.head?.build;if(G.cls&&!look.beast)P.head*=P.fem?.99:.95; // herois: pell i cabell tenen acabat propi al shader
   const zt=look.zt||(()=>'main'),za=look.za||(()=>'main'),zl=look.zl||(()=>'main');
   if(!look.noBody){
   const c=P.chest,w=P.waist,h=P.hip,F=P.fem;
@@ -137,14 +137,16 @@ export function buildBody(look,mats,q=1,far=1){
      (u,v)=>c.edge&&(v>.93||u<.07||u>.93)?c.edge:c.mat||'cape',(x,y)=>[2,1,0],{wrap:false,flut:(u,v)=>v*v*(c.f||1)});}
   return G;
 }
+import {faceMesh,faceGeo} from './inkface.js';
 export const U={time:{value:0}};
-export function charMaterial(two=false,u0=null){
-  const u=u0||{uFlash:{value:new THREE.Color(0,0,0)},uCry:{value:0},uGhost:{value:0},uHero:{value:0},uGlow:{value:1},uWind:{value:0},uRim:{value:new THREE.Color(.3,.38,.5)},uCrk:{value:new THREE.Color(1,.35,.1)},uTime:U.time,uAu:{value:new THREE.Color(0,0,0)},uLn:{value:new THREE.Color(0,0,0)}};
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:two?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:1.15});m.u=u;
+export function charMaterial(two=false,u0=null,map=null){
+  const u=u0||{uFlash:{value:new THREE.Color(0,0,0)},uCry:{value:0},uGhost:{value:0},uHero:{value:0},uGlow:{value:1},uWind:{value:0},uRim:{value:new THREE.Color(.3,.38,.5)},uCrk:{value:new THREE.Color(1,.35,.1)},uTime:U.time,uAu:{value:new THREE.Color(0,0,0)},uLn:{value:new THREE.Color(0,0,0)},uBl:{value:0}};
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:two?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:1.15,...(map?{map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}:{})});m.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aM;attribute float aO;varying float vO;varying vec4 vM;varying vec3 vR;uniform float uTime,uWind;')
      .replace('#include <begin_vertex>',`#include <begin_vertex>
      vM=aM;vO=aO;vR=position;if(aM.w>0.001){float f=aM.w;transformed.z-=f*(.06+uWind*.75)+f*.07*sin(uTime*(4.+uWind*6.)+position.y*5.+position.x*3.);transformed.y+=f*uWind*.42;transformed.x+=f*.05*sin(uTime*3.1+position.y*4.);}`);
+    if(map)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv-vec2(0.,.5*uBl));').replace('#include <common>','#include <common>\nuniform float uBl;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vM;varying float vO;varying vec3 vR;uniform vec3 uFlash,uRim,uCrk,uAu,uLn;float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}uniform float uHero,uCry,uGhost,uGlow,uTime;')
      .replace('#include <color_fragment>',`#include <color_fragment>
      if(uGhost>0.){vec2 gp=floor(mod(gl_FragCoord.xy,4.));float th=mod(gp.x*5.+gp.y*7.+gp.x*gp.y*3.,16.)/16.;if(th<uGhost)discard;}
@@ -155,6 +157,8 @@ export function charMaterial(two=false,u0=null){
      float hst=isH>.5?vn(vec3(atan(vR.x,vR.z)*34.,vR.y*7.,vR.z*26.))*.65+vn(vec3(atan(vR.x,vR.z)*90.,vR.y*11.,vR.z*60.))*.35:.5;diffuseColor.rgb*=1.+isH*(hst-.5)*1.3;diffuseColor.rgb*=1.+isS*(n2-.5)*.07;
      float cn=step(.5,fract(sin(dot(floor(vR*22.),vec3(12.9,78.2,37.7)))*4375.5));
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.12,.4,.55),vec3(.55,.9,1.),cn),uCry);`)
+     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+     {vec3 dc=max(diffuseColor.rgb,vec3(.004));float l=dot(reflectedLight.directDiffuse/dc,vec3(.36,.4,.24));float a=smoothstep(.17,.23,l),b=smoothstep(.56,.64,l),c=smoothstep(1.02,1.12,l);float tg=.075+.33*a+.36*b+.24*c;float kk=mix(.55,.8,isS)*(1.-met*.8)*(1.-uCry);reflectedLight.directDiffuse*=mix(1.,tg/max(l,.03),kk*step(.02,l));reflectedLight.directDiffuse+=dc*vec3(.05,.03,.1)*(1.-b)*kk;}`)
      .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oc;`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(rgh+gr*.25+du*.3-sc*.04+isH*(.5-hst)*.3-isS*(.1*n2)-.16*clo*hx+.05*wv*clo+met*(n2-.45)*.2+(n1-.5)*.12*(1.-isS),.08,1.),.12,uCry);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(vM.y,.35,uCry);')
@@ -169,8 +173,21 @@ export function charMaterial(two=false,u0=null){
      totalEmissiveRadiance+=vColor.rgb*max(vM.z,0.)*uGlow*(1.-uCry)*(.88+.12*sin(uTime*5.+vR.y*9.));
      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.16,.05,.03)*isS;
      float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.)*(1.-.65*isH);vec3 nN=normalize(normal);float kl=pow(clamp(dot(nN,normalize(vec3(-.5,.55,.65)))*.65+.35,0.,1.),2.2),bk=smoothstep(.05,.9,dot(nN,normalize(vec3(.75,.55,-.3))));totalEmissiveRadiance+=diffuseColor.rgb*(1.-met*.55)*step(0.,vM.z)*(kl*.2+.02+isS*(.1+.16*kl))*vec3(1.05,1.,.93);totalEmissiveRadiance+=(uRim*1.9+diffuseColor.rgb*1.3)*smoothstep(.12,.75,fr)*bk*oc*(1.-.72*isS)+(uRim*.32*(1.-.7*isS)+diffuseColor.rgb*clo*.35)*fr*oc+uAu*(smoothstep(.1,.8,fr)*1.5+.05*fr)*mix(.45,1.,oc)*(1.-.9*isS)*mix(1.,.4,isH)+uFlash+vec3(.1,.5,.7)*fr*uCry*1.5+vec3(.4,.8,1.)*fr*uGhost*1.5;`);};
-  m.customProgramCacheKey=()=>'char'+two;return m;
+  m.customProgramCacheKey=()=>'char'+two+!!map;return m;
 }
+// contorn de tinta: la mateixa malla inflada uns píxels i vista per dins
+const inkMat=u=>new THREE.ShaderMaterial({side:THREE.BackSide,vertexColors:true,uniforms:{uTime:u.uTime,uWind:u.uWind,uGhost:u.uGhost},vertexShader:`#include <common>
+#include <skinning_pars_vertex>
+attribute vec4 aM;uniform float uTime,uWind;varying vec3 c;varying float gl;void main(){
+#include <skinbase_vertex>
+#include <beginnormal_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+if(aM.w>0.001){float f=aM.w;transformed.z-=f*(.06+uWind*.75)+f*.07*sin(uTime*(4.+uWind*6.)+position.y*5.+position.x*3.);transformed.y+=f*uWind*.42;transformed.x+=f*.05*sin(uTime*3.1+position.y*4.);}
+#include <skinning_vertex>
+vec4 m=modelViewMatrix*vec4(transformed,1.);vec3 N=normalize(normalMatrix*objectNormal);m.xyz+=N*clamp(-m.z*.00165,.0013,.013);gl=aM.z;c=color;gl_Position=projectionMatrix*m;}`,fragmentShader:`uniform float uGhost;varying vec3 c;varying float gl;void main(){if(abs(gl)>.01||uGhost>.25)discard;gl_FragColor=vec4(c*.07+vec3(.004,.003,.008),1.);
+#include <colorspace_fragment>
+}`});
 const auraMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{t:U.time,k:{value:new THREE.Color()},a:{value:1}},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
 uniform float t,a;varying vec3 n1,v1,p1;void main(){#include <skinbase_vertex>
@@ -182,7 +199,7 @@ float w=sin(position.y*13.-t*7.+position.x*9.)*.5+.5,w2=sin(position.y*31.-t*13.
 float up=max(0.,objectNormal.y*.35+.65);transformed+=normalize(objectNormal)*(.022+a*(.022+.034*w*w+.016*w2)*up);transformed.y+=a*.05*w*w2;vec4 m=modelViewMatrix*vec4(transformed,1.);n1=normalMatrix*objectNormal;v1=-m.xyz;p1=position;gl_Position=projectionMatrix*m;vec4 b=m;b.z-=.42;b=projectionMatrix*b;gl_Position.z=b.z/b.w*gl_Position.w;}`.replace('{#include','{\n#include'),fragmentShader:`uniform float t,a;uniform vec3 k;varying vec3 n1,v1,p1;void main(){float d=abs(dot(normalize(n1),normalize(v1)));float f=.6+.4*sin(p1.y*24.-t*11.+sin(p1.x*21.+t*3.)*2.);float e=smoothstep(.03,.8,d)*f*mix(1.,.22,smoothstep(1.46,1.6,p1.y));gl_FragColor=vec4(k*e*a*.42,0.);}`});
 const cache=new Map();
 export function makeRig(look,mats,key,q=1,self=false){
-  let g=cache.get(key);if(!g){g=buildBody(look,mats,q).geo();cache.set(key,g);}
+  let g=cache.get(key);if(!g){const B=buildBody(look,mats,q);g=B.geo();if(B.face){const J3=joints(heroP(look))[3];g.userData.face={geo:faceGeo(B.face.H,J3),f:B.face.f};g.userData.face.tex=faceMesh(B.face.f,mats,null,8,q?960:560);g.addEventListener('dispose',()=>{g.userData.face.geo.dispose();g.userData.face.tex.dispose();});}cache.set(key,g);}
   // versió lleugera per a quan és lluny (rig.lod tria segons la distància a la càmera)
   let gf=null;if(look.head?.build){gf=cache.get(key+'~');if(!gf){gf=buildBody(look,mats,q,q?.4:.5).geo();cache.set(key+'~',gf);}}
   const P=heroP(look),J=joints(P),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
@@ -192,8 +209,10 @@ export function makeRig(look,mats,key,q=1,self=false){
   const wmat=(look.weapon||look.back)?charMaterial(true,mat.u):null;const grp=new THREE.Group();grp.add(mesh);const wp={};
   for(const s of['R','L'])if(look.weapon?.[s]){const k=key+'_w'+s;let wg=cache.get(k);if(!wg){const G=new GB(mats);look.weapon[s](G);wg=G.geo(false);cache.set(k,wg);}
     const wm=new THREE.Mesh(wg,wmat);wm.castShadow=true;bones[s==='R'?9:6].add(wm);wp[s]=wm;}
+  const im=inkMat(mat.u),ol=new THREE.SkinnedMesh(g,im);ol.bind(mesh.skeleton,mesh.bindMatrix);ol.boundingSphere=mesh.boundingSphere;grp.add(ol);for(const s in wp){const o=new THREE.Mesh(wp[s].geometry,im);wp[s].add(o);}
+  let fc=null;if(g.userData.face){const F=g.userData.face,fm=charMaterial(false,mat.u,F.tex);fc=new THREE.Mesh(F.geo,fm);fc.renderOrder=1;fc.receiveShadow=self;bones[3].add(fc);fm.map=F.tex;fc.userData.t=Math.random()*3;fc.onBeforeRender=()=>{const t=(U.time.value+fc.userData.t)%4.3;mat.u.uBl.value=t<.13?1:0;};}
   if(look.back){const G=new GB(mats);look.back(G);const bm=new THREE.Mesh(G.geo(false),wmat);bones[2].add(bm);wp.back=bm;}
-  const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?15:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k)mesh.geometry=f?g:gf;};
+  const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?15:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k){mesh.geometry=f?g:gf;ol.visible=f;}};
   // aura d'energia: una segona pell que crema al voltant de la silueta
   let am=null;const aura=(c,k)=>{if(k<.02){if(am)am.visible=false;return;}if(!am){am=new THREE.SkinnedMesh(gf||g,auraMat());am.bind(mesh.skeleton,mesh.bindMatrix);am.boundingSphere=mesh.boundingSphere;am.renderOrder=3;grp.add(am);}am.visible=true;am.material.uniforms.k.value.set(c);am.material.uniforms.a.value=k;};
   return{grp,mesh,bones,lod,aura,mat,u:mat.u,wp,hipY:J[0][1],look};

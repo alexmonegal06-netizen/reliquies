@@ -33,7 +33,7 @@ ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
   goodies(W,14);if(cry){W.cryE='#1c7fa0';crystals(W,42,'#8cecff',1.25);}
   W.sky(cry?{top:'#0d2a3a',mid:'#3f7f93',hor:'#b7dfe6',low:'#54727c',sunc:'#dff6ff',sun:[.4,.5,.6],stars:.4,cloud:.7,si:2.2,env:.9,fn:30,ff:210,hg:'#4b6a75',hi:1.2,amb:{n:14,c:'#bff2ff',vy:-.8,s:.12}}
    :v==='dia'?{top:'#1f5fae',mid:'#5fa5e0',hor:'#ffd9ae',low:'#8a8a8a',sunc:'#ffe2b0',sun:[-.5,.55,.45],cloud:.8,si:3.4,env:.8,fn:60,ff:320,hs:'#c2cbdc',hg:'#8b7f75',hi:1.25}
-   :{top:'#080a22',mid:'#2a1c55',hor:'#e0674f',low:'#241a30',sunc:'#ff9a5a',sun:[-.6,.16,.7],stars:.8,neb:.4,neb1:'#4a2a80',neb2:'#803a5a',cloud:.45,si:2.5,sunl:'#ffb488',env:.75,fog:'#6a3a55',fn:45,ff:270,hs:'#a79be6',hg:'#6e4a54',hi:2.5});}},
+   :{top:'#080a22',mid:'#2a1c55',hor:'#e0674f',low:'#241a30',sunc:'#ff9a5a',sun:[-.6,.16,.7],pl:[[[.5,.5,-.85,.13],'#f4f6ff','#aebbe6']],stars:.8,neb:.4,neb1:'#4a2a80',neb2:'#803a5a',cloud:.45,si:2.5,sunl:'#ffb488',env:.75,fog:'#6a3a55',fn:45,ff:270,hs:'#a79be6',hg:'#6e4a54',hi:2.5});}},
 base:{name:'Base Prometeu',desc:'Recerca d’energia a la glacera',build(W,r,v){
   const ru=v==='ruina';W.top={rock:[ru?'#8d9aa8':'#f4f9ff',.75],panel:[ru?'#77808a':'#eef5fc',.5]};W.points(PTS);W.night=1.4;const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 5*(fbm(x*.03+4,z*.03,2,4)-.45)+Math.max(0,d-96)**1.35*.35;},19);
   W.terrain((x,z)=>Math.max(H(x,z),0),(x,z,y)=>y<.12?(ru?'#4b5058':'#69727c'):ru?'#8d9aa8':'#dfeaf4','rock');

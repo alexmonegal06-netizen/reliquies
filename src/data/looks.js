@@ -1,6 +1,7 @@
 // Aparença de cada heroi i enemic. Materials: [color, rugositat, metall, emissió]
 import {gs} from './lookutil.js';
 import HEADS from './heads.js';
+import MASKS from './masks.js';
 import OUT from './outfits.js';
 const {abs,PI}=Math;
 const SK={skin:['#c98f6b',.55],eye:['#b9b5ac',.16],pupil:['#050506',.12],spec:['#ffffff',.2,0,.9],lash:['#1a1210',.6],iris:['#3a2a1c',.2],lip:['#8d4f43',.5],hair:['#2a1a12',.7],sole:['#2a2c33',.8],strap:['#2b2420',.75]};
@@ -46,11 +47,7 @@ arcan:{P:{sw:.2,arm:.95,leg:.98,chest:.98,waist:.95},H:1.02,
  za:y=>y>.98?'main':y>.92?'trim':'skin',zl:y=>y>.4?'dark':'main',
  head:{build:HEADS.arcan},
  cape:{w:.27,z:.215,l:1.12,mat:'cape',edge:'trim',y:1.5,flare:.7,f:1.2},
- extra(G,P){OUT.arcan(G,P);G.grid(16,5,(u,v)=>{const t=(u-.5)*4.6,r=.1+.075*v+.03*v*v,k=1.63-.1*v+(1-v)*.05*Math.cos(t*.6);return[Math.sin(t)*r,k-.03,-Math.cos(t)*r*.9-.01];},'cape',2,{wrap:false});G.path(2,[[-.14,1.55,.05,.012],[0,1.48,.12,.012],[.14,1.55,.05,.012]],'trim',6,5);
-  for(const s of[1,-1]){G.cyl(s>0?5:8,[s*P.sw,.985,0],.05,.082,.17,'main',null,12);G.torus(s>0?5:8,[s*P.sw,.9,0],.08,.008,'trim',null,16,5);
-   G.grid(8,8,(u,v)=>{const t=s>0?.15+u*1.25:PI-.15-(1-u)*1.25,r=.165+.1*v;return[Math.cos(t)*r,1.03-.62*v,Math.sin(t)*r*.8];},(u,v)=>v>.88?'trim':'main',(x,y)=>[0,.55+.45*(y>.9),s>0?10:13],{wrap:false,flut:(u,v)=>v*.25});}
-  G.grid(14,8,(u,v)=>{const t=PI+u*PI,r=.165+.12*v;return[Math.cos(t)*r,1.03-.66*v,Math.sin(t)*r*.85];},(u,v)=>v>.88?'trim':'main',0,{wrap:false,flut:(u,v)=>v*.3});G.box(0,[-.09,.82,.13],[.03,.2,.01],'sash',[-.05,0,0],.4);},two:true,
- back(G){}},
+ extra:OUT.arcan,two:true},
 vertex:{knuck:'acc',P:{sw:.185,arm:.9,leg:.95,chest:.9,waist:.88,hip:.92,head:1.05},H:.96,
  mats:{...SK,main:['#0fb5a6',.5],dark:['#24425a',.55],acc:['#ff5a47',.5],mask:['#0fb5a6',.45],hair:['#3b2417',.55],lens:['#dcebe6',.12,0,.12],rim:['#0a1018',.4],glow:['#fff2b0',.3,0,2],cape:['#ff5a47',.8]},
  suits:[{name:'Corall i turquesa'},{name:'Sigil urbà',m:{main:['#1b1d26',.6],mask:['#1b1d26',.55],dark:['#3a3f52',.6],acc:['#7c5cff',.5],cape:['#7c5cff',.8]}},{name:'Festa major',m:{main:['#ffd23c',.5],mask:['#ffd23c',.5],dark:['#c22b4a',.6],acc:['#2a4bd8',.5],cape:['#2a4bd8',.8]}}],
@@ -163,3 +160,16 @@ zarvakJove:{...zarvak(0),H:1.25,mats:{...Z,main:['#d9d2c0',.6,.2],plate:['#c9b98
 // els enemics fan servir el mateix escultor que els herois; lod = densitat de malla (n'hi ha molts alhora)
 const LOD={grunt:.72,gunner:.72,runner:.72,flyer:.7,brute:.8,commander:.9,giant:.9};
 for(const[L,ids]of[[ENEMY_LOOKS,Object.keys(ENEMY_LOOKS)],[BOSS_LOOKS,Object.keys(BOSS_LOOKS)]])for(const id of ids){const k=L[id],z=/^zarvak/.test(id),f=z?'zarvak':id;if(!FH[f])continue;const n=id==='zarvak3'?4:id==='zarvak6'?6:0;k.head={build:(G,P)=>FH[f](G,P,n)};k.extra=FO[f];k.lod=LOD[id]||1;}
+
+// màscares i elms: substitueixen les cares descobertes, i el vestit tapa la pell
+const NOSK=(f,m)=>f&&((...a)=>{const r=f(...a);return r==='skin'?m:r;});
+for(const k in MASKS){const L=HERO_LOOKS[k];if(!L)continue;L.head={build:MASKS[k]};if(!['voltar','ragnor_h','nerea','sylva','ragnor'].includes(k)){for(const z of['zt','za','zl'])L[z]=NOSK(L[z]||(()=>'main'),'dark');L.gloves=1;}}
+const SM=(k,m,o={})=>{Object.assign(HERO_LOOKS[k].mats,m);Object.assign(HERO_LOOKS[k],o);};
+SM('vertex',{main:['#152536',.5,.15],dark:['#0c1420',.5,.2],mask:['#0fae9f',.28,.6],acc:['#ff5a47',.35,.4],glow:['#58ffe9',.3,0,3],lens:['#d8fffa',.2,0,2.2],sole:['#58ffe9',.4,0,1.6]},{zt:(y,a)=>y>1.5?'dark':'main',za:y=>y<1.22?'dark':'main',zl:y=>y<.6?'dark':'main'});
+SM('aegis',{main:['#16302a',.55,.15],dark:['#0b1512',.55,.2],plate:['#23805a',.27,.75],mask:['#23805a',.27,.75],acc:['#c02a2e',.5],glow:['#7dffb8',.3,0,2.8],sole:['#7dffb8',.4,0,1.1]},{zt:(y,a)=>y>1.5?'dark':'main',za:()=>'main',zl:()=>'main'});
+SM('solara',{main:['#5a0d22',.42,.15],dark:['#2a0b1c',.45,.2],sole:['#ffc24a',.4,0,1.8]},{zt:(y,a)=>y>1.5?'dark':abs(a)<.5&&y<1.3?'dark':'main',za:()=>'main',zl:()=>'main'});
+SM('arcan',{skin:['#c08a66',.55],hair:['#15131c',.6],main:['#262a55',.7],dark:['#1b1c30',.45,.45],cape:['#28336b',.8],sash:['#4c2a78',.75],trim:['#d9a648',.27,1],glow:['#c777ff',.3,0,3.2],strap:['#5a3a26',.7]},{zt:(y,a)=>y>1.5?'dark':abs(a)<.35?'dark':'main',za:y=>y>1.2?'main':'dark',zl:()=>'dark',cape:{w:.27,z:.19,l:1.14,mat:'cape',edge:'trim',y:1.5,flare:.75,f:1.2}});
+SM('vertex',{skin:['#d9a27c',.55],hair:['#2a1a14',.6]});
+SM('ragnor',{main:['#33251d',.85,0,-1],skin:['#6f685c',.8],rock:['#6a6253',.9],moss:['#56782a',1],dark:['#2a201a',.9],mag:['#ff8a1c',.4,0,3.4],glow:['#ff9a2a',.3,0,3],crk:['#ff8a1a'],eyeg:['#ffc05a',.3,0,4],mask:['#8b8373',.8]},{zt:()=>'main',za:()=>'main',zl:()=>'main',noHands:true,P:{sw:.35,hw:.15,arm:1.75,fore:1.1,leg:1.4,chest:1.6,waist:1.35,hip:1.35,neck:1.7,head:.98,hand:1.3}});
+HERO_LOOKS.ragnor.suits[0].name='Colós ancestral';Object.assign(HERO_LOOKS.ragnor.suits[1].m,{moss:['#eaf6ff',.9]});Object.assign(HERO_LOOKS.ragnor.suits[2].m,{rock:['#3f8a68',.35,.1],moss:['#d8b04a',.5,.6]});
+SM('ragnor_h',{rock:['#6a6253',.9],moss:['#56782a',1],mag:['#ff8a1c',.4,0,3.4]});

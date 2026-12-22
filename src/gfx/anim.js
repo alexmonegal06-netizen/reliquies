@@ -70,6 +70,8 @@ const PO={tall:{hips:[0,.12,0],spine:[-.04,0,0],chest:[-.16,-.08,0],head:[.04,-.
  cast:{hips:[0,-.22,0],chest:[-.12,.1,0],head:[.02,.12,0],uaR:[-1.05,0,-.42],faR:[-1.0,0,0],haR:[-.5,0,0],uaL:[.2,0,.5],faL:[-.55,0,0],thL:[.1,0,.16],shL:[.12,0,0],thR:[-.26,0,-.14],shR:[.34,0,0]},
  arm:{hips:[0,.3,0],spine:[-.02,0,0],chest:[-.12,-.18,0],head:[.02,-.12,0],uaR:[.16,0,-.52],faR:[-.42,0,0],uaL:[-.05,0,.44],faL:[-.95,0,0],thL:[-.34,0,.2],shL:[.42,0,0],thR:[.14,0,-.2],shR:[.16,0,0]},
  hover:{hips:[-.04,.15,0],chest:[-.14,-.05,0],head:[.06,-.08,0],uaL:[.05,0,.78],uaR:[.05,0,-.78],faL:[-.85,0,0],faR:[-.85,0,0],haL:[-.4,0,0],haR:[-.4,0,0],thL:[-.42,0,.06],shL:[.95,0,0],thR:[.1,0,-.08],shR:[.35,0,0],ftL:[.5,0,0],ftR:[.6,0,0]}};
+PO.reach={hips:[.05,.5,0],spine:[.02,-.12,0],chest:[-.04,-.3,0],head:[-.06,-.1,0],uaL:[-1.38,.1,.16],faL:[-.16,0,0],haL:[-1.15,0,0],uaR:[.42,0,-.5],faR:[-1.25,0,0],thL:[-.5,0,.2],shL:[.62,0,0],thR:[.3,0,-.24],shR:[.4,0,0]};
+PO.crouch={hips:[.42,.25,0],spine:[.18,0,0],chest:[.1,-.1,0],head:[-.62,-.1,0],uaR:[-.62,0,-.28],faR:[-.3,0,0],uaL:[.75,0,.62],faL:[-.9,0,0],thL:[-1.75,0,.38],shL:[1.75,0,0],thR:[-.65,0,-.5],shR:[1.95,0,0]};
 const PM={voltar:'arm',nexar:'cast',aegis:'guard',arcan:'hover',vertex:'guard',solara:'hover',hawker:'arm',ragnor:'tall',ragnor_h:'tall',noxar:'guard',nivia:'cast',ferrum:'tall',sylva:'cast',kaede:'arm',nerea:'arm',gravis:'hover',resso:'arm',anubar:'arm'};
 export class Animator{
   constructor(rig,style='def',type){this.r=rig;this.st=STY[style]||STY.def;this.sn=style;this.type=type||rig.look.anim||'biped';this.c=new Float32Array(48);this.vv=new Float32Array(48);this.g=new Float32Array(48);this.ph=Math.random()*6;this.t=Math.random()*9;this.y=0;this.clip=null;this.ct=0;this.cd=1;this.extra={flip:0,spin:0};this.lean=0;}
@@ -91,7 +93,7 @@ export class Animator{
       if(pr>.5){if(this.sn==='voltar'){set('uaR',-2.95,0,.05);set('faR',-.1);set('uaL',.25,0,.2);set('faL',-.3);}else if(this.sn==='nexar'){lr('ua',.35,0,.28);lr('fa',-.1);lr('ha',.4);}else if(this.sn==='solara'){lr('ua',-2.9,0,.12);lr('fa',-.1);}else{lr('ua',.3,0,.75);lr('fa',-.5);}
         set('thL',.12+sin(t*2.3)*.04,0,.03);set('thR',.02,0,-.03);set('shL',.15);set('shR',.35);lr('ft',.7);}
       else{lr('ua',S.ua[0]-.1,0,S.ua[2]+.25+sin(t*1.7)*.05);lr('fa',S.fa[0]-.2);set('thL',-.35,0,.05);set('shL',.75);set('thR',.08,0,-.05);set('shR',.35);lr('ft',.5);}ry=sin(t*2)*.05;}
-    else if(state==='pose'&&this.type==='biped'){const n=PM[this.sn]||'tall',p=PO[n];for(const b in p)set(b,p[b][0]+(b==='chest'?br*1.4:b==='head'?-br:b==='uaL'||b==='uaR'?br:0),p[b][1],p[b][2]);if(n==='hover')ry=.2+.07*sin(t*1.3);k=7;}
+    else if(state==='pose'&&this.type==='biped'){const n=this.po||PM[this.sn]||'tall',p=PO[n];if(n==='crouch')ry=-.42;for(const b in p)set(b,p[b][0]+(b==='chest'?br*1.4:b==='head'?-br:b==='uaL'||b==='uaR'?br:0),p[b][1],p[b][2]);if(n==='hover')ry=.2+.07*sin(t*1.3);k=7;}
     else if(state==='swing'){ // mà principal a la corda; baixa estirat, es recull a baix i xuta endavant en pujar
       const q=clamp((s.vy||0)/13,-1,1),dn=max(0,-q),up=max(0,q),mid=1-abs(q),m=s.side?'L':'R',o=s.side?'R':'L',z=s.side?1:-1,w=sin(t*2.1)*.06;
       set('ua'+m,-3.02,0,-z*.08);set('fa'+m,-.12-mid*.25);set('ha'+m,-.2);
@@ -116,7 +118,7 @@ export class Animator{
         for(const n of new Set([...Object.keys(A[1]),...Object.keys(Q[1])])){const j=B[n]*3,a=A[1][n],b=Q[1][n];for(let m=0;m<3;m++){const x=a?a[m]:g[j+m],y=b?b[m]:g[j+m];g[j+m]=x+(y-x)*f;}}
         if(c.root)ry=c.root;if(c.flip)fl=c.flip*smooth(w/.9);if(c.spin)spn=c.spin*smooth(w/.85);k=Math.max(26,14/this.cd);}}
     // peus a terra: el cos baixa el que calgui segons les cames, i el peu que toca queda pla
-    if(this.type==='biped'&&(state==='ground'||state==='pose'&&PM[this.sn]!=='hover')&&(!this.clip||!this.clip.root&&!this.clip.flip)){const h=g[0],a1=h*.35+g[B.thL*3],a2=a1+g[B.shL*3],b1=h*.35+g[B.thR*3],b2=b1+g[B.shR*3];const dl=.43*cos(a1)*cos(g[B.thL*3+2])+.42*cos(a2),dr=.43*cos(b1)*cos(g[B.thR*3+2])+.42*cos(b2),mx=max(dl,dr);const run=this.clip?0:clamp((sp-3)/5);
+    if(this.type==='biped'&&(state==='ground'||state==='pose'&&(this.po||PM[this.sn])!=='hover'&&this.po!=='crouch')&&(!this.clip||!this.clip.root&&!this.clip.flip)){const h=g[0],a1=h*.35+g[B.thL*3],a2=a1+g[B.shL*3],b1=h*.35+g[B.thR*3],b2=b1+g[B.shR*3];const dl=.43*cos(a1)*cos(g[B.thL*3+2])+.42*cos(a2),dr=.43*cos(b1)*cos(g[B.thR*3+2])+.42*cos(b2),mx=max(dl,dr);const run=this.clip?0:clamp((sp-3)/5);
       ry=mx-.85+(this.clip?0:.05*run*abs(cos(this.ph)))+br*.1;for(const[n,d,a]of[['ftL',dl,a2],['ftR',dr,b2]]){const pl=clamp(1-(mx-d)*7),i=B[n]*3;g[i]=(-clamp(a,-.7,.9))*pl+g[i]*(1-pl)+.35*(1-pl);}}
     const e=1-Math.exp(-k*dt),cc=this.c,vv=this.vv,b=this.r.bones,hit=c&&c.hit&&this.clip,q=clamp(.42/this.cd,.75,1.3);
     // molla per canal: el tors obre el moviment i avantbraç, mà i cap arriben una mica després
