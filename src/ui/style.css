@@ -155,3 +155,4 @@ textarea{width:100%;height:84px;background:rgba(0,0,0,.4);border:1px solid var(-
 .low .ttl .nav{grid-template-columns:repeat(3,auto)!important;max-width:400px;gap:0 4px;padding-top:6px}.low .ttl .nav button:not(.main):not(.wld){min-height:38px;padding:4px 8px;font-size:15.5px}.low .pg.ttl{padding-top:calc(var(--st) + 4px)}
 .low .pin{width:27px;height:27px;margin:-13.5px}
 .low .pg.ttl{padding-top:calc(var(--st) + 12px)}.low .logo b{margin-top:.04em}
+.go.big.gift{background:linear-gradient(96deg,#5affc8,#2ea8ff);margin-bottom:8px;animation:pls2 1.6s infinite}@keyframes pls2{50%{box-shadow:0 0 22px rgba(90,255,200,.6)}}.how{list-style:none;padding:0;margin:0 0 12px;font-size:14.5px}.how li{padding:5px 0;border-bottom:1px solid var(--line)}.how b{display:inline-block;min-width:104px;color:#ffd56a}
