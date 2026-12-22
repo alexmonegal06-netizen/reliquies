@@ -6,6 +6,7 @@ Joc d'acció 3D en tercera persona. Nou herois, dues campanyes de deu missions, 
 - **Sense instal·lar res:** `dist/index.html` és el joc sencer en un sol fitxer. Obre'l amb Chrome, Edge, Firefox o Safari.
 - **iPhone/iPad:** cal obrir-lo des d'una adreça web. Pots fer servir la pàgina privada de Claude o pujar la carpeta `dist` a qualsevol allotjament HTTPS (GitHub Pages, Netlify…). Des d'un allotjament propi, a Safari: Compartir > Afegir a la pantalla d'inici. Queda com una app a pantalla completa i funciona sense connexió.
 - **Mateixa Wi-Fi:** `npm run dev` i obre a l'iPhone l'adreça que surt a la consola.
+- **Sempre en horitzontal:** al mòbil i a l'iPad, si l'aparell està dret, el joc es dibuixa girat. Funciona encara que tinguis el gir de pantalla bloquejat.
 
 ## Controls
 | Acció | Tàctil | Ordinador |
@@ -29,7 +30,8 @@ El progrés es desa al navegador de cada dispositiu. Per passar-lo d'un a l'altr
 ## Desenvolupament
 - `npm install`, `npm run dev` (http://localhost:5178), `npm run build` (genera `dist`), `npm test`.
 - `src/core` motor, àudio, entrada, desat · `src/gfx` cossos, animació, efectes · `src/world` escenaris · `src/game` combat, herois, enemics, missions, cinemàtiques · `src/data` textos i números · `src/ui` HUD i menús.
-- `tools/bot.js` (només en desenvolupament): a la consola, `await bot('c1m1')` juga una missió sola, `await skills()` prova totes les habilitats, `await touch()` i `await mouse()` proven els controls.
+- `tools/bot.js` (només en desenvolupament): a la consola, `await bot('c1m1')` juga una missió sola, `await skills()` prova totes les habilitats, `await touch()` i `await mouse()` proven els controls, i `whole(['vertex','aegis'])`, `grid([['ciutat','dia'],['regne','']])` i `boom()` ensenyen personatges, escenaris i efectes.
+- La web compilada és a la branca `gh-pages`.
 
 ## Límits coneguts
 - Els models, les textures, la música i els sons es generen per codi. L'estil és estilitzat, no fotorealista, i no hi ha veus: els diàlegs són escrits.

@@ -80,10 +80,10 @@ export class Animator{
     else if(state==='air'){const v=clamp((s.vy||0)/10,-1,1);lr('ua',-.3-(1-v)*.35,0,.6+(1-v)*.35);lr('fa',-.7);set('thL',-.9+v*.3,0,.1);set('shL',1.1);set('thR',-.1-v*.2,0,-.1);set('shR',.9);set('chest',.12-v*.15);if(this.type==='beast'){set('hips',.8);set('head',-.8);}}
     else{const a=clamp(sp/7.5),run=clamp((sp-3)/5);this.ph+=sp*dt*(1.55-.1*sp/9)/H*1.12;const p=this.ph,q=1-a;
       const am=a*(.55+.4*run);set('thL',S.th[0]*q-am*sin(p)-.12*run,0,S.th[2]*q+.03);set('thR',S.th[0]*q+am*sin(p)-.12*run,0,-S.th[2]*q-.03);
-      set('shL',S.sh[0]*q+a*(.2+(.6+.9*run)*max(0,cos(p))));set('shR',S.sh[0]*q+a*(.2+(.6+.9*run)*max(0,-cos(p))));
+      set('shL',S.sh[0]*q+a*(.2+(.6+.45*run)*max(0,cos(p))));set('shR',S.sh[0]*q+a*(.2+(.6+.45*run)*max(0,-cos(p))));
       set('ftL',-(S.th[0]+S.sh[0])*q*.9+a*.2*sin(p));set('ftR',-(S.th[0]+S.sh[0])*q*.9-a*.2*sin(p));
-      set('uaL',S.ua[0]*q+am*.95*sin(p),0,S.ua[2]*q+.14*a);set('uaR',S.ua[0]*q-am*.95*sin(p),0,-S.ua[2]*q-.14*a);
-      const f=S.fa[0]*q-a*(.45+.85*run);set('faL',f-.25*a*max(0,-sin(p)));set('faR',f-.25*a*max(0,sin(p)));
+      set('uaL',S.ua[0]*q+am*.95*sin(p),0,S.ua[2]*q+.27*a);set('uaR',S.ua[0]*q-am*.95*sin(p),0,-S.ua[2]*q-.27*a);
+      const f=S.fa[0]*q-a*(.45+.42*run);set('faL',f-.25*a*max(0,-sin(p)));set('faR',f-.25*a*max(0,sin(p)));
       set('hips',.08*a+.14*run+S.lean*.4*q,.12*a*sin(p),this.lean*.6);set('spine',S.lean*.4*q+.06*run);set('chest',br+S.lean*.3*q+.05*run,-.24*a*sin(p));set('head',-S.lean*.9*q-.2*run-br,.1*a*sin(p));
       const cr=(1-cos(S.th[0]*.95))*.45+(1-cos(S.th[0]+S.sh[0]))*.42;ry=-cr*q-.035*a+.055*a*abs(cos(p))*(1+run*.6)+br*.15;k=16+a*8;}
     this.lean+=(clamp(s.turn||0,-1,1)*.35*clamp(sp/9)-this.lean)*(1-Math.exp(-6*dt));

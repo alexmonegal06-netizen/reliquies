@@ -5,14 +5,17 @@ const PTS=[[0,-88],[-40,-58],[38,-36],[-46,-4],[0,0],[46,26],[-32,54],[8,82]];
 const goodies=(W,n=10)=>{W.scatter(n,5,(x,z)=>W.prop('barrel',x,z,W.ground(x,z,30)));W.scatter(n*.7|0,4,(x,z)=>W.prop('crate',x,z,W.ground(x,z,30)));W.scatter(5,6,(x,z)=>W.prop('node',x,z,W.ground(x,z,30)));};
 const flat=(W,h,rad=16,lvl)=>(x,z)=>{let y=h(x,z);for(const p of W.pts){const d=Math.hypot(x-p.x,z-p.z),a=p.x===0&&p.z===0?rad*1.7:rad;if(d<a*1.6){const t=1-smooth((d-a)/(a*.6));y=y+((lvl??0)-y)*t;}}return y;};
 const crystals=(W,n,c='#7fe6ff',s=1)=>W.scatter(n,7,(x,z,r)=>W.crystal(x,W.height(x,z),z,(1+r()*1.6)*s,(3+r()*7)*s,c));
+const pebbles=(W,n,c)=>{W.peb=[n,c];};
 export const LEVELS={
 ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
-  const cry=v==='vidre',night=v!=='dia';W.tall=true;W.R=122;W.night=cry?.05:night?.75:.12;W.points([[18,-90],[-18,-54],[54,-54],[-54,-18],[0,0],[54,18],[-54,54],[18,90]]);
-  W.terrain((x,z)=>0,(x,z)=>cry?'#5c7580':'#3a3c44','asphalt',{ext:60});
+  const cry=v==='vidre',night=v!=='dia';W.tall=true;W.flat=true;W.wet=cry?.35:night?1:.12;W.R=122;W.night=cry?.05:night?.75:.12;W.points([[18,-90],[-18,-54],[54,-54],[-54,-18],[0,0],[54,18],[-54,54],[18,90]]);
+  W.terrain((x,z)=>0,(x,z)=>cry?'#5c7580':night?'#4a4d58':'#6a6c72','asphalt',{ext:60});
   const cols=cry?['#8fa6b0','#a9bcc4','#7b919c']:['#8d99a8','#b0a493','#6f7f94','#9a8fa6','#c2b8a8','#5d6d80'],neon=['#ff3d7f','#2ee6ff','#ffb02e','#9b5cff','#4dff9a'];
+  const shop=(x,z,w,d,rd)=>{const s=neon[r()*5|0],a=['#7a2f2a','#2a4a6a','#2f5a44','#6a5a2a','#3a3444'][r()*5|0];if(rd)return;for(const q of[1,-1]){W.box(x,.2,z+q*(d/2+.06),w*.9,3.1,.14,'glass',cry?'#39505a':'#26303c',{solid:false});W.box(x,3.35,z+q*(d/2+.1),w*.94,.5,.2,'smooth',a,{solid:false});W.box(x,2.95,z+q*(d/2+.75),w*.88,.09,1.4,'smooth',a,{solid:false,rx:q*.24});if(!cry&&r()<.8)W.box(x+(r()-.5)*w*.4,3.48,z+q*(d/2+.22),w*.32,.24,.06,'glow',s,{solid:false});W.box(x+q*(w/2+.06),.2,z,.14,3.1,d*.9,'glass',cry?'#39505a':'#26303c',{solid:false});W.box(x+q*(w/2+.1),3.35,z,.2,.5,d*.94,'smooth',a,{solid:false});}};
+  const roof=(x,y,z,w,d)=>{if(w<3)return;for(let i=0;i<2;i++)W.box(x+(r()-.5)*w*.6,y,z+(r()-.5)*d*.6,1.2+r()*1.4,.9+r()*.8,1.2+r()*1.2,'panel','#7a828c',{solid:false});if(r()<.35&&w>6){const q=x+(r()-.5)*w*.4,t=z+(r()-.5)*d*.4;W.cyl(q,y+1.2,t,1.2,1.2,2.2,'bark','#7a5a42',{seg:10,solid:false});W.cyl(q,y+3.4,t,.05,1.35,.9,'panel','#5a5f66',{seg:10,solid:false});for(let k=0;k<4;k++)W.box(q+(k%2?.8:-.8),y,t+(k<2?.8:-.8),.14,1.3,.14,'panel','#4a4f56',{solid:false});}};
   const tower=(x,z,w,d,h,solid=true)=>{const c=cols[r()*cols.length|0],k=r(),mat='facade';let y=.2,ww=w,dd=d;
-    if(k<.2){const R=Math.min(w,d)/2;W.cyl(x,y,z,R*.9,R,h,mat,c,{seg:18,solid});W.cyl(x,y+h,z,R*.55,R*.9,3,'panel','#59616d',{solid:false});if(!cry)W.cyl(x,y+h*.6,z,R*1.03,R*1.03,.5,'glow',neon[r()*5|0],{seg:18,solid:false});return y+h;}
-    const n=k<.65?3:1+(r()*2|0);for(let i=0;i<n;i++){const hh=h*(i?.5:1)/(i?i:1)*(n>1?.7:1);W.box(x,y,z,ww,hh,dd,mat,c,{solid});W.box(x,y+hh,z,ww+.5,.7,dd+.5,'panel','#4a515c',{solid});if(!cry&&r()<.6){const s=neon[r()*5|0];W.box(x,y+hh+.1,z+dd/2+.3,ww*.9,.22,.12,'glow',s,{solid:false});W.box(x,y+hh+.1,z-dd/2-.3,ww*.9,.22,.12,'glow',s,{solid:false});}y+=hh+.7;ww*=.68;dd*=.68;}
+    if(k<.2){const R=Math.min(w,d)/2;W.cyl(x,y,z,R*.9,R,h,mat,c,{seg:18,solid});W.cyl(x,y+h,z,R*.55,R*.9,3,'panel','#59616d',{solid:false});if(!cry)W.cyl(x,y+h*.6,z,R*1.03,R*1.03,.5,'glow',neon[r()*5|0],{seg:18,solid:false});if(solid)shop(x,z,w,d,1);return y+h;}
+    const n=k<.65?3:1+(r()*2|0);for(let i=0;i<n;i++){const hh=h*(i?.5:1)/(i?i:1)*(n>1?.7:1);W.box(x,y,z,ww,hh,dd,mat,c,{solid});W.box(x,y+hh,z,ww+.5,.7,dd+.5,'panel','#868d99',{solid});if(!cry&&r()<.6){const s=neon[r()*5|0];W.box(x,y+hh+.1,z+dd/2+.3,ww*.9,.22,.12,'glow',s,{solid:false});W.box(x,y+hh+.1,z-dd/2-.3,ww*.9,.22,.12,'glow',s,{solid:false});}if(!i&&solid)shop(x,z,ww,dd);y+=hh+.7;if(i===n-1&&solid)roof(x,y,z,ww,dd);ww*=.68;dd*=.68;}
     if(r()<.6)W.cyl(x,y,z,.08,.2,6+r()*8,'panel','#8a929c',{solid:false,seg:5});if(solid&&r()<.5)W.box(x+w*.35,.2,z,1.6,h*.35,.4,'glow',cry?'#274550':neon[r()*5|0],{solid:false,uv:0});return y;};
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=i*36,z=j*36;if(!i&&!j)continue;if(Math.hypot(x,z)>132)continue;W.box(x,0,z,24,.2,24,'brick',cry?'#8fa7b0':'#777b84');
     if(r()<.13){for(let k=0;k<5;k++){const a=k*1.26;W.tree(x+Math.cos(a)*7,z+Math.sin(a)*7,.9+r()*.4,cry?'#8fd6e6':'#3f7a45');}W.cyl(x,.2,z,2.6,3,.7,'brick','#8d8f98');W.cyl(x,.9,z,.2,.8,2.4,'gold','#b98a3c');continue;}
@@ -29,10 +32,10 @@ ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
   for(const[x,z]of[[18,-18],[-18,54],[54,54],[-54,-54]])W.pads.push({x,z:z+6,p:26});
   goodies(W,14);if(cry){W.cryE='#1c7fa0';crystals(W,42,'#8cecff',1.25);}
   W.sky(cry?{top:'#0d2a3a',mid:'#3f7f93',hor:'#b7dfe6',low:'#54727c',sunc:'#dff6ff',sun:[.4,.5,.6],stars:.4,cloud:.7,si:2.2,env:.9,fn:30,ff:210,hg:'#4b6a75',hi:1.2,amb:{n:14,c:'#bff2ff',vy:-.8,s:.12}}
-   :v==='dia'?{top:'#1f5fae',mid:'#5fa5e0',hor:'#ffd9ae',low:'#8a8a8a',sunc:'#ffe2b0',sun:[-.5,.55,.45],cloud:.8,si:3.4,env:.8,fn:60,ff:320,hg:'#6b5f55',hi:1.1}
-   :{top:'#080a22',mid:'#2a1c55',hor:'#e0674f',low:'#241a30',sunc:'#ff9a5a',sun:[-.6,.16,.7],stars:.8,neb:.4,neb1:'#4a2a80',neb2:'#803a5a',cloud:.45,si:2.5,sunl:'#ffb488',env:.75,fog:'#6a3a55',fn:45,ff:270,hs:'#7a6cc0',hg:'#4a3038',hi:1.5});}},
+   :v==='dia'?{top:'#1f5fae',mid:'#5fa5e0',hor:'#ffd9ae',low:'#8a8a8a',sunc:'#ffe2b0',sun:[-.5,.55,.45],cloud:.8,si:3.4,env:.8,fn:60,ff:320,hs:'#c2cbdc',hg:'#8b7f75',hi:1.25}
+   :{top:'#080a22',mid:'#2a1c55',hor:'#e0674f',low:'#241a30',sunc:'#ff9a5a',sun:[-.6,.16,.7],stars:.8,neb:.4,neb1:'#4a2a80',neb2:'#803a5a',cloud:.45,si:2.5,sunl:'#ffb488',env:.75,fog:'#6a3a55',fn:45,ff:270,hs:'#a79be6',hg:'#6e4a54',hi:2.5});}},
 base:{name:'Base Prometeu',desc:'Recerca d’energia a la glacera',build(W,r,v){
-  const ru=v==='ruina';W.points(PTS);W.night=1.4;const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 5*(fbm(x*.03+4,z*.03,2,4)-.45)+Math.max(0,d-96)**1.35*.35;},19);
+  const ru=v==='ruina';W.top={rock:[ru?'#8d9aa8':'#f4f9ff',.75],panel:[ru?'#77808a':'#eef5fc',.5]};W.points(PTS);W.night=1.4;const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 5*(fbm(x*.03+4,z*.03,2,4)-.45)+Math.max(0,d-96)**1.35*.35;},19);
   W.terrain((x,z)=>Math.max(H(x,z),0),(x,z,y)=>y<.12?(ru?'#4b5058':'#69727c'):ru?'#8d9aa8':'#dfeaf4','rock');
   const c1=ru?'#5a5450':'#aeb9c4',c2='#c75a24';
   for(const p of W.pts){W.cyl(p.x,-.1,p.z,p.x||p.z?13:25,p.x||p.z?13.5:25.5,.3,'panel',ru?'#4d5158':'#7d8894',{seg:p.x||p.z?8:12,solid:false});}
@@ -48,9 +51,9 @@ base:{name:'Base Prometeu',desc:'Recerca d’energia a la glacera',build(W,r,v){
   W.scatter(16,9,(x,z,r)=>W.rock(x,z,1.5+r()*2.5,ru?'#7d8894':'#d4e2ee'));if(ru)W.scatter(16,9,(x,z,r)=>W.box(x,W.height(x,z)-1,z,1+r()*2,3+r()*5,.5,'panel','#4a4440',{rz:.3*(r()-.5),ry:0}));
   W.pads.push({x:-16,z:-30,p:24},{x:22,z:14,p:24});goodies(W,14);
   W.sky(ru?{top:'#141821',mid:'#4a4652',hor:'#c77a54',low:'#5a4a48',sunc:'#ff9a6a',sun:[.6,.25,.4],cloud:.9,si:2.2,env:.7,fn:30,ff:200,hi:1.3,hs:'#8a8fa8',hg:'#4a3c38',amb:{n:16,c:'#ffb48a',vy:.6,s:.12}}
-   :{top:'#0a2350',mid:'#3f7fc0',hor:'#cfe6f5',low:'#a9bccc',sunc:'#fff1d8',sun:[.5,.4,.55],cloud:.6,stars:.15,si:2.3,env:.6,fn:45,ff:260,hi:.8,hg:'#7f93a8',amb:{n:22,c:'#ffffff',vy:-1.6,s:.13,wx:1.5},pl:[[[-.6,.42,.7,.1],'#cfd9e6','#8fa0b6']]});}},
+   :{top:'#0a2350',mid:'#3f7fc0',hor:'#cfe6f5',low:'#a9bccc',sunc:'#fff1d8',sun:[.5,.4,.55],cloud:.6,stars:.15,si:2.0,env:.45,fog:'#a9c6dd',fn:55,ff:290,hi:.6,hg:'#7f93a8',amb:{n:22,c:'#ffffff',vy:-1.6,s:.13,wx:1.5},pl:[[[-.6,.42,.7,.1],'#cfd9e6','#8fa0b6']]});}},
 regne:{name:'Regne d’Eldravar',desc:'La vall de les campanes d’or',build(W,r,v){
-  const old=v==='passat';W.points(PTS);W.wat=['#4fc7d9','#12506e'];const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 11*(fbm(x*.022+9,z*.022+2,4,4)-.42)+Math.max(0,d-98)*.55;},16);
+  const old=v==='passat';W.points(PTS);W.wat=['#4fc7d9','#12506e'];W.cover={c1:old?'#4f8a2c':'#3f7030',c2:old?'#a8d860':'#7fb04a',h:.52};W.top={rock:['#5a8a3e',.8],brick:['#6a8a4a',.35]};const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 11*(fbm(x*.022+9,z*.022+2,4,4)-.42)+Math.max(0,d-98)*.55;},16);
   W.terrain(H,(x,z,y)=>y<-1.6?'#8c7d58':y>6?'#8a8f80':old?'#7fb84a':'#5f9a48','grass');W.liquid(-2.3,'water');
   const st=old?'#efe6d2':'#cfc7b6',roof=old?'#d9a02f':'#b8862c';
   const tower=(x,z,R,h,s=1)=>{const y=W.height(x,z)-2;W.cyl(x,y,z,R,R*1.12,h,'brick',st,{seg:14});W.cyl(x,y+h,z,R*1.28,R*1.1,1.2,'brick',st,{seg:14,solid:false});W.cyl(x,y+h+1.2,z,.05,R*1.35,R*3.2,'gold',roof,{seg:14,solid:false});W.cyl(x,y+h*.55,z,R*1.09,R*1.1,.5,'gold',roof,{seg:14,solid:false});for(let i=0;i<4;i++){const a=i*TAU/4+.4;W.box(x+Math.cos(a)*R*1.03,y+h*.7,z+Math.sin(a)*R*1.03,.3,2,.9,'glow','#ffd68a',{ry:-a,solid:false});}};
@@ -65,7 +68,7 @@ regne:{name:'Regne d’Eldravar',desc:'La vall de les campanes d’or',build(W,r
   W.sky(old?{top:'#1d57b0',mid:'#69b4ee',hor:'#fff0c8',low:'#a8b8a0',sunc:'#fff2c8',sun:[.4,.6,-.5],cloud:.9,si:3.5,env:.8,fn:60,ff:300,hi:1.1,hg:'#6a7a4a',ring:1,pl:[[[.6,.45,.6,.16],'#f0dcc0','#c8a88a']],amb:{n:10,c:'#fff3b0',vy:.4,s:.12}}
    :{top:'#1a1c50',mid:'#5a5cb0',hor:'#ffc48a',low:'#6a6a72',sunc:'#ffc98a',sun:[.5,.28,.6],cloud:.6,stars:.4,neb:.35,neb1:'#2a7a70',neb2:'#5a3a90',si:3,env:.75,fn:45,ff:250,hi:1.3,hg:'#4a5238',ring:1,pl:[[[-.55,.5,.6,.17],'#e8d2c0','#b08a9a'],[[.7,.3,.3,.05],'#c8e0f0','#90a8c0']],amb:{n:12,c:'#ffd98a',vy:.5,s:.13}});}},
 desert:{name:'Dunes de Khesh',desc:'El mar de sorra i ossos',build(W,r,v){
-  const old=v==='passat';W.points(PTS);const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);const q=fbm(x*.02+z*.008,z*.02,8,3);return 15*Math.pow(1-Math.abs(q-.45)*2,2)-7+Math.max(0,d-100)*.3;},15);
+  const old=v==='passat';W.points(PTS);W.cover={c1:old?'#5f7a34':'#8a6a34',c2:old?'#b8c860':'#e0c070',h:old?.6:.42,n:old?2600:700};pebbles(W,old?60:110,old?'#c8a878':'#b07a4a');const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);const q=fbm(x*.02+z*.008,z*.02,8,3);return 15*Math.pow(1-Math.abs(q-.45)*2,2)-7+Math.max(0,d-100)*.3;},15);
   W.terrain(H,(x,z,y)=>old?(y<-2?'#7fa35a':'#e0b872'):'#dba565','sand');if(old){W.wat=['#4ac0c0','#14606a'];W.liquid(-4.6,'water');}
   const st=old?'#e8c894':'#b98a5a';
   W.scatter(12,16,(x,z,r)=>{const h=old?16:7+r()*11,y=W.height(x,z)-2;W.box(x,y,z,3,h,3,'brick',st);W.box(x,y+h,z,3.8,1,3.8,'brick',st,{solid:false});if(old||r()<.3)W.box(x,y+h*.4,z+1.55,1.4,h*.4,.12,'glow','#ffb84a',{solid:false});});
@@ -78,7 +81,7 @@ desert:{name:'Dunes de Khesh',desc:'El mar de sorra i ossos',build(W,r,v){
   W.sky(old?{top:'#1a4f94',mid:'#58a8d8',hor:'#ffe6b0',low:'#c0a070',sunc:'#fff0c0',sun:[-.4,.6,.5],cloud:.5,si:3.6,env:.75,fn:60,ff:300,hi:1.0,hg:'#8a6a3a',pl:[[[.5,.4,.7,.07],'#f0e0d0','#c0a090']]}
    :{top:'#3a4f8a',mid:'#c78a6a',hor:'#ffc878',low:'#b07a48',sunc:'#ffd890',sun:[.5,.34,.6],cloud:.25,si:3.6,env:.7,fn:38,ff:235,hi:1.1,hg:'#8a5a34',pl:[[[-.5,.4,.7,.14],'#d89a70','#a05a48'],[[-.25,.6,.7,.045],'#f0d8c0','#c0a088']],amb:{n:18,c:'#ffd8a0',vy:.1,s:.11,wx:5,y1:5}});}},
 alien:{name:'Thalyx',desc:'La selva que respira llum',build(W,r,v){
-  const cry=v==='vidre';W.points(PTS);W.wat=cry?['#9fe8f5','#3a7f95']:['#3affc0','#0b3a5a'];const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 10*(fbm(x*.03+1,z*.03+7,6,4)-.45)+Math.max(0,d-100)*.5;},15);
+  const cry=v==='vidre';W.points(PTS);W.cover=v==='vidre'?{c1:'#3a6a78',c2:'#a8e6f4',h:.5,glow:.15}:{c1:'#1c3a5c',c2:'#3fa8b0',h:.58,glow:.55};W.top={rock:['#3a7a8a',.6]};W.wat=cry?['#9fe8f5','#3a7f95']:['#3affc0','#0b3a5a'];const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);return 10*(fbm(x*.03+1,z*.03+7,6,4)-.45)+Math.max(0,d-100)*.5;},15);
   W.terrain(H,(x,z,y)=>cry?'#6f9aa8':y>3?'#5a4a86':y<-1.2?'#2a5a68':'#33507a','grass');W.liquid(-2.4,'water');
   const c=[['#7a3ac0','#5affd0'],['#c03a8a','#ffd05a'],['#2a8ab0','#ff7ad8']];
   W.scatter(36,11,(x,z,r)=>{const k=c[r()*3|0];W.mushroom(x,z,4+r()*11,cry?'#a8c8d4':k[0],cry?'#7ae0ff':k[1]);});
@@ -102,7 +105,7 @@ estacio:{name:'Òrbita-7',desc:'Estació al llindar del forat negre',build(W,r,v
   W.pads.push({x:-16,z:-22,p:22},{x:20,z:36,p:22});goodies(W,16);
   W.sky({top:'#020208',mid:'#05060f',hor:br?'#3a1410':'#0a1022',low:'#020208',sunc:br?'#ff8a5a':'#ffe8d0',sun:[.55,.5,.4],stars:1.6,neb:1,neb1:br?'#7a1a1a':'#1a3a8a',neb2:br?'#a04a1a':'#6a2a80',si:2.6,env:1.1,fog:br?'#1c0c0c':'#0a1020',fn:80,ff:420,hi:1.5,hs:'#8aa8e0',hg:'#4a5468',ring:1,pl:[[[-.35,.32,.85,.34],'#d8a878','#7a4a5a'],[[.8,.4,-.3,.09],'#8ab8e0','#3a5a90']],amb:br?{n:16,c:'#ff7a3a',vy:1,s:.13}:null});}},
 devastat:{name:'Noctis',desc:'El món que Zarvak no va poder salvar',build(W,r,v){
-  const old=v==='passat';W.points(PTS);const H=flat(W,(x,z)=>{const d=Math.hypot(x,z),q=Math.abs(fbm(x*.025+3,z*.025+5,7,4)-.47)*2;return (old?6:11)*(clamp(q*2.2)-.32)+Math.max(0,d-100)*.4;},15,.4);
+  const old=v==='passat';W.points(PTS);W.flat=true;W.wet=.25;if(old)W.cover={c1:'#6a7a5a',c2:'#d0dcb0',h:.55};pebbles(W,120,old?'#a8a0a8':'#3a3034');const H=flat(W,(x,z)=>{const d=Math.hypot(x,z),q=Math.abs(fbm(x*.025+3,z*.025+5,7,4)-.47)*2;return (old?6:11)*(clamp(q*2.2)-.32)+Math.max(0,d-100)*.4;},15,.4);
   W.terrain(H,(x,z,y)=>old?(y<0?'#7a8a6a':'#a8b89a'):y<-1?'#5a2a1c':'#4a4246',old?'grass':'rock');if(old){W.wat=['#8ac8f0','#2a5a90'];W.liquid(-1.5,'water');}else W.liquid(-1.5,'lava');
   const st=old?'#e6e0f0':'#4b454f',gc=old?'#8ac8ff':'#ff4a1a';
   W.scatter(18,14,(x,z,r)=>{const y=W.height(x,z)-2,h=old?22+r()*22:6+r()*20;W.cyl(x,y,z,old?1:1.6,3,h,'brick',st,{seg:6,rz:old?0:(r()-.5)*.25});if(old){W.cyl(x,y+h,z,.05,1.3,5,'gold','#d8c890',{seg:6,solid:false});W.geo(new THREE.TorusGeometry(2.6,.16,6,24).rotateX(Math.PI/2),W.T(x,y+h*.75,z),'glow',gc);}else if(r()<.6)W.box(x,y+h*.3,z,.4,h*.4,3.2,'glow',gc,{solid:false});});
@@ -114,7 +117,7 @@ devastat:{name:'Noctis',desc:'El món que Zarvak no va poder salvar',build(W,r,v
   W.sky(old?{top:'#2a2a70',mid:'#8a7ad0',hor:'#ffd8d0',low:'#a8a0b0',sunc:'#fff0e0',sun:[.4,.5,.6],cloud:.7,stars:.5,neb:.3,neb1:'#5a4ab0',neb2:'#b07ac0',si:3,env:.8,fn:50,ff:260,hi:1.2,hg:'#7a7a8a',ring:1,pl:[[[-.5,.5,.6,.2],'#f0d8f0','#a890d0']],amb:{n:12,c:'#e8d8ff',vy:.4,s:.13}}
    :{top:'#0a0608',mid:'#3a1210',hor:'#c8401a',low:'#3a100a',sunc:'#ff6a3a',sun:[-.5,.25,.7],stars:.5,neb:.6,neb1:'#5a1a10',neb2:'#8a3a1a',cloud:.8,si:2.4,sunl:'#ffa080',env:.7,fog:'#5a1e14',fn:28,ff:200,hi:1.5,hs:'#c07060',hg:'#5a2418',pl:[[[.4,.5,.7,.28],'#6a3a34','#2a1614']],amb:{n:30,c:'#ff8a3a',vy:1.6,s:.14}});}},
 fortalesa:{name:'La Corona Negra',desc:'La fortalesa de Zarvak',build(W,r,v){
-  W.points(PTS);W.R=110;const pr=v==='preso';W.terrain((x,z)=>Math.hypot(x,z)>112?-50:0,()=>'#3b3640','brick',{ext:6,uv:8});const st='#2c2832',g='#c89a3c',gl=pr?'#8a5aff':'#ff2f4f';
+  W.points(PTS);W.flat=true;W.wet=.55;W.R=110;const pr=v==='preso';W.terrain((x,z)=>Math.hypot(x,z)>112?-50:0,()=>'#3b3640','brick',{ext:6,uv:8});const st='#2c2832',g='#c89a3c',gl=pr?'#8a5aff':'#ff2f4f';
   for(let i=0;i<30;i++){const a=i/30*TAU;W.box(Math.cos(a)*111,-4,Math.sin(a)*111,4,20+(i%3)*8,24,'brick',st,{ry:-a});W.box(Math.cos(a)*108.8,3,Math.sin(a)*108.8,.3,12,1,'glow',gl,{ry:-a,solid:false});}
   W.scatter(26,14,(x,z,r,k)=>{const h=16+r()*20;if(k%3){W.box(x,0,z,3.4,h,3.4,'brick',st);W.box(x,0,z,4.6,1.6,4.6,'brick','#3a3542');W.box(x,h,z,4.4,1.2,4.4,'gold',g,{solid:false});W.box(x,h*.35,z+1.75,.5,h*.45,.1,'glow',gl,{solid:false});W.box(x,h*.35,z-1.75,.5,h*.45,.1,'glow',gl,{solid:false});}else{W.box(x,0,z,14,7+r()*4,2.4,'brick',st,{ry:(r()*2|0)*Math.PI/2});}});
   W.cyl(0,-.2,0,25,26,.36,'brick','#4a4450',{seg:12,solid:false});for(const R of[23,15,7])W.geo(new THREE.TorusGeometry(R,.14,6,56).rotateX(Math.PI/2),W.T(0,.2,0),R===15?'glow':'gold',R===15?gl:g);
@@ -123,9 +126,9 @@ fortalesa:{name:'La Corona Negra',desc:'La fortalesa de Zarvak',build(W,r,v){
   for(let i=0;i<16;i++){const a=i/16*TAU+.2,q=65+r()*45,y=34+r()*26;W.geo(new THREE.OctahedronGeometry(1),W.T(Math.cos(a)*q,y,Math.sin(a)*q,2.4,9,2.4),'brick','#1e1a24',5);W.geo(new THREE.OctahedronGeometry(1),W.T(Math.cos(a)*q,y-10,Math.sin(a)*q,.5,1.6,.5),'glow',gl);}
   for(let i=0;i<9;i++){const a=i/9*TAU+.1;W.box(Math.cos(a)*50,0,Math.sin(a)*50,.4,.12,16,'glow',gl,{ry:-a+1.57,solid:false});}
   if(pr)crystals(W,16,'#b08aff');W.pads.push({x:-20,z:-34,p:25},{x:24,z:48,p:25});goodies(W,12);
-  W.sky({top:'#04020a',mid:'#1c0820',hor:pr?'#4a2a80':'#7a1424',low:'#0a0408',sunc:'#ff9a8a',sun:[.3,.5,-.7],stars:1.3,neb:1,neb1:pr?'#4a2a9a':'#7a1424',neb2:'#3a1a5a',si:2.3,sunl:'#ffc8b8',env:.95,fog:pr?'#1e1238':'#30101c',fn:35,ff:240,hi:1.9,hs:pr?'#9a8ae0':'#c08088',hg:'#4a3040',pl:[[[0,.42,.9,.3],'#3a1018','#0a0406'],[[-.8,.4,.2,.07],'#d0b090','#806050']],amb:{n:16,c:pr?'#b08aff':'#ff5a4a',vy:.9,s:.13}});}},
+  W.sky({top:'#04020a',mid:'#1c0820',hor:pr?'#4a2a80':'#7a1424',low:'#0a0408',sunc:'#ff9a8a',sun:[.3,.5,-.7],stars:1.3,neb:1,neb1:pr?'#4a2a9a':'#7a1424',neb2:'#3a1a5a',si:2.3,sunl:'#ffc8b8',env:.95,fog:pr?'#1e1238':'#30101c',fn:35,ff:240,hi:3,hs:pr?'#9a8ae0':'#c08088',hg:'#4a3040',pl:[[[0,.42,.9,.3],'#3a1018','#0a0406'],[[-.8,.4,.2,.07],'#d0b090','#806050']],amb:{n:16,c:pr?'#b08aff':'#ff5a4a',vy:.9,s:.13}});}},
 batalla:{name:'Camps d’Aural',desc:'On s’acaben totes les guerres',build(W,r,v){
-  const fin=v==='final';W.R=120;W.points(PTS);const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);let y=7*(fbm(x*.025,z*.025+3,12,4)-.45)+Math.max(0,d-108)*.35;for(const[a,b,q]of[[-20,-24,9],[24,56,11],[64,-10,10],[-66,20,12]]){const e=Math.hypot(x-a,z-b)/q;if(e<1.5)y+=e<1?-3*(1-e*e):1.4*Math.sin((e-1)*Math.PI*2)*.8;}return y;},17);
+  const fin=v==='final';W.R=120;W.points(PTS);W.cover=fin?{c1:'#3a3040',c2:'#8a7a90',h:.42,n:2200}:{c1:'#5a5a2c',c2:'#c0b060',h:.62};pebbles(W,90,fin?'#5a5064':'#8a7a5a');const H=flat(W,(x,z)=>{const d=Math.hypot(x,z);let y=7*(fbm(x*.025,z*.025+3,12,4)-.45)+Math.max(0,d-108)*.35;for(const[a,b,q]of[[-20,-24,9],[24,56,11],[64,-10,10],[-66,20,12]]){const e=Math.hypot(x-a,z-b)/q;if(e<1.5)y+=e<1?-3*(1-e*e):1.4*Math.sin((e-1)*Math.PI*2)*.8;}return y;},17);
   W.terrain(H,(x,z,y)=>y>2.4?(fin?'#6a5f78':'#7d8a52'):fin?'#51485c':'#8a7a52',fin?'rock':'grass');
   const hull=(x,z,s,ry,rz,y=W.height(x,z)-1)=>{const m=W.T(x,y,z,s,s,s,ry,0,rz);const G=(g,a,b,c,mat,col,sx=1,sy=1,sz=1,q=0)=>{W.geo(g,m.clone().multiply(W.T(a,b,c,sx,sy,sz,q)),mat,col,mat==='panel'?5:0);};const O=new THREE.OctahedronGeometry(1),B=new THREE.BoxGeometry(1,1,1);G(O,0,1.6,0,'panel','#4a4650',2,1.4,8);G(B,0,2.4,-3,'panel','#5d2430',1.6,1.6,3);for(const q of[1,-1]){G(B,q*3,1.4,-2,'panel','#3a3640',4,.3,4,q*.4);G(B,q*2.2,1.4,-6,'glow','#ff4a2a',.7,.7,.4);}};
   for(const[x,z,s,a,b]of[[-68,-40,2.4,.6,.3],[62,54,2.8,2.2,-.35],[-70,70,2,1,.2],[72,-58,2.2,-.8,.25]]){hull(x,z,s,a,b);W.col({x,z,r:s*3.2,y0:-5,y1:s*2.4});W.col({x:x+Math.sin(a)*s*4,z:z+Math.cos(a)*s*4,r:s*2,y0:-5,y1:s*1.8});}

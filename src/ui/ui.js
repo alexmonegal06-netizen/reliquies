@@ -1,3 +1,4 @@
+import {view} from '../core/view.js';
 import {V,clamp,esc,TAU} from '../core/util.js';
 import {ico,SKI,SIG} from './icons.js';
 import {Menus} from './menus.js';
@@ -17,12 +18,12 @@ export class UI extends Menus{
     this.C=$(`<div id="cin" data-ui hidden><div class="blk"></div><div class="sub"><b></b><p></p></div><button class="skip">Salta l’escena</button></div>`,root);this.C.onclick=e=>{if(e.target.closest('.skip'))G.cine?.finish();else if(G.cine)G.cine.tap=1;};
     this.F=$('<div class="fla"></div>',root);this.M=$('<div id="menu" data-ui hidden></div>',root);this.X=$('<div data-ui class="box" hidden></div>',root);this.L=$('<div id="load" data-ui hidden></div>',root);
     G.input.bind(root,q('.stick'),q('.knob'));if(!G.input.touch)root.classList.add('nt');G.input.onUnlock=()=>this.pause();this.size();addEventListener('resize',()=>this.size());root.addEventListener('click',e=>{if(e.target.closest('button'))G.audio.play('ui',.6);});this.v=V();this.initMenus();}
-  size(){const w=innerWidth,h=innerHeight,m=Math.min(w,h);const k=(m>700?1.18:h<w?clamp((h-20)/372,.78,1):clamp(w/420,.78,1))*(this.G.input.touch?1:.74)*this.G.save.d.opt.size;this.root.style.setProperty('--b',k);}
+  size(){const w=view.w,h=view.h,m=Math.min(w,h);const k=(m>700?1.18:h<w?clamp((h-20)/372,.78,1):clamp(w/420,.78,1))*(this.G.input.touch?1:.74)*this.G.save.d.opt.size;this.root.style.setProperty('--b',k);}
   reset(){this.rq=[];this.rT=0;this.bT=0;this.tp=null;for(const s of['.rad','.ban','.tip'])this.q(s).hidden=true;this.boss(null);this.objective('');for(const f of this.fl){f.t=9;f.e.style.opacity=0;}}
   showHud(on){this.H.classList.toggle('off',!on);}
   setHero(h){this.H.style.setProperty('--c',h.color);const q=this.q;q('.me .sig').innerHTML=ico(SIG[h.id]);q('.me h3').innerHTML=`${h.name}<small>nv. ${h.lv}</small>`;for(let i=0;i<3;i++)this.B['s'+i].e.firstElementChild.outerHTML=ico(SKI[h.id][i]);this.B.jump.e.firstElementChild.outerHTML=ico(h.d.fly?'fly':'jump');this.mates();}
   mates(){const G=this.G,M=this.q('.mates');M.innerHTML=G.team.length>1?G.team.map(h=>`<button class="mate" data-h="${h.id}" style="--c:${h.color}" aria-label="Controla ${h.name}"><div class="sig">${ico(SIG[h.id])}</div><div class="bar"><i></i></div></button>`).join(''):'';this.mt=[...M.children].map(e=>({e,h:G.team.find(h=>h.id===e.dataset.h),b:e.querySelector('i')}));this.nT=G.team.length;}
-  proj(p){const v=this.v.copy(p).project(this.G.eng.cam);v.bk=v.z>1;v.x=(v.x*.5+.5)*innerWidth;v.y=(-v.y*.5+.5)*innerHeight;return v;}
+  proj(p){const v=this.v.copy(p).project(this.G.eng.cam);v.bk=v.z>1;v.x=(v.x*.5+.5)*view.w;v.y=(-v.y*.5+.5)*view.h;return v;}
   float(t,p,c,k=1){let f=this.fl[0];for(const x of this.fl)if(x.t>f.t)f=x;const txt=typeof t==='string';f.p=p.clone();f.t=0;f.L=txt?1:.7;f.k=k;f.e.textContent=t;f.e.style.color=c;f.vx=txt?0:(Math.random()-.5)*50;}
   flash(c,t){if(this.G.fast)return;const e=this.F;e.style.transition='none';e.style.background=c;e.style.opacity=.8;e.offsetWidth;e.style.transition=`opacity ${t}s`;e.style.opacity=0;}
   hurt(k){const e=this.q('.vig');e.style.transition='none';e.style.opacity=clamp(.25+k*3);e.offsetWidth;e.style.transition='opacity .6s';e.style.opacity=0;}
@@ -49,12 +50,12 @@ export class UI extends Menus{
     this.obE||=q('.obj span');set(this.obE,'t',G.mission?.prog||'');
     const b=this.bs;if(b){this.bsE||=[...this.H.querySelectorAll('.boss i')];s(this.bsE[0],b.hp/b.maxHp);s(this.bsE[1],b.hp/b.maxHp);s(this.bsE[2],b.stunT>0?1:b.stag/b.stagMax);}
     // marcador d'objectiu
-    const g=G.mission&&!G.mission.over&&(!b||b.dead)?G.mission.goal():null;this.wpE||=q('.wp');set(this.wpE,'h',!g);if(g){const v=this.proj({x:g.x,y:g.y+2.2,z:g.z,clone(){return this;}});let x=v.x,y=v.y;const W=innerWidth,Hh=innerHeight,m=46;if(v.bk){x=W-x;y=Hh-60;}x=clamp(x,m,W-m);y=clamp(y,Hh*.2,Hh*.72);if(v.bk&&Math.abs(x-W/2)<W*.3)x=x<W/2?m:W-m;this.wpE.style.transform=`translate(${x|0}px,${y|0}px)`;set(this.wpE.lastElementChild,'t',Math.round(g.distanceTo(h.pos))+' m');}
+    const g=G.mission&&!G.mission.over&&(!b||b.dead)?G.mission.goal():null;this.wpE||=q('.wp');set(this.wpE,'h',!g);if(g){const v=this.proj({x:g.x,y:g.y+2.2,z:g.z,clone(){return this;}});let x=v.x,y=v.y;const W=view.w,Hh=view.h,m=46;if(v.bk){x=W-x;y=Hh-60;}x=clamp(x,m,W-m);y=clamp(y,Hh*.2,Hh*.72);if(v.bk&&Math.abs(x-W/2)<W*.3)x=x<W/2?m:W-m;this.wpE.style.transform=`translate(${x|0}px,${y|0}px)`;set(this.wpE.lastElementChild,'t',Math.round(g.distanceTo(h.pos))+' m');}
     // números i textos flotants
     for(const f of this.fl){if(f.t>=9)continue;f.t+=dt;if(f.t>f.L){f.t=9;f.e.style.opacity=0;continue;}const v=this.proj(f.p),u=f.t/f.L;f.e.style.opacity=v.bk?0:u>.65?(1-u)/.35:1;f.e.style.transform=`translate(${v.x+f.vx*u}px,${v.y-46*(1-(1-u)**2)}px) translate(-50%,-50%) scale(${(f.k*(u<.12?1.5-u*4:1)).toFixed(2)})`;}
     // vida dels enemics ferits i amenaces fora de pantalla
     let n=0;for(const e of G.enemies){if(n>=this.eh.length)break;if(e.dead||e===b||e.hp>=e.maxHp||G.time-(e.lastHit||-9)>4)continue;const v=this.proj(e.c.setY(e.pos.y+e.h+.35));if(v.bk)continue;const o=this.eh[n++];set(o.e,'h',false);o.e.style.transform=`translate(${v.x|0}px,${v.y|0}px)`;o.i||=o.e.querySelector('i');s(o.i,e.hp/e.maxHp);}for(;n<this.eh.length;n++)set(this.eh[n].e,'h',true);
-    n=0;for(const t of G.threats){if(n>=4||t.h!==h)continue;const v=this.proj(t.s.c);const off=v.bk||v.x<0||v.x>innerWidth;if(!off)continue;const y=G.camYaw,dx=t.s.pos.x-h.pos.x,dz=t.s.pos.z-h.pos.z,a=Math.atan2(dx,dz)-y;const e=this.th[n++];set(e,'h',false);const X=innerWidth/2,Y=innerHeight/2;e.style.transform=`translate(${X-Math.sin(a)*X*.62}px,${Y-Math.cos(a)*Y*.62}px) rotate(${Math.atan2(-Math.cos(a),-Math.sin(a))}rad)`;}for(;n<4;n++)set(this.th[n],'h',true);
+    n=0;for(const t of G.threats){if(n>=4||t.h!==h)continue;const v=this.proj(t.s.c);const off=v.bk||v.x<0||v.x>view.w;if(!off)continue;const y=G.camYaw,dx=t.s.pos.x-h.pos.x,dz=t.s.pos.z-h.pos.z,a=Math.atan2(dx,dz)-y;const e=this.th[n++];set(e,'h',false);const X=view.w/2,Y=view.h/2;e.style.transform=`translate(${X-Math.sin(a)*X*.62}px,${Y-Math.cos(a)*Y*.62}px) rotate(${Math.atan2(-Math.cos(a),-Math.sin(a))}rad)`;}for(;n<4;n++)set(this.th[n],'h',true);
     if(this.bT>0&&(this.bT-=dt)<=0)q('.ban').hidden=true;
     const r=q('.rad');if(this.rT>0){this.rT-=dt;if(this.rT<=0)r.hidden=true;}else if(this.rq?.length){const[a,t,c,T]=this.rq.shift();r.hidden=false;r.style.setProperty('--rc',c);r.firstElementChild.textContent=a;r.lastElementChild.textContent=t;this.rT=T;}
     this.tips(dt);}

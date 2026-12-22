@@ -3,6 +3,7 @@ import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.j
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
+import {view,fit} from './view.js';
 export const PROFILES={
   rendiment:{name:'Rendiment',dpr:1.1,min:.75,shadow:0,bloom:false,part:700,lights:0,env:64,detail:0,fps:60,msaa:0},
   equilibrat:{name:'Equilibrat',dpr:1.5,min:.85,shadow:1024,bloom:true,part:1400,lights:1,env:128,detail:1,fps:60,msaa:2},
@@ -20,8 +21,8 @@ export class Engine{
     this.resize();addEventListener('resize',()=>this.resize());addEventListener('orientationchange',()=>setTimeout(()=>this.resize(),250));
   }
   setProfile(n){if(!PROFILES[n]||n===this.qn)return;this.q=PROFILES[n];this.qn=n;this.scale=1;this.r.shadowMap.enabled=this.q.shadow>0;this.comp?.dispose();this.comp=null;this.mkComp();this.resize();}
-  mkComp(){const r=this.r;if(this.q.bloom){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:this.q.msaa});const c=this.comp=new EffectComposer(r,rt);c.addPass(new RenderPass(this.scene,this.cam));this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.32,.5,1.0);c.addPass(this.bloom);c.addPass(new OutputPass());}}
-  resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;const p=Math.min(devicePixelRatio||1,this.q.dpr)*this.scale;this.r.setPixelRatio(p);this.r.setSize(w,h,false);
+  mkComp(){const r=this.r;if(this.q.bloom){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:this.q.msaa});const c=this.comp=new EffectComposer(r,rt);c.addPass(new RenderPass(this.scene,this.cam));this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.26,.45,1.05);c.addPass(this.bloom);const op=new OutputPass(),fs=op.material.fragmentShader,k=fs.lastIndexOf('}');op.material.fragmentShader=fs.slice(0,k)+`vec3 g=clamp(gl_FragColor.rgb,0.,1.);float l=dot(g,vec3(.299,.587,.114));g=mix(vec3(l),g,1.14);g=mix(g,g*g*(3.-2.*g),.32);g+=vec3(-.012,.0,.022)*(1.-l)*(1.-l)+vec3(.02,.008,-.012)*l;vec2 q=vUv-.5;g*=1.-dot(q,q)*.42;gl_FragColor.rgb=g;}`;c.addPass(op);}}
+  resize(){fit();const w=view.w,h=view.h;this.w=w;this.h=h;const p=Math.min(devicePixelRatio||1,this.q.dpr)*this.scale;this.r.setPixelRatio(p);this.r.setSize(w,h,false);
     if(this.comp){this.comp.setPixelRatio(p);this.comp.setSize(w,h);this.bloom.setSize(w*p*.5,h*p*.5);}
     this.cam.aspect=w/h;this.cam.updateProjectionMatrix();}
   // resolució dinàmica segons el temps real de fotograma

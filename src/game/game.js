@@ -1,3 +1,4 @@
+import {view} from '../core/view.js';
 import * as THREE from 'three';
 import {V,clamp,lerp,damp,dampAng,angDiff,rand,pick,fwd,yawTo,dist2,TAU,smooth} from '../core/util.js';
 import {Engine} from '../core/engine.js';
@@ -20,7 +21,7 @@ export class Game{
     this.reset();this.camYaw=0;this.camPitch=.22;this.camD=5;this.camP=V(0,5,-8);this.camF=V();this.fov=60;this.lookT=9;this.ts=1;this.slowT=0;this.stopT=0;this.auto=false;this.freeze=false;this.rockM=new THREE.MeshStandardMaterial({color:'#7a6a60',roughness:.9,emissive:'#ff5a1a',emissiveIntensity:.18});
   }
   reset(){for(const a of[...(this.team||[]),...(this.enemies||[]),...(this.structs||[]),...(this.decoys||[])])a.remove();for(const p of this.projs||[])this.killProj(p);for(const p of this.pick||[])this.fx.kill(p.e);this.team=[];this.enemies=[];this.structs=[];this.decoys=[];this.projs=[];this.fields=[];this.timers=[];this.pick=[];this.threats=[];this.hero=null;this.link=0;this.comboN=0;this.comboT=0;this.usedInstant=false;this.lvK={hp:1,dmg:1,bhp:1};this.fx?.clear();this.boss=null;this.stage=null;}
-  level(id,variant){if(this.world&&this.world.id===id&&this.world.variant===(variant||'')&&!this.worldDirty)return;this.world?.dispose();this.world=new World(this.eng,this.fx,id,variant||'');this.worldDirty=false;this.eng.r.compile(this.scene,this.eng.cam);}
+  level(id,variant){if(this.world&&this.world.id===id&&this.world.variant===(variant||'')&&!this.worldDirty)return;this.world?.dispose();this.world=new World(this.eng,this.fx,id,variant||'');this.fx.gy=p=>this.world.ground(p.x,p.z,p.y+.5);this.worldDirty=false;this.eng.r.compile(this.scene,this.eng.cam);}
   relic(id){const d=this.curDef;return!!d&&d.camp!==1&&this.save.d.relics.includes(id);}
   sfx(n,p){let v=1,pan=0;if(p&&this.state==='play'){const c=this.eng.cam,d=c.position.distanceTo(p);v=clamp(1.15-d/55)**1.5;_v.copy(p).sub(c.position).applyQuaternion(_q.copy(c.quaternion).invert());pan=clamp(_v.x/(d+4))*.7+Math.min(0,_v.x/(d+4))*.7;}if(!this.fast)this.audio.play(n,v,pan);}
   say(t,a,c){if(!this.fast)this.ui?.float(t,a.c.add(V(0,a.h*.55,0)),c,1);}
@@ -49,9 +50,9 @@ export class Game{
     else if(q.type==='crate'){this.fx.burst(p,'#7fdcff',10,5);this.sfx('hit',p);this.spawnPickup(Math.random()<.6?'hp':'en',p);if(Math.random()<.5)this.spawnPickup('frag',p);}else{this.fx.blast(p,'#ffe27a',2.5);this.sfx('sol',p);for(let i=0;i<3;i++)this.spawnPickup('en',p);}}
   // ------- projectils -------
   proj(o){const p={t:0,pierceN:0,hit:new Set(),speed:20,life:2,size:.2,dmg:1,...o};if(p.vel){p.speed=p.vel.length();p.dir=p.vel.clone().normalize();}else p.vel=p.dir.clone().multiplyScalar(p.speed);
-    if(p.wpn){p.m=new THREE.Mesh(p.wpn.geometry,p.wpn.material);p.m.scale.setScalar(p.src.H*1.1);this.scene.add(p.m);}else if(p.rock){p.m=new THREE.Mesh(ROCK,this.rockM);p.m.scale.setScalar(p.size);p.m.castShadow=true;this.scene.add(p.m);}else{p.e=this.fx.orb(p.pos,p.color,p.size);if(p.streak)p.e.m.scale.set(p.size*.6,p.size*.6,p.size*7*p.streak);}
+    if(p.wpn){p.m=new THREE.Mesh(p.wpn.geometry,p.wpn.material);p.m.scale.setScalar(p.src.H*1.1);this.scene.add(p.m);}else if(p.rock){p.m=new THREE.Mesh(ROCK,this.rockM);p.m.scale.setScalar(p.size);p.m.castShadow=true;this.scene.add(p.m);}else{p.e=this.fx.orb(p.pos,p.color,p.size);if(p.streak)p.e.m.scale.set(p.size*.45,p.size*.45,p.size*4*p.streak);if(this.projs.length<45){p.tl=this.fx.tail(p.pos,p.color,Math.min(.9,p.size*2.1+.06),clamp(p.speed*.05,.7,2.6)+p.size*2);p.tl.m.lookAt(_v.copy(p.pos).add(p.vel));}if(!p.quietMz)this.fx.muzzle(p.pos,p.dir,p.color,p.size);}
     if(this.projs.length>130)this.killProj(this.projs.shift());this.projs.push(p);return p;}
-  killProj(p){p.dead=true;if(p.m){this.scene.remove(p.m);p.m=null;}if(p.e){this.fx.kill(p.e);p.e.t=1e9;p.e.life=0;p.e=null;}}
+  killProj(p){p.dead=true;if(p.m){this.scene.remove(p.m);p.m=null;}if(p.e){this.fx.kill(p.e);p.e.t=1e9;p.e.life=0;p.e=null;}if(p.tl){this.fx.kill(p.tl);p.tl.t=1e9;p.tl.life=0;p.tl=null;}}
   endProj(p){if(p.aoe&&!p.exploded){p.exploded=1;const q=p.pos.clone();if(p.boom||p.rock){this.fx.explode(q,p.rock&&p.src.team==='hero'?'#ff8a4a':p.color,p.aoe);this.sfx('boom',q);}else{this.fx.blast(q,p.color,p.aoe,.3);this.fx.burst(q,p.color,8,6);}this.area(q,p.aoe,p.dmg,p.src,p.o||{});}p.onEnd&&p.onEnd(p.pos.clone());this.killProj(p);}
   updProj(dt){for(let i=this.projs.length-1;i>=0;i--){const p=this.projs[i];if(p.dead){this.killProj(p);this.projs.splice(i,1);continue;}
       p.t+=dt;let k=dt;for(const f of this.fields)if(f.slow&&f.team===p.src.team&&f.p.distanceTo(p.pos)<f.R)k*=f.slow;
@@ -68,10 +69,10 @@ export class Game{
           if((p.pierce||0)>p.pierceN++)continue;this.endProj(p);gone=true;break;}
         if(gone)break;
         if(p.src.team==='hero')for(const q of this.world.props)if(q.alive&&q.pos.distanceTo(p.pos)<1.3)this.breakProp(q,p.src);
-        if(this.world.solid(p.pos.x,p.pos.y,p.pos.z)&&!back&&p.t>.04){if(p.ret||p.bounce){p.back=1;if(p.ret)p.ret=0.001;p.sp=1;break;}p.onHit&&p.onHit(null,p.pos.clone());if(!p.aoe)this.fx.burst(p.pos,p.color,4,4,.25,.15);this.endProj(p);gone=true;}}
+        if(this.world.solid(p.pos.x,p.pos.y,p.pos.z)&&!back&&p.t>.04){if(p.ret||p.bounce){p.back=1;if(p.ret)p.ret=0.001;p.sp=1;break;}p.onHit&&p.onHit(null,p.pos.clone());if(!p.aoe){this.fx.burst(p.pos,p.color,7,6,.3,.13,-9);this.fx.star(p.pos,p.color,.7,.1);this.fx.smoke(p.pos,'#8a8288',1,.7,.5,.5);}this.endProj(p);gone=true;}}
       if(!gone&&p.t>p.life){if(p.src.team==='enemy'&&!p.aoe||!p.aoe&&!p.onEnd){this.killProj(p);}else this.endProj(p);gone=true;}
       if(gone||p.dead){this.killProj(p);this.projs.splice(i,1);continue;}
-      if(p.m){p.m.position.copy(p.pos);if(p.wpn){p.m.rotation.set(p.src.id==='aegis'?0:0,p.t*22,p.src.id==='aegis'?Math.PI/2:p.t*16);}else p.m.rotation.set(p.t*5,p.t*3,0);}if(p.e){p.e.m.position.copy(p.pos);if(p.streak)p.e.m.lookAt(_v.copy(p.pos).add(p.vel));}
+      if(p.m){p.m.position.copy(p.pos);if(p.wpn){p.m.rotation.set(p.src.id==='aegis'?0:0,p.t*22,p.src.id==='aegis'?Math.PI/2:p.t*16);}else p.m.rotation.set(p.t*5,p.t*3,0);}if(p.tl){p.tl.m.position.copy(p.pos);p.tl.m.lookAt(_v.copy(p.pos).add(p.vel));}if(p.e){p.e.m.position.copy(p.pos);if(p.streak)p.e.m.lookAt(_v.copy(p.pos).add(p.vel));}
       if(p.trail||p.streak)this.fx.spark(p.pos,p.color,V(),.28,p.size*1.8);if(p.smoke)this.fx.smoke(p.pos,'#6a6470',1,.4,.7,p.size*2);}}
   // ------- entitats -------
   spawn(type,pos,aggro){const p=pos.clone();p.y=Math.max(p.y,this.world.ground(p.x,p.z,pos.y+3));this.world.collide(p,.6,2);const e=new Enemy(this,type,p);if(e.fly)e.pos.y+=6;e.yaw=this.hero?yawTo(p,this.hero.pos):0;e.aggro=!!aggro;this.enemies.push(e);this.fx.pillar(p,'#ff3a5a',1*e.H,7,.7);this.fx.burst(e.c,'#ff3a5a',8,4);this.sfx('warp',p);return e;}
@@ -83,7 +84,7 @@ export class Game{
       if(q.t>25){this.fx.kill(q.e);q.e.t=1e9;q.e.life=0;this.pick.splice(i,1);}}}
   decoy(h,p,T){const L=h.look,a=new Actor(this,{id:'ill',team:'hero',look:L,mats:{...L.mats,...h.suit},key:h.id+'_'+h.sk,style:h.id,pos:p,hp:60,color:h.color});a.decoy=true;a.ghost=.35;a.yaw=h.yaw;a.life=T;a.pos.y=this.world.ground(p.x,p.z,p.y+2);this.decoys.push(a);}
   onDeath(a,src,o){
-    if(a.team==='hero'){if(a.stat){this.mission?.onStruct(a);return;}if(a.decoy)return;a.reviveT=14;a.fly=false;a.endSwing?.();this.sfx('lose',a.pos);this.say(a.name+' ha caigut',a,'#ff8a7a');if(a===this.hero){this.kos=(this.kos||0)+1;this.mission&&this.mission.kos++;const n=this.team.find(h=>!h.dead);if(n)this.after(.7,()=>{if(this.hero.dead)this.setHero(n,true);});else this.mission?.fail('Tot l’equip ha caigut');}return;}
+    if(a.team==='hero'){if(a.stat){this.mission?.onStruct(a);return;}if(a.decoy)return;a.reviveT=14;a.fly=false;a.endSwing?.();this.sfx('lose',a.pos);this.say(a.name+' ha caigut',a,'#ff8a7a');if(a===this.hero){this.kos=(this.kos||0)+1;this.mission&&this.mission.kos++;if(this.team.some(h=>!h.dead))this.after(.7,()=>{const n=this.team.find(h=>!h.dead);if(this.hero.dead&&n)this.setHero(n,true);});}if(this.team.every(h=>h.dead))this.mission?.fail('Tot l’equip ha caigut');return;}
     if(a.stat){this.mission?.onStruct(a);return;}
     this.sfx('boom',a.pos);const xp=a.xp||10;this.mission&&(this.mission.xp+=xp);this.fx.burst(a.c,a.color,14,7,.7,.28);if(Math.random()<.2)this.spawnPickup('hp',a.c);if(Math.random()<.25)this.spawnPickup('en',a.c);if(Math.random()<.35)this.spawnPickup('frag',a.c);
     if(this.cry&&a.type!=='boss'){const p=a.c;this.fx.warn(a.pos,2.6,.7,'#7fe6ff');this.after(.7,()=>{this.fx.blast(p,'#9aeaff',3);this.sfx('slash',p);for(const h of this.foes({team:'enemy'}))if(h.pos.distanceTo(p)<3.2)h.hurt(6*this.lvK.dmg,null,{knock:5});});}
@@ -126,7 +127,7 @@ export class Game{
     if(!cin){this.updProj(dt);this.updPick(dt);const h=this.hero;for(const p of this.world.pads)for(const a of this.team)if(a.ground&&!a.dead&&Math.hypot(a.pos.x-p.x,a.pos.z-p.z)<1.8&&Math.abs(a.pos.y-p.y)<1){a.vel.y=p.p;a.ground=false;a.vel.x+=a.want.x*.8;a.vel.z+=a.want.z*.8;a.an.play('flip',.7);this.fx.ring(a.pos,'#4affd0',5);this.sfx('fly',a.pos);a.jumps=1;}
       if(this.world.liqK==='lava')for(const a of this.team)if(!a.dead&&a.ground&&a.pos.y<this.world.liqY+.1){a.vel.y=13;a.ground=false;a.hurt(a.maxHp*.06,null,{quiet:1});this.fx.burst(a.pos,'#ff7a2a',12,6);}
       this.mission?.update(dt);const fight=this.enemies.some(e=>!e.dead&&e.aggro);if(this.mission&&!this.mission.over){this.fightT=fight?3:(this.fightT||0)-dt;this.audio.music(this.boss?'boss':this.fightT>0?'combat':'explore');}}
-    this.fx.update(dt);if(this.hero)this.world.update(dt,cin?this.cine.focus||this.hero.pos:this.hero.pos);}
+    if(!this.fast)this.fx.blobs([...this.team,...this.enemies,...this.decoys],this.fx.gy);this.fx.update(dt);if(this.hero)this.world.update(dt,cin?this.cine.focus||this.hero.pos:this.hero.pos);}
   camera(dt,i){
     const h=this.hero,c=this.eng.cam;if(!h)return;this.lookT+=dt;const sp=Math.hypot(h.vel.x,h.vel.z);
     if(this.save.d.opt.auto&&this.lookT>1.1&&!h.climb){const t=h.tg&&!h.tg.dead&&!h.tg.gone&&h.tg.pos.distanceTo(h.pos)<18&&(h.busy||h.comboT>0||h.blocking)?h.tg:null;if(t){const d=angDiff(this.camYaw,yawTo(h.pos,t.pos));if(Math.abs(d)>.55)this.camYaw+=(d-Math.sign(d)*.55)*Math.min(1,dt*2.4);}else if(sp>4&&h.ctl.mag>.4){const d=angDiff(this.camYaw,Math.atan2(h.vel.x,h.vel.z));if(Math.abs(d)<2.4)this.camYaw+=d*Math.min(1,dt*(h.sw?1.6:.85));}
@@ -135,13 +136,13 @@ export class Game{
     _v.copy(h.pos);_v.y+=h.h*.78+.15;if(this.camF.distanceTo(_v)>14)this.camF.lerp(_v,1-Math.exp(-9*dt));else{this.camF.x=damp(this.camF.x,_v.x,22,dt);this.camF.z=damp(this.camF.z,_v.z,22,dt);this.camF.y=damp(this.camF.y,_v.y,13,dt);}
     const p=this.camPitch,yw=this.camYaw,dir=V(-Math.sin(yw)*Math.cos(p),Math.sin(p),-Math.cos(yw)*Math.cos(p));const want=this.camF.clone().addScaledVector(dir,this.camD);const k=this.world.ray(this.camF,want,14);this.camK=k<(this.camK??1)?damp(this.camK??1,k,24,dt):damp(this.camK??1,k,4,dt);const L=Math.max(1.1,this.camD*this.camK-.15);c.position.copy(this.camF).addScaledVector(dir,L);c.position.y=Math.max(c.position.y,this.world.height(c.position.x,c.position.z)+.3);
     const s=this.fx.shake*this.save.d.opt.shake;if(s>0){const t=this.time*47;c.position.x+=Math.sin(t)*s*.16;c.position.y+=Math.sin(t*1.3+1)*s*.16;}c.lookAt(this.camF.x,this.camF.y+.12,this.camF.z);if(s>0)c.rotateZ(Math.sin(this.time*39)*s*.02);
-    const ar=innerWidth/innerHeight,bf=ar<1?74:58;const f=bf+clamp((sp-10)/18)*13-(this.ultCam>0?8:0);this.fov=damp(this.fov,f,5,dt);if(Math.abs(c.fov-this.fov)>.05){c.fov=this.fov;c.updateProjectionMatrix();}
+    const ar=view.w/view.h,bf=ar<1?74:58;const f=bf+clamp((sp-10)/18)*13-(this.ultCam>0?8:0);this.fov=damp(this.fov,f,5,dt);if(Math.abs(c.fov-this.fov)>.05){c.fov=this.fov;c.updateProjectionMatrix();}
     if(h.camo<=0&&!h.act?.hold)h.ghost=L<1.7*big?.6:0;}
   // ------- menú 3D -------
   menuScene(ids,mode){this.menuMode=mode;const same=this.menuIds===ids.join()+this.save.d.heroes[ids[0]]?.suit+mode;if(same&&this.menuActs)return;this.menuIds=ids.join()+this.save.d.heroes[ids[0]]?.suit+mode;for(const a of this.menuActs||[])a.remove();const n=ids.length;this.menuActs=ids.map((id,i)=>{const L=HERO_LOOKS[id],sk=this.save.d.heroes[id].suit;const x=(i-(n-1)/2)*(mode==='hero'?1:1.28),a=new Actor(this,{id,team:'hero',look:L,mats:{...L.mats,...(L.suits[sk]?.m||{})},key:id+'_'+sk,style:id,pos:V(-x,0,Math.abs(i-(n-1)/2)*.3-(n>1&&id==='ragnor'?.8:0)),hp:1,color:HEROES[id].color});a.yaw=mode==='hero'?0:x*.05;a.rig.grp.rotation.y=a.yaw;a.pos.y=this.world.ground(a.pos.x,a.pos.z,5);return a;});this.menuT=0;}
   menuFrame(dt){if(!this.world)return;this.menuT=(this.menuT||0)+dt;const c=this.eng.cam,t=this.menuT;for(const a of this.menuActs||[]){a.sync(Math.min(dt,.05));if(this.menuMode==='hero'){a.yaw=Math.sin(t*.5)*.6+(this.menuYaw||0);}}
-    const ar=innerWidth/innerHeight;if(this.menuMode==='hero'){const a=this.menuActs[0],H=a?.H||1;c.fov=ar<1?52:34;const off=ar<1?0:-1.15*H,dd=(ar<1?5.4:4.6)*Math.max(1,H*.95);c.position.set(off+.2,1.25*H,dd);c.lookAt(off,(ar<1?.55:.98)*H,0);}else{c.fov=ar<1?70:42;const q=Math.sin(t*.12);c.position.set(q*1.6+(ar<1?0:.4),1.25+.15*Math.sin(t*.2),(ar<1?11:9.6)-Math.min(1,t*.2));c.lookAt(ar<1?0:-.9,ar<1?-1.9:1.5,0);}
-    c.updateProjectionMatrix();this.world.update(dt,V(0,0,0));this.fx.shake=0;this.fx.update(dt);this.eng.render();}
+    const ar=view.w/view.h;if(this.menuMode==='hero'){const a=this.menuActs[0],H=a?.H||1;c.fov=ar<1?52:34;const off=ar<1?0:-1.15*H,dd=(ar<1?5.4:4.6)*Math.max(1,H*.95);c.position.set(off+.2,1.25*H,dd);c.lookAt(off,(ar<1?.55:.98)*H,0);}else{c.fov=ar<1?70:42;const q=Math.sin(t*.12);c.position.set(q*1.6+(ar<1?0:.4),1.25+.15*Math.sin(t*.2),(ar<1?11:9.6)-Math.min(1,t*.2));c.lookAt(ar<1?0:-.9,ar<1?-1.9:1.5,0);}
+    c.updateProjectionMatrix();this.fx.blobs(this.menuActs||[],this.fx.gy);this.world.update(dt,V(0,0,0));this.fx.shake=0;this.fx.update(dt);this.eng.render();}
   menuExit(){for(const a of this.menuActs||[])a.remove();this.menuActs=null;this.menuIds='';}
   toMenu(){this.cine?.abort();this.cine=null;this.reset();this.mission=null;this.curDef=null;this.cry=false;this.state='menu';this.level('ciutat','');this.audio.music('menu',45);this.input.on=false;this.input.clear();}
   async startMission(def,ids,opt={}){

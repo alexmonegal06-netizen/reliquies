@@ -1,3 +1,4 @@
+import {view} from '../core/view.js';
 import {ico,SKI,SIG} from './icons.js';
 import {HEROES,HERO_IDS,RELICS} from '../data/heroes.js';
 import {HERO_LOOKS} from '../data/looks.js';
@@ -6,7 +7,7 @@ import {esc,clamp} from '../core/util.js';
 const MAXS=3,ATTR=[['vit','Vitalitat','+8 % de vida'],['str','Força','+8 % de dany'],['ene','Energia','−6 % de recàrrega']],SUIT=[0,220,480];
 const TIPS=['Bloquejar just abans del cop el desvia i et regala un contraatac.','Una esquiva perfecta alenteix el temps.','Aegis retorna els projectils si els bloqueja.','Els barrils exploten. També per als enemics.','Quan un cap es trenca, rep un 35 % més de dany.','Cada missió amaga dues cròniques. Busca una llum daurada.','Solara i Noxar es fan forts rebent cops. Amb mesura.','Les plataformes turquesa et llancen enlaire.','Canviar d’heroi just després d’un cop potencia el següent atac.'];
 export class Menus{
-  initMenus(){this.M.addEventListener('click',e=>this.clk(e));this.X.addEventListener('click',e=>this.clk(e));this.M.addEventListener('input',e=>this.inp(e));this.X.addEventListener('input',e=>this.inp(e));let d=null;const c=this.root;c.addEventListener('pointerdown',e=>{if(this.G.state==='menu'&&!e.target.closest('.pg'))d=e.clientX;});c.addEventListener('pointermove',e=>{if(d!==null){this.G.menuYaw=(this.G.menuYaw||0)+(e.clientX-d)*.01;d=e.clientX;}});addEventListener('pointerup',()=>d=null);}
+  initMenus(){this.M.addEventListener('click',e=>this.clk(e));this.X.addEventListener('click',e=>this.clk(e));this.M.addEventListener('input',e=>this.inp(e));this.X.addEventListener('input',e=>this.inp(e));let d=null;const c=this.root;c.addEventListener('pointerdown',e=>{if(this.G.state==='menu'&&!e.target.closest('.pg'))d=view.x(e);});c.addEventListener('pointermove',e=>{if(d!==null){this.G.menuYaw=(this.G.menuYaw||0)+(view.x(e)-d)*.01;d=view.x(e);}});addEventListener('pointerup',()=>d=null);}
   get D(){return this.G.save.d;}
   open(def){const D=this.D;if(D.free)return true;if(def.k==='side')return!!D.done[def.after];const i=MISSIONS.indexOf(def);return i===0||!!D.done[MISSIONS[i-1].id];}
   nextM(){return MISSIONS.find(m=>!this.D.done[m.id]);}

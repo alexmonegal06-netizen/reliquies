@@ -1,3 +1,4 @@
+import {view} from '../core/view.js';
 // Cinemàtiques: guió en línies "qui|pla|text" i ordres "!x" / "+actor" / "-actor".
 import {V,clamp,smooth,lerp,rand,fwd,yawTo,TAU} from '../core/util.js';
 import {Actor} from './actor.js';
@@ -30,7 +31,7 @@ export class Cine{
     else{p=this.C.clone().addScaledVector(F,3).addScaledVector(S,k*11).add(V(0,3.2,0));q=p.clone().addScaledVector(F,2).addScaledVector(S,-k*1.8);l=mid;}
     const fix=v=>{const y=G.world.height(v.x,v.z)+.35;if(v.y<y)v.y=y;return v;};if(s!=='orbit'){const r=G.world.ray(l,p,16);if(r<1){p.lerpVectors(l,p,Math.max(.25,r-.06));q.lerpVectors(l,q,Math.max(.25,G.world.ray(l,q,16)-.06));}}this.p=fix(p.clone());this.q=fix(q.clone());this.l=l;this.m=m||l;}
   update(dt,inp){const G=this.G;this.t+=dt;if(Object.keys(inp.pr).length||this.tap){this.tap=0;if(this.text&&this.t>.25)this.t=Math.max(this.t,this.dur);}for(const a of this.ex){if(a.noGrav)a.pos.y+=dt*1.2;a.sync(dt);}for(const a of[...this.ex,...G.team])if(a.cry){const u=a.rig?.u.uCry;if(u){u.value=clamp(u.value+dt*.9*a.cry);if(a.cry>0&&u.value>.5)a.an.stop();}}
-    if(!this.p)this.setShot('wide');const u=smooth(this.t/Math.max(2,this.dur+.5)),c=G.eng.cam;if(this.shot==='orbit'){const a=this.orb+this.t*.22;c.position.copy(this.l).add(V(Math.cos(a)*8.5,1.8,Math.sin(a)*8.5));c.position.y=Math.max(c.position.y,G.world.height(c.position.x,c.position.z)+.4);}else c.position.lerpVectors(this.p,this.q,u);if(G.fx.shake>0){c.position.y+=Math.sin(G.time*50)*G.fx.shake*.12;}c.lookAt(lerp(this.l.x,this.m.x,u),lerp(this.l.y,this.m.y,u),lerp(this.l.z,this.m.z,u));const f=(innerWidth<innerHeight?62:this.shot==='close'?36:46);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix();}
+    if(!this.p)this.setShot('wide');const u=smooth(this.t/Math.max(2,this.dur+.5)),c=G.eng.cam;if(this.shot==='orbit'){const a=this.orb+this.t*.22;c.position.copy(this.l).add(V(Math.cos(a)*8.5,1.8,Math.sin(a)*8.5));c.position.y=Math.max(c.position.y,G.world.height(c.position.x,c.position.z)+.4);}else c.position.lerpVectors(this.p,this.q,u);if(G.fx.shake>0){c.position.y+=Math.sin(G.time*50)*G.fx.shake*.12;}c.lookAt(lerp(this.l.x,this.m.x,u),lerp(this.l.y,this.m.y,u),lerp(this.l.z,this.m.z,u));const f=(view.w<view.h?62:this.shot==='close'?36:46);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix();}
     if(this.t>=this.dur)this.next();}
   finish(){if(this.fin)return;this.fin=true;const G=this.G;for(const a of this.ex)a.remove();this.ex=[];for(const h of G.team){if(h.rig)h.rig.u.uCry.value=0;h.cry=0;h.an?.stop();}G.ui?.black(false);this.done();}
   abort(run){if(run){while(!this.fin){this.i++;if(this.i>=this.L.length)break;}this.finish();}else{for(const a of this.ex)a.remove();this.ex=[];this.fin=true;}}

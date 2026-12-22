@@ -1,7 +1,7 @@
 // Aparença de cada heroi i enemic. Materials: [color, rugositat, metall, emissió]
 import {gs} from './lookutil.js';
 const {abs,PI}=Math;
-const SK={skin:['#c98f6b',.55],eye:['#f4f4f0',.25],iris:['#3a2a1c',.2],lip:['#8d4f43',.5],hair:['#2a1a12',.7],sole:['#15151a',.8]};
+const SK={skin:['#c98f6b',.55],eye:['#f4f4f0',.25],iris:['#3a2a1c',.2],lip:['#8d4f43',.5],hair:['#2a1a12',.7],sole:['#6d7482',.7]};
 
 // Peces reutilitzables
 const pauldron=(G,P,m,k=1,trim)=>{for(const s of[1,-1]){const b=s>0?4:7;G.box(b,[s*(P.sw+.02),1.5,0],[.095*k,.06*k,.1*k],m,[0,0,-s*.35],.6);G.box(b,[s*(P.sw+.05),1.435,0],[.075*k,.05*k,.085*k],m,[0,0,-s*.2],.6);if(trim)G.box(b,[s*(P.sw+.03),1.478,0],[.1*k,.012,.105*k],trim,[0,0,-s*.35],.6);}};
@@ -58,7 +58,7 @@ arcan:{P:{sw:.2,arm:.95,leg:.98,chest:.98,waist:.95},H:1.02,
   G.grid(14,8,(u,v)=>{const t=PI+u*PI,r=.165+.12*v;return[Math.cos(t)*r,1.03-.66*v,Math.sin(t)*r*.85];},(u,v)=>v>.88?'trim':'main',0,{wrap:false,flut:(u,v)=>v*.3});G.box(0,[-.09,.82,.13],[.03,.2,.01],'sash',[-.05,0,0],.4);},two:true,
  back(G){}},
 vertex:{P:{sw:.185,arm:.9,leg:.95,chest:.9,waist:.88,hip:.92,head:1.05},H:.96,
- mats:{...SK,main:['#0fb5a6',.5],dark:['#10202e',.6],acc:['#ff5a47',.5],mask:['#0fb5a6',.45],lens:['#fdfbe8',.15,0,1.1],rim:['#0a1018',.4],glow:['#fff2b0',.3,0,2],cape:['#ff5a47',.8]},
+ mats:{...SK,main:['#0fb5a6',.5],dark:['#24425a',.55],acc:['#ff5a47',.5],mask:['#0fb5a6',.45],lens:['#fdfbe8',.15,0,1.1],rim:['#0a1018',.4],glow:['#fff2b0',.3,0,2],cape:['#ff5a47',.8]},
  suits:[{name:'Corall i turquesa'},{name:'Sigil urbà',m:{main:['#1b1d26',.6],mask:['#1b1d26',.55],dark:['#3a3f52',.6],acc:['#7c5cff',.5],cape:['#7c5cff',.8]}},{name:'Festa major',m:{main:['#ffd23c',.5],mask:['#ffd23c',.5],dark:['#c22b4a',.6],acc:['#2a4bd8',.5],cape:['#2a4bd8',.8]}}],
  zt:(y,a)=>y<1.0?'dark':abs(a)>1.15&&abs(a)<1.95?'dark':y>1.46?'acc':'main',
  za:(y,s,u)=>y>1.44?'acc':y>1.17?'main':y>1.13?'acc':'dark',zl:(y,s,u)=>y>.5?((u>.4&&u<.6)?'dark':'main'):y>.45?'acc':y>.1?'dark':'acc',
