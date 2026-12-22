@@ -12,7 +12,7 @@ export class Head{
   T(x,y,z){const k=this.k;return[x*k,HY+y*k+(k-1)*.09,HZ+z*k];}
   // front ample, pòmuls, angle de mandíbula marcat i barbeta; la línia de la mandíbula puja cap a l'orella
   skull(A,dy){const q=this.q,F=q.fem,t=abs(dy),low=dy<0,c=sqrt(max(0,1-dy*dy)),ca=cos(A),fr=smooth(clamp(ca*.8+.35)),c3=max(0,1-t**2.35)**(1/2.35);
-    let x=sin(A)*c3*.0785*q.w,z=ca*c3*(ca>0?.092:.107),y=dy*.122;if(low){const jw=mix(.0655,.0578,F)*q.jaw**.45,ch=mix(.0315,.0225,F)*q.chin**.4,w=(t<.55?mix(.0785*q.w,jw,ss(0,.55,t)):mix(jw,ch,ss(.52,.98,t)))*sqrt(max(0,1-max(0,(t-.9)/.1)**2)),cz=max(0,1-t**mix(4.2,3.7,F))**.25;
+    let x=sin(A)*c3*.0785*q.w,z=ca*c3*(ca>0?.092:.107),y=dy*(low?.1135:.122);if(low){const jw=mix(.0675,.0605,F)*q.jaw**.45,ch=mix(.036,.0285,F)*q.chin**.4,w=(t<.55?mix(.0785*q.w,jw,ss(0,.55,t)):mix(jw,ch,ss(.52,.98,t)))*sqrt(max(0,1-max(0,(t-.9)/.1)**2)),cz=max(0,1-t**mix(4.2,3.7,F))**.25;
       x=sin(A)*mix(c3*.0785*q.w*(1-.33*t*t),w,fr);if(ca>0)z=ca*mix(c3*.092,cz*.0905+.006*t*q.chin,fr);else z*=1-.3*t;y*=1-.36*ss(.8,-.15,ca)*t*t;}x*=1-.035*g(dy-.22,.16)*fr;return[x,y,z];}
   feat(X,Y){const q=this.q,x=abs(X);let d=0;
     {const t=clamp((-.03-Y)/.03),cx=.0165+.0135*t;d-=.0026*(.5+q.age)*g(x-cx,.0028)*ss(-.066,-.055,Y)*ss(-.022,-.032,Y);d+=.0022*(.4+q.age)*g(x-cx-.008,.006)*ss(-.066,-.05,Y)*ss(-.018,-.03,Y);
@@ -22,20 +22,20 @@ export class Head{
     const n=clamp((.026-Y)/.056),w=mix(.0052,.0082,n);d+=q.nose*mix(.005,.0235,n**1.25)*g(X,w)*ss(-.043,-.031,Y)*ss(.046,.02,Y);
     d+=q.nose*.0085*g(x-.0115,.0048)*g(Y+.0315,.0058);
     d+=.0055*g(X,.025)*g(Y+.057,.016);
-    d+=q.lip*(.0046*g(Y+.0515,.0036)*g(X,.0145)+.0062*g(Y+.0635,.0044)*g(X,.0125)-.0052*g(Y+.0573,.0016)*ss(.026,.019,x));
-    d-=.0045*g(Y+.0745,.0052)*g(X,.017);d+=.0085*q.chin*g(Y+.094,.012)*g(X,.017);
+    d+=q.lip*(.0052*g(Y+.0522-.0014*g(x,.004),.0034)*g(X,.0145)+.0068*g(Y+.0632,.0042)*g(X,.0125)-.0058*g(Y+.0573,.0014)*ss(.026,.019,x))-.0022*g(x-.0265,.0035)*g(Y+.0573,.005)-.0016*g(X,.0032)*g(Y+.0445,.005);
+    d-=.0045*g(Y+.0745,.0052)*g(X,.017);d+=.0085*q.chin*g(Y+.09,.011)*g(X,.018);
     d+=.0058*q.cheek*g(x-.05,.013)*g(Y+.012,.013)-.0026*q.cheek*g(x-.048,.012)*g(Y+.048,.017);return d;}
   pt(A,dy,h=0,fk=1){const p=this.skull(A,dy),w=ss(0,.35,cos(A))*fk;if(w>0)p[2]+=this.feat(p[0],p[1])*w;if(h){const c=sqrt(max(0,1-dy*dy)),n=[sin(A)*c,dy*.8,cos(A)*c],l=Math.hypot(...n)||1;for(let i=0;i<3;i++)p[i]+=n[i]/l*h;}return p;}
   // punt de la cara donat x,y
   at(X,Y,h=0,fk=1){const dy=clamp(Y/.122,-.99,.99);let A=0;for(let i=0;i<7;i++){const w=abs(this.skull(PI/2*.9999,dy)[0])||.01,p=this.skull(A||.001,dy),r=p[0]/(sin(A||.001)||1)||w;A=asin(clamp(X/r,-.98,.98));}return this.pt(A,dy,h,fk);}
-  sculpt(mat='skin',paint){const S=this.S,nu=Math.round(84*S/2)*2,nv=Math.round(76*S),sm=this.q.smile;this.G.grid(nu,nv,(u,v)=>{const s=2*u-1;return this.T(...this.pt(-PI*(.36*s+.64*s*s*s),sin(LAT(v))));},mat,3,{paint:paint&&((x,y,z)=>{const k=this.k;const X=x/k,Y=(y-HY-(k-1)*.09)/k;return paint(X,Y<-.035?Y-sm*9*X*X:Y,(z-HZ)/k);})});return this;}
+  sculpt(mat='skin',paint){const S=this.S,nu=Math.round(108*S/2)*2,nv=Math.round(104*S),sm=this.q.smile;this.G.grid(nu,nv,(u,v)=>{const s=2*u-1;return this.T(...this.pt(-PI*(.36*s+.64*s*s*s),sin(LAT(v))));},mat,3,{paint:paint&&((x,y,z)=>{const k=this.k;const X=x/k,Y=(y-HY-(k-1)*.09)/k;return paint(X,Y<-.035?Y-sm*9*X*X:Y,(z-HZ)/k);})});return this;}
   // placa que segueix el crani; a i y poden ser funcions. vora bisellada
   plate(mat,a,y,h=.008,{nu=18,nv=10,bev=.16,fk=0,fn,bulge=0}={}){const S=min(1,this.S);nu=max(6,Math.round(nu*S));nv=max(4,Math.round(nv*S));
     this.G.grid(nu,nv,(u,v)=>{const Y=typeof y==='function'?y(1-u*2):y,dy=clamp(mix(Y[1],Y[0],v),-.995,.995),R=typeof a==='function'?a(v,dy):a,A=mix(R[1],R[0],u),e=min(1,min(u,1-u,v,1-v)/bev),k=sqrt(max(0,1-(1-e)**2));return this.T(...this.pt(A,dy,mix(-.007,h+bulge*sin(u*PI)*sin(v*PI),k)+(fn?fn(A,dy):0),fk));},mat,3,{wrap:false});return this;}
   // taca amb contorn propi damunt la cara: r(φ) en metres
   blob(mat,cx,cy,r,h=.004,{dome=0,fk=1,nu=26,nv=6}={}){this.G.grid(nu,nv,(u,v)=>{const t=u*TAU,q=r(t),e=v>.8?1-(v-.8)/.2:1;return this.T(...this.at(cx+cos(t)*q*min(1,v/.8+(v>.8?.03*(v-.8)/.2:0)),cy-sin(t)*q*min(1,v/.8+(v>.8?.03*(v-.8)/.2:0)),mix(-.006,h+dome*(1-(v/.8)**2)*(v<.8?1:0),sqrt(max(0,e))),fk));},mat,3);return this;}
   // o: up/lo obertura, tilt (+ aixeca la comissura de fora), iris, lash
-  eyes({up=.5,lo=.36,tilt=.08,ir=.52,r=.0136,lash=.0012,y=.004,x=.0312,lid='skin',tint}={}){const G=this.G,S=min(1,this.S+.2);r*=this.q.fem?1.12:1.08;tilt*=.7;up+=this.q.fem?.06:.07;lo+=.02;ir*=.96;if(tint)tint=tint.map(c=>.55+.45*c);
+  eyes({up=.5,lo=.36,tilt=.08,ir=.52,r=.0136,lash=.0012,y=.004,x=.0312,lid='skin',tint}={}){const G=this.G,S=min(1,this.S+.2);r*=this.q.fem?1.2:1.1;tilt*=.7;up+=this.q.fem?.06:.07;lo+=.02;ir*=.96;if(tint)tint=tint.map(c=>.55+.45*c);
     for(const s of[1,-1]){const b=this.at(s*x,y),c=[s*x,y,b[2]-r*.42],yaw=s*.13,Q=(X,Y,Z)=>this.T(c[0]+X*cos(yaw)+Z*sin(yaw),c[1]+Y,c[2]-X*sin(yaw)+Z*cos(yaw));
       G.grid(Math.round(20*S),12,(u,v)=>{const t=u*TAU,f=v<.25?v/.25*ir*.42:v<.6?mix(ir*.42,ir,(v-.25)/.35):mix(ir,1.7,(v-.6)/.4),R=r*(1+.035*g(f,ir*.7));return Q(R*sin(f)*cos(t),-R*sin(f)*sin(t),R*cos(f));},(u,v)=>v<.25?'pupil':v<.6?'iris':'eye',3,{paint:(x,y)=>{const k=1-.5*ss(.35*r,1.0*r,(y-HY-(this.k-1)*.09)/this.k-c[1]);return[k,k,k];}});
       const rim=(B,k)=>{const o=max(0,1-B*B);return k*o**.75+tilt*-B*s;},sp=(t,f,R)=>Q(R*cos(f)*cos(t),R*sin(f),R*cos(f)*sin(t)),tt=B=>PI/2+B*1.3;
@@ -52,7 +52,7 @@ export class Head{
     this.G.grid(nu,nv,(u,v)=>{const f=v*n,p=P(f),a=P(max(0,f-.06)),b=P(min(n,f+.06)),d=b.map((q,i)=>q-a[i]),l=Math.hypot(...d)||1;for(let i=0;i<3;i++)d[i]/=l;let o=[p[0],p[1]*.55,p[2]+.012];const dt=o[0]*d[0]+o[1]*d[1]+o[2]*d[2];o=o.map((q,i)=>q-dt*d[i]);const m=Math.hypot(...o)||1;o=o.map(q=>q/m);
       const X=[d[1]*o[2]-d[2]*o[1],d[2]*o[0]-d[0]*o[2],d[0]*o[1]-d[1]*o[0]],R=w*mix(.62,1,ss(0,.3,v))*(1-(1-tip)*ss(.45,1,v))*(v<.001||v>.999?.02:1),t=u*TAU,A=cos(t)*R,B=sin(t)*R*th;return this.T(p[0]-X[0]*A+o[0]*B,p[1]-X[1]*A+o[1]*B,p[2]-X[2]*A+o[2]*B);},mat,3,{flut:fl?(u,v)=>v*v*fl:null,paint:(x,y,z,u,v)=>{const s=c*mix(.72,1.12,v)*(.9+.14*sin(u*TAU));return[s,s,s];}});return this;}
   // base de cabell: line(|A|) = alçada de la vora; s'enfonsa a la pell perquè no hi hagi cantells
-  cap(line,h=.008,{mat='hair',fade=.09,rough=.003,fr=16}={}){const S=this.S,nu=Math.round(84*S/2)*2,nv=Math.round(54*S);this.G.grid(nu,nv,(u,v)=>{const A=PI*(1-2*u),f=PI/2-v*PI,dy=sin(f),m=ss(0,1,(dy-line(abs(A),A))/fade);return this.T(...this.pt(A,dy,mix(-.012,h+rough*sin(A*fr+dy*5),m),0));},mat,3,{paint:(x,y,z,u)=>{const s=.72+.16*sin(u*TAU*fr*1.5);return[s,s,s];}});return this;}
+  cap(line,h=.008,{mat='hair',fade=.09,rough=.003,fr=16}={}){const S=this.S,nu=Math.round(84*S/2)*2,nv=Math.round(40*S);this.G.grid(nu,nv,(u,v)=>{const A=PI*(1-2*u),l0=line(abs(A),A),dy=sin(mix(PI/2,Math.asin(clamp(l0-.012,-.97,.97)),v)),m=ss(0,1,(dy-l0)/fade);return this.T(...this.pt(A,dy,mix(-.012,h+rough*sin(A*fr+dy*5),m),0));},mat,3,{paint:(x,y,z,u)=>{const s=.72+.16*sin(u*TAU*fr*1.5);return[s,s,s];}});return this;}
   // pentinat: flocs des de l'arrel (A,dy) seguint la direcció dir(A,dy)->[dA,dDy,alçada] n passos
   comb(roots,w,step,n=4,o={}){roots.forEach(([A,dy,lw=1],i)=>{const L=[];let a=A,y=dy,h=.001;for(let j=0;j<=n;j++){L.push(this.pt(a,clamp(y,-.97,.985),h,0));const d=step(a,y,j,rnd(i+7.7),A);a+=d[0];y+=d[1];h+=d[2];}this.lock(L,w*lw*mix(.85,1.2,rnd(i*3.1)),{seed:i,...o});});return this;}
   ball(x,y,z,r,m,rot,nu=8,nv=6){this.G.ball(3,this.T(x,y,z),r.map(a=>a*this.k),m,rot,nu,nv);return this;}
