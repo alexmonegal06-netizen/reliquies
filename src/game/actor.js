@@ -8,7 +8,7 @@ export class Actor{
   constructor(G,o){this.G=G;this.id=o.id;this.name=o.name||'';this.team=o.team;this.pos=V().copy(o.pos||V());this.vel=V();this.want=V();this.yaw=o.yaw||0;this.maxHp=this.hp=o.hp||100;this.speed=o.speed||6;this.scale=o.scale||1;
     this.H=(o.look?.H||1)*this.scale;this.r=(o.r||.42)*this.H;this.h=1.85*this.H;this.dead=false;this.fly=!!o.fly;this.ground=true;this.poise=o.poise||0;this.dr=1;this.stunT=0;this.rootT=0;this.invT=0;this.slowT=0;this.flashT=0;this.act=null;this.stag=0;this.stagMax=o.stagMax||0;this.color=o.color||'#ff5a4a';this.turn=0;this.ts=1;this.ghost=0;this.airT=0;
     if(o.look){this.style=o.style;this.setRig(o.look,o.mats||o.look.mats,o.key||o.id);}}
-  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);if(old){old.mat.dispose();old.mesh.skeleton.dispose();}this.sync(0);}
+  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail,!!this.G.eng.q.self);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);if(old){old.mat.dispose();old.mesh.skeleton.dispose();}this.sync(0);}
   get c(){return V(this.pos.x,this.pos.y+this.h*.55,this.pos.z);}
   get busy(){return!!this.act;}
   get canAct(){return!this.dead&&this.stunT<=0&&(!this.act||this.act.u>=(this.act.cancel??1));}

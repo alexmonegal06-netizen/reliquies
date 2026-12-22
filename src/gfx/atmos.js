@@ -9,15 +9,18 @@ C.fog_fragment=`#ifdef USE_FOG\n{float fd=length(vFogV);vec3 fw=(vec4(vFogV,0.)*
 Object.assign(THREE.UniformsLib.fog,add);for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;if(u?.fogColor)Object.assign(u,add);}
 export const NOISE2=`float wh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}`;
 // o:{top:[color,quantitat],wet:0..1}
-export function enhance(m,o={}){const u={uTop:{value:new THREE.Color(o.top?.[0]||'#000')},uTopA:{value:o.top?.[1]||0},uWet:{value:o.wet||0}};
+export function enhance(m,o={}){const u={uTop:{value:new THREE.Color(o.top?.[0]||'#000')},uTopA:{value:o.top?.[1]||0},uWet:{value:o.wet||0},uVar:{value:o.vary??0},uSl:{value:o.slope?1:0},uSc:{value:new THREE.Color(o.slope||'#000')}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vWN;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vWN;uniform vec3 uTop;uniform float uTopA,uWet;'+NOISE2)
-     .replace('#include <color_fragment>',`#include <color_fragment>
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vWN;uniform vec3 uTop;uniform vec3 uSc;uniform float uTopA,uWet,uVar,uSl;'+NOISE2)
+     .replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec4 mA=texture2D(map,vMapUv),mB=texture2D(map,vMapUv*.29+.37);float mD=length(vViewPosition);float mk=dot(mB.rgb,vec3(.333))/.62;mA.rgb*=mix(1.,clamp(mk,.55,1.5),uVar);diffuseColor*=mA;
+      #endif`).replace('#include <color_fragment>',`#include <color_fragment>
+      float nr=smoothstep(26.,3.,length(vViewPosition));
       float up=normalize(vWN).y;vec2 mp=up>.6?vWP.xz:vec2(vWP.x+vWP.z,vWP.y);float n1=wn(mp*.11),n2=wn(mp*.9+7.),lum=dot(diffuseColor.rgb,vec3(.33));
-      diffuseColor.rgb*=.72+.36*n1+.2*n2;float tp=uTopA*smoothstep(.5,.85,up+(n2-.5)*.5+(n1-.5)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,uTop*(.75+.5*n2),tp);
+      diffuseColor.rgb*=.72+.36*n1+.2*n2;float n3=wn(mp*7.3+3.),n4=wn(mp*21.);diffuseColor.rgb*=1.+nr*uVar*((n3-.5)*.34+(n4-.5)*.3);float sl=uSl*smoothstep(.86,.66,up+(n2-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,uSc*(.55+.7*n1)*(.75+.5*n3),sl);float tp=uTopA*smoothstep(.5,.85,up+(n2-.5)*.5+(n1-.5)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,uTop*(.75+.5*n2),tp);
       float pud=uWet*smoothstep(.8,.98,up)*smoothstep(.5,.66,wn(vWP.xz*.16+3.)*.75+n2*.25);diffuseColor.rgb*=1.-.55*pud-.18*uWet;`)
      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.82+.36*n2),.05,1.);roughnessFactor=mix(roughnessFactor*(1.-.3*uWet),.05,pud);')
-     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),pud*.94));')
+     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),pud*.94));if(uVar>0.&&nr>0.){float hb=(n3*.022+n4*.012)*nr*uVar*(1.-pud);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2));}')
      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.35,pud);');};
   m.customProgramCacheKey=()=>'enh';return m;}

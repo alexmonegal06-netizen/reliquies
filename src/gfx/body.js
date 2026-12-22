@@ -161,18 +161,18 @@ export function charMaterial(two=false,u0=null){
      .replace('#include <emissivemap_fragment>',`if(vM.z<0.){float q=abs(vn(vR*9.)-.5)+.5*abs(vn(vR*21.+4.)-.5);float ck=smoothstep(.075,.02,q);totalEmissiveRadiance+=uCrk*(ck*2.6+smoothstep(.2,.0,q)*.25)*uGlow*(1.-uCry)*(.8+.2*sin(uTime*2.+vR.y*7.));diffuseColor.rgb*=1.-ck*.5;}
      totalEmissiveRadiance+=vColor.rgb*max(vM.z,0.)*uGlow*(1.-uCry)*(.88+.12*sin(uTime*5.+vR.y*9.));
      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.16,.05,.03)*isS;
-     float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.)*(1.-.65*isH);vec3 nN=normalize(normal);float kl=pow(clamp(dot(nN,normalize(vec3(-.5,.55,.65)))*.65+.35,0.,1.),2.2),bk=smoothstep(.05,.9,dot(nN,normalize(vec3(.75,.55,-.3))));totalEmissiveRadiance+=diffuseColor.rgb*(1.-met*.55)*step(0.,vM.z)*(kl*.3+.035)*vec3(1.05,1.,.93);totalEmissiveRadiance+=(uRim*1.9+diffuseColor.rgb*1.3)*smoothstep(.12,.75,fr)*bk*oc+(uRim*.32+diffuseColor.rgb*clo*.35)*fr*oc+uFlash+vec3(.1,.5,.7)*fr*uCry*1.5+vec3(.4,.8,1.)*fr*uGhost*1.5;`);};
+     float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.)*(1.-.65*isH);vec3 nN=normalize(normal);float kl=pow(clamp(dot(nN,normalize(vec3(-.5,.55,.65)))*.65+.35,0.,1.),2.2),bk=smoothstep(.05,.9,dot(nN,normalize(vec3(.75,.55,-.3))));totalEmissiveRadiance+=diffuseColor.rgb*(1.-met*.55)*step(0.,vM.z)*(kl*.2+.02)*vec3(1.05,1.,.93);totalEmissiveRadiance+=(uRim*1.9+diffuseColor.rgb*1.3)*smoothstep(.12,.75,fr)*bk*oc+(uRim*.32+diffuseColor.rgb*clo*.35)*fr*oc+uFlash+vec3(.1,.5,.7)*fr*uCry*1.5+vec3(.4,.8,1.)*fr*uGhost*1.5;`);};
   m.customProgramCacheKey=()=>'char'+two;return m;
 }
 const cache=new Map();
-export function makeRig(look,mats,key,q=1){
+export function makeRig(look,mats,key,q=1,self=false){
   let g=cache.get(key);if(!g){g=buildBody(look,mats,q).geo();cache.set(key,g);}
   // versió lleugera per a quan és lluny (rig.lod tria segons la distància a la càmera)
   let gf=null;if(look.head?.build){gf=cache.get(key+'~');if(!gf){gf=buildBody(look,mats,q,q?.4:.5).geo();cache.set(key+'~',gf);}}
   const P={...DP,...look.P},J=joints(P),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
   PAR.forEach((p,i)=>{const o=p<0?[0,0,0]:J[p];bones[i].position.set(J[i][0]-o[0],J[i][1]-o[1],J[i][2]-o[2]);if(p>=0)bones[p].add(bones[i]);});
   const mat=charMaterial(!!look.cape||!!look.two),mesh=new THREE.SkinnedMesh(g,mat);mesh.add(bones[0]);bones[0].updateMatrixWorld(true);
-  mesh.bind(new THREE.Skeleton(bones),new THREE.Matrix4());mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.1,0),look.bs||2.4);mat.u.uHero.value=look.head?.build?1:0;if(mats.crk)mat.u.uCrk.value.set(mats.crk[0]);mesh.castShadow=true;mesh.receiveShadow=false;
+  mesh.bind(new THREE.Skeleton(bones),new THREE.Matrix4());mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.1,0),look.bs||2.4);mat.u.uHero.value=look.head?.build?1:0;if(mats.crk)mat.u.uCrk.value.set(mats.crk[0]);mesh.castShadow=true;mesh.receiveShadow=self;
   const wmat=(look.weapon||look.back)?charMaterial(true,mat.u):null;const grp=new THREE.Group();grp.add(mesh);const wp={};
   for(const s of['R','L'])if(look.weapon?.[s]){const k=key+'_w'+s;let wg=cache.get(k);if(!wg){const G=new GB(mats);look.weapon[s](G);wg=G.geo(false);cache.set(k,wg);}
     const wm=new THREE.Mesh(wg,wmat);wm.castShadow=true;bones[s==='R'?9:6].add(wm);wp[s]=wm;}
