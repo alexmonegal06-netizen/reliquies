@@ -4,6 +4,7 @@ import {ico,SKI,SIG} from './icons.js';
 import {Menus} from './menus.js';
 import {CONF,AMMO} from '../game/skills.js';
 import {RANKS,canFinish} from '../game/style.js';
+import {MapUI} from './map.js';
 const $=(h,p)=>{const t=document.createElement('template');t.innerHTML=h.trim();const e=t.content.firstChild;p&&p.appendChild(e);return e;};export {$};
 const set=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;k==='t'?e.textContent=v:k==='h'?e.hidden=v:e.style.setProperty(k,v);}};
 const BT=[['atk',58,58,'atk','fist','Clic'],['dodge',158,44,'nu','dodge','⇧'],['block',130,126,'nu','shield','Dret'],['jump',58,158,'nu','jump','␣'],['s0',228,68,'','','1'],['s1',208,142,'','','2'],['s2',152,196,'','','3'],['ult',80,234,'ult','star','R'],['combo',148,268,'sm cb','combo','C'],['swap',222,226,'sm','swap','Q']];
@@ -18,7 +19,7 @@ export class UI extends Menus{
     const F=q('.fx');this.fl=[];for(let i=0;i<30;i++)this.fl.push({e:$('<div class="fl"></div>',F),t:9});this.eh=[];for(let i=0;i<7;i++)this.eh.push({e:$('<div class="ehp" hidden><div class="bar"><i></i></div></div>',F)});this.th=[];for(let i=0;i<4;i++)this.th.push($('<div class="thr" hidden></div>',F));
     this.C=$(`<div id="cin" data-ui hidden><div class="blk"></div><div class="sub"><b></b><p></p></div><button class="skip">Salta l’escena</button></div>`,root);this.C.onclick=e=>{if(e.target.closest('.skip'))G.cine?.finish();else if(G.cine)G.cine.tap=1;};
     this.F=$('<div class="fla"></div>',root);this.M=$('<div id="menu" data-ui hidden></div>',root);this.X=$('<div data-ui class="box" hidden></div>',root);this.L=$('<div id="load" data-ui hidden></div>',root);
-    G.input.bind(root,q('.stick'),q('.knob'));if(!G.input.touch)root.classList.add('nt');G.input.onUnlock=()=>this.pause();this.size();addEventListener('resize',()=>this.size());root.addEventListener('click',e=>{if(e.target.closest('button'))G.audio.play('ui',.6);});this.v=V();this.initMenus();}
+    G.input.bind(root,q('.stick'),q('.knob'));if(!G.input.touch)root.classList.add('nt');G.input.onUnlock=()=>this.pause();this.size();addEventListener('resize',()=>this.size());root.addEventListener('click',e=>{if(e.target.closest('button'))G.audio.play('ui',.6);});this.v=V();this.initMenus();this.mapInit();}
   size(){const w=view.w,h=view.h,m=Math.min(w,h);const k=(m>700?1.18:h<w?clamp((h-20)/372,.78,1):clamp(w/420,.78,1))*(this.G.input.touch?1:.74)*this.G.save.d.opt.size;this.root.style.setProperty('--b',k);}
   reset(){this.rq=[];this.rT=0;this.bT=0;this.tp=null;for(const s of['.rad','.ban','.tip'])this.q(s).hidden=true;this.boss(null);this.objective('');for(const f of this.fl){f.t=9;f.e.style.opacity=0;}}
   showHud(on){this.H.classList.toggle('off',!on);}
@@ -59,7 +60,7 @@ export class UI extends Menus{
     // vida dels enemics ferits i amenaces fora de pantalla
     let n=0;for(const e of G.enemies){if(n>=this.eh.length)break;if(e.dead||e===b||e.hp>=e.maxHp||G.time-(e.lastHit||-9)>4)continue;const v=this.proj(e.c.setY(e.pos.y+e.h+.35));if(v.bk)continue;const o=this.eh[n++];set(o.e,'h',false);o.e.style.transform=`translate(${v.x|0}px,${v.y|0}px)`;o.i||=o.e.querySelector('i');s(o.i,e.hp/e.maxHp);}for(;n<this.eh.length;n++)set(this.eh[n].e,'h',true);
     n=0;for(const t of G.threats){if(n>=4||t.h!==h)continue;const v=this.proj(t.s.c);const off=v.bk||v.x<0||v.x>view.w;if(!off)continue;const y=G.camYaw,dx=t.s.pos.x-h.pos.x,dz=t.s.pos.z-h.pos.z,a=Math.atan2(dx,dz)-y;const e=this.th[n++];set(e,'h',false);const X=view.w/2,Y=view.h/2;e.style.transform=`translate(${X-Math.sin(a)*X*.62}px,${Y-Math.cos(a)*Y*.62}px) rotate(${Math.atan2(-Math.cos(a),-Math.sin(a))}rad)`;}for(;n<4;n++)set(this.th[n],'h',true);
-    if(this.bT>0&&(this.bT-=dt)<=0)q('.ban').hidden=true;
+    this.mini(dt);if(this.bT>0&&(this.bT-=dt)<=0)q('.ban').hidden=true;
     const r=q('.rad');if(this.rT>0){this.rT-=dt;if(this.rT<=0)r.hidden=true;}else if(this.rq?.length){const[a,t,c,T]=this.rq.shift();r.hidden=false;r.style.setProperty('--rc',c);r.firstElementChild.textContent=a;r.lastElementChild.textContent=t;this.rT=T;}
     this.tips(dt);}
   // ---- tutorial contextual: cada consell surt un cop i desapareix quan fas l'acció ----
@@ -67,6 +68,7 @@ export class UI extends Menus{
     if(this.tp){const T=this.tp;if(T.ok(G,h)||this.tT>T.max){S[T.id]=1;G.save.store();this.tp=null;this.tT=0;e.hidden=true;}return;}if(this.tT<.9||G.mission?.def.k==='train')return;
     const T=TIPS.find(t=>!S[t.id]&&t.when(G,h));if(T){this.tp={...T,max:T.max||12};this.tT=0;e.textContent=k&&T.k||T.t;e.hidden=false;this.x0=h.pos.clone();this.y0=G.camYaw;}}
 }
+Object.defineProperties(UI.prototype,Object.getOwnPropertyDescriptors(MapUI));
 const fight=G=>G.enemies.some(e=>!e.dead&&e.aggro);
 const TIPS=[{id:'mv',when:()=>true,t:'Arrossega el dit per l’esquerra per moure’t',k:'Mou-te amb WASD',ok:(G,h)=>h.pos.distanceTo(G.ui.x0)>4},{id:'cam',when:()=>true,t:'Arrossega per la dreta per girar la càmera',k:'Fes clic al joc i mou el ratolí per mirar. Esc allibera el cursor',ok:G=>Math.abs(G.camYaw-G.ui.y0)>.5},
 {id:'sw',when:(G,h)=>h.id==='vertex',t:'Salta i, a l’aire, mantén SALT per gronxar-te entre edificis',k:'Salta i, a l’aire, mantén ESPAI per gronxar-te',ok:(G,h)=>!!h.sw,max:16},{id:'fly',when:(G,h)=>!!h.d.fly,t:'Prem SALT dos cops per volar. Dos tocs ràpids per baixar',k:'ESPAI dos cops per volar. Dos tocs ràpids per baixar',ok:(G,h)=>h.fly,max:14},

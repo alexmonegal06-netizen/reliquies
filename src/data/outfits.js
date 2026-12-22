@@ -34,7 +34,8 @@ export const kit=(G,P,{m='plate',d='dark',t='trim',g='glow',heavy=0,emblem='bolt
   G.panel('L',s,d,[-1.1,1.1],u=>[.425+.03*abs(u),.605-.03*abs(u)],.014,{nu:14,nv:10,bev:.12});G.panel('L',s,m,[-.72,.72],u=>[.44+.05*abs(u),.59-.045*abs(u)],.026,{nu:3,nv:5,bev:.34,bulge:.018});
   if(boots){G.panel('L',s,m,PP,u=>[.115,.4+.035*(1-abs(u))],.012+.004*heavy,{nu:26,nv:16,bev:.05,fn:(q,y)=>.012*Math.exp(-q*q*9)+.012*ss01((y-.2)/.2)});G.panel('L',s,m,[1.0,2.3],u=>[.3+.02*abs(u),.49-.09*u*u],.03,{nu:12,nv:12,bev:.16});G.panel('L',s,g,[.62,.8],[.17,.38],.03,{nu:4,nv:14,bev:.3});G.panel('L',s,t,PP,[.112,.13],.02,{nu:20,nv:4,bev:.3});}
  });
- G.cyl(2,[0,1.4,.142],.044,.05,.03,t,[PI/2,0,0],26);G.cyl(2,[0,1.4,.15],.036,.036,.022,emblem==='bolt'?d:g,[PI/2,0,0],24);const z=.164;
+ if(emblem==='none')return;
+G.cyl(2,[0,1.4,.142],.044,.05,.03,t,[PI/2,0,0],26);G.cyl(2,[0,1.4,.15],.036,.036,.022,emblem==='bolt'?d:g,[PI/2,0,0],24);const z=.164;
  if(emblem==='bolt'){G.path(2,[[.014,1.428,z,.0085],[-.007,1.402,z,.008],[.008,1.398,z,.008],[-.013,1.37,z,.001]],g,6,2);G.torus(2,[0,1.4,.157],.036,.0032,g,[PI/2,0,0],26,5);}
  else if(emblem==='sun')for(let i=0;i<12;i++){const q=i/12*PI*2,l=i%2?.022:.036;G.spike(2,[sin(q)*(.046+l/2),1.4+cos(q)*(.046+l/2),.15],.008,l,t,[0,0,-q],4);}
  else if(emblem==='star')for(let i=0;i<4;i++)G.spike(2,[sin(i*PI/2)*.02,1.4+cos(i*PI/2)*.02,z],.011,.046,t,[0,0,-i*PI/2],4);};
@@ -74,8 +75,14 @@ arcan(G,P){pauld(G,P,'dark','trim',1.02,{n:3,tilt:.38});vambrace(G,'dark','trim'
  G.grid(8,16,(u,v)=>{const w=mix(.075,.092,v),x=(u-.5)*2,p=v>.86?1-(v-.86)/.14*abs(x)*.6:1;return[x*w*(v>.93?1-(v-.93)*9:1),1.02-.56*v*p,.15+.045*v-.02*x*x];},(u,v)=>u<.12||u>.88||v>.9?'trim':'sash',()=>[0,1,0],{wrap:false,flut:(u,v)=>v*v*.3});
  G.panel('T',1,'sash',PP,[1.0,1.075],.017,{nu:36,nv:7,fn:(a,y)=>.004*sin(y*160+a*3)});G.panel('T',1,'strap',PP,[1.02,1.05],.024,{nu:36,nv:5,bev:.25});G.box(0,[0,1.035,.158],[.04,.052,.016],'trim',[0,0,0],1.6,8,6);G.ball(0,[0,1.035,.17],[.016,.026,.01],'glow',null,6,6);
  const c=[0,1.385,.165];G.torus(2,c,.058,.0032,'glow',[PI/2,0,0],36,5);G.torus(2,c,.038,.0028,'glow',[PI/2,0,0],28,5);for(let i=0;i<8;i++){const t=i/8*PI*2,l=i%2?.018:.032;G.spike(2,[sin(t)*(.06+l/2),c[1]+cos(t)*(.06+l/2),c[2]-.004],.006,l,'glow',[0,0,-t],4);}for(let k=0;k<2;k++)for(let i=0;i<3;i++){const a=(i/3+k/6)*PI*2,b=a+PI*2/3;G.path(2,[[sin(a)*.038,c[1]+cos(a)*.038,c[2],.0022],[sin(b)*.038,c[1]+cos(b)*.038,c[2],.0022]],'glow',4,2);}},
-vertex(G,P){kit(G,P,{m:'mask',t:'acc',emblem:'star'});two(s=>{G.panel('T',1,'mask',s>0?(v=>[mix(3.0,2.3,v),3.12]):(v=>[-3.12,-mix(3.0,2.3,v)]),[1.2,1.49],.012,{nu:10,nv:14,bev:.1});G.panel('T',1,'glow',s>0?(v=>[mix(2.94,2.2,v),mix(3.0,2.27,v)]):(v=>[-mix(3.0,2.27,v),-mix(2.94,2.2,v)]),[1.2,1.49],.012,{nu:4,nv:14,bev:.35});
-  G.panel('A',s,'acc',[-.5,.6],[.945,1.03],.03,{nu:8,nv:8,bev:.2});G.panel('A',s,'glow',[-.12,.2],[.96,1.01],.036,{nu:4,nv:5,bev:.3});});},
+vertex(G,P){two(s=>{ // vestit ajustat: canvis de color amb filet, llançafils i sola
+  G.panel('T',1,'acc',s>0?(v=>[mix(.5,1.12,v**.8),mix(.545,1.17,v**.8)]):(v=>[-mix(.545,1.17,v**.8),-mix(.5,1.12,v**.8)]),[1.0,1.36],.0035,{nu:4,nv:18,bev:.3});
+  G.panel('A',s,'acc',PP,[1.262,1.27],.0035,{nu:18,nv:4,bev:.3});G.panel('A',s,'acc',PP,[1.092,1.1],.0035,{nu:18,nv:4,bev:.3});G.panel('L',s,'acc',PP,u=>[.47-.05*u*u,.478-.05*u*u],.0035,{nu:22,nv:4,bev:.3});
+  G.panel('A',s,'rim',PP,[.925,.96],.011,{nu:20,nv:6,bev:.25});G.panel('A',s,'rim',[-1.1,.4],[.915,.985],.017,{nu:9,nv:8,bev:.25});G.panel('A',s,'glow',[-.6,-.1],[.935,.965],.021,{nu:6,nv:5,bev:.3});G.panel('L',s,'rim',PP,[.035,.06],.006,{nu:20,nv:4,bev:.3});});
+  // emblema propi: un rombe i quatre arestes que en surten, com el vèrtex d'un poliedre
+  const z=u=>.16-.32*u*u,E=(L,w)=>two(s=>G.path(2,L.map(([x,y],i)=>[s*x,y,z(x),w*(i===L.length-1?.2:1)]),'emb',4,2));
+  G.spike(2,[0,1.425,.158],.021,.05,'emb',null,4);G.spike(2,[0,1.378,.158],.021,.045,'emb',[PI,0,0],4);E([[.03,1.415],[.085,1.46],[.125,1.468]],.0062);E([[.026,1.392],[.075,1.352],[.082,1.29]],.0062);E([[.03,1.404],[.055,1.404],[.1,1.404]],.003);
+ },
 solara(G,P){kit(G,P,{emblem:'sun'});two(s=>{for(let i=0;i<5;i++)G.spike(s>0?4:7,[s*(P.sw+.06+.016*i),1.545-.034*i,-.05+.022*i],.0145,.19-.022*i,'plate',[(i-1.5)*.2-.1,0,-s*(.5+.3*i)],4);for(let i=0;i<3;i++)G.panel('L',s,i%2?'dark':'plate',[-.9+.95*i,0+.95*i],u=>[.74-.08*(1-abs(u))+.02*i,.955],.02+.003*(i%2),{nu:9,nv:10,bev:.18});});
  for(let i=0;i<5;i++)G.panel('T',1,'plate',[PI-.16+.022*i,PI+.16-.022*i],u=>[1.09+.056*i+.01*abs(u),1.135+.056*i+.01*abs(u)],.012,{bulge:.004,nu:7,nv:5,bev:.28});},
 hawker(G,P){vambrace(G,'plate','acc');greave(G,'plate','trim',{h:.01});belt2(G,'dark','acc');G.dome(1,'plate',[.094,.08,.098],[-.15,1.5],[-PI,PI],{tilt:.42,nu:24,nv:11});G.dome(1,'acc',[.099,.082,.103],[-.17,-.08],[-PI,PI],{tilt:.42,nu:24,nv:4,th:.007});

@@ -9,6 +9,7 @@ import {Actor,Struct} from './actor.js';
 import {Hero,newCtl} from './hero.js';
 import {Enemy,Boss} from './enemy.js';
 import {Mission} from './mission.js';
+import {Open} from './open.js';
 import {Cine} from './cine.js';
 import {Style} from './style.js';
 import {HEROES,HERO_IDS,PAIRS} from '../data/heroes.js';
@@ -156,10 +157,10 @@ export class Game{
     const o=this.save.d.opt.diff,i=def.lv||1,avg=ids.reduce((a,x)=>a+this.save.d.heroes[x].lv,0)/ids.length;const L=Math.max(i,def.k==='side'?avg*.8:i);this.lvK={hp:(1+.075*(L-1))*[.75,1,1.25][o],dmg:(.72+.062*(L-1))*[.6,1,1.5][o],bhp:(1+.075*(L-1))*[.75,1,1.2][o]};
     {const n=Math.max(ids.length,(def.fix||[]).length),k=[.62,.62,.84,1,1.12][n]||1;this.lvK.bhp*=k*(def.ez||1);this.lvK.dmg*=(n<2?.72:1)*(def.ez||1);}
     clearRigCache(k=>k.startsWith('e_')||ids.some(x=>k.startsWith(x)));
-    this.kos=0;const s=this.world.pts[0];ids.forEach((id,k)=>this.addHero(id,V(s.x+(k?(k%2?2.4:-2.4):0),s.y,s.z-(k?1.8:0))));this.hero=null;this.setHero(this.team[0]);const p1=this.world.pts[4];const y=yawTo(s,p1);for(const h of this.team)h.yaw=y;this.camYaw=y;this.camPitch=.2;this.camF.copy(this.hero.c);this.audio.root=[45,43,48,41,46,44,40,42,45][Object.keys({ciutat:0,base:0,regne:0,desert:0,alien:0,estacio:0,devastat:0,fortalesa:0,batalla:0}).indexOf(def.lvl)]||45;
-    this.warm(def);this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new Mission(this,def,opt);this.mission.begin();}
+    this.kos=0;const s=this.world.start||this.world.pts[0];ids.forEach((id,k)=>this.addHero(id,V(s.x+(k?(k%2?2.4:-2.4):0),s.y,s.z-(k?1.8:0))));this.hero=null;this.setHero(this.team[0]);const p1=this.world.start?this.world.pts[0]:this.world.pts[4];const y=yawTo(s,p1);for(const h of this.team)h.yaw=y;this.camYaw=y;this.camPitch=.2;this.camF.copy(this.hero.c);this.audio.root=[45,43,48,41,46,44,40,42,45][Object.keys({ciutat:0,base:0,regne:0,desert:0,alien:0,estacio:0,devastat:0,fortalesa:0,batalla:0}).indexOf(def.lvl)]||45;
+    this.warm(def);this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new(def.k==='open'?Open:Mission)(this,def,opt);this.mission.begin();}
   // construeix ara els models i shaders de la missió perquè no hi hagi estrebades a mig combat
-  warm(def){const T=new Set(['grunt']),q=this.eng.q.detail;for(const s of def.st){for(const w of s.w||[])for(const k in w)T.add(k);if(s.id){T.add('grunt');const L=BOSS_LOOKS[BOSSES[s.id].look];makeRig(L,L.mats,'b_'+BOSSES[s.id].look,q).mat.dispose();}}for(const t of T){const L=ENEMY_LOOKS[t];if(L){const r=makeRig(L,L.mats,'e_'+t,q);r.mat.dispose();r.mesh.skeleton.dispose();}}this.fx.warm(this.hero.c);this.eng.r.compile(this.scene,this.eng.cam);this.camera(.1,{});this.eng.render();}
+  warm(def){const T=new Set(['grunt']),q=this.eng.q.detail;for(const s of def.wm||def.st){for(const w of s.w||[])for(const k in w)T.add(k);if(s.id){T.add('grunt');const L=BOSS_LOOKS[BOSSES[s.id].look];makeRig(L,L.mats,'b_'+BOSSES[s.id].look,q).mat.dispose();}}for(const t of T){const L=ENEMY_LOOKS[t];if(L){const r=makeRig(L,L.mats,'e_'+t,q);r.mat.dispose();r.mesh.skeleton.dispose();}}this.fx.warm(this.hero.c);this.eng.r.compile(this.scene,this.eng.cam);this.camera(.1,{});this.eng.render();}
   playCine(lines,done,o){this.input.clear();this.cine=new Cine(this,lines,()=>{this.cine=null;this.ui?.cineOff();this.freeze=false;this.input.clear();if(this.hero){this.camYaw=this.hero.yaw;this.camF.copy(this.hero.c);this.lookT=0;}done&&done();},o);}
   // prova sense renderitzar: avança t segons a pas fix
   sim(t,dt=1/30){this.fast=true;let n=t/dt|0;while(n-->0&&this.state==='play'){U.time.value+=dt;if(this.cine){this.cine.abort(true);}this.step(dt);if(this.mission?.over)break;}this.fast=false;}

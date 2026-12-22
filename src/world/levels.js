@@ -1,15 +1,14 @@
 // Nou mons. Cada `build(W,r,v)` omple geometria, col·lisions, objectes i punts d'interès (W.pts: 0=inici … 7).
 import * as THREE from 'three';
+import {buildOpen} from './open.js';
 import {fbm,smooth,clamp,TAU,V} from '../core/util.js';
 const PTS=[[0,-88],[-40,-58],[38,-36],[-46,-4],[0,0],[46,26],[-32,54],[8,82]];
 const goodies=(W,n=10)=>{W.scatter(n,5,(x,z)=>W.prop('barrel',x,z,W.ground(x,z,30)));W.scatter(n*.7|0,4,(x,z)=>W.prop('crate',x,z,W.ground(x,z,30)));W.scatter(5,6,(x,z)=>W.prop('node',x,z,W.ground(x,z,30)));};
 const flat=(W,h,rad=16,lvl)=>(x,z)=>{let y=h(x,z);for(const p of W.pts){const d=Math.hypot(x-p.x,z-p.z),a=p.x===0&&p.z===0?rad*1.7:rad;if(d<a*1.6){const t=1-smooth((d-a)/(a*.6));y=y+((lvl??0)-y)*t;}}return y;};
 const crystals=(W,n,c='#7fe6ff',s=1)=>W.scatter(n,7,(x,z,r)=>W.crystal(x,W.height(x,z),z,(1+r()*1.6)*s,(3+r()*7)*s,c));
 const pebbles=(W,n,c)=>{W.peb=[n,c];};
-export const LEVELS={
-ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
-  const cry=v==='vidre',night=v!=='dia';W.tall=true;W.flat=true;W.wet=cry?.35:night?1:.12;W.R=122;W.night=cry?.05:night?.75:.12;W.points([[18,-90],[-18,-54],[54,-54],[-54,-18],[0,0],[54,18],[-54,54],[18,90]]);
-  W.terrain((x,z)=>0,(x,z)=>cry?'#5c7580':night?'#4a4d58':'#6a6c72','asphalt',{ext:60});
+// edificis de Nova Àgora: botigues, terrats i torres
+const cityKit=(W,r,cry)=>{
   const cols=cry?['#8fa6b0','#a9bcc4','#7b919c']:['#8d99a8','#b0a493','#6f7f94','#9a8fa6','#c2b8a8','#5d6d80'],neon=['#ff3d7f','#2ee6ff','#ffb02e','#9b5cff','#4dff9a'];
   const shop=(x,z,w,d,rd)=>{const s=neon[r()*5|0],a=['#7a2f2a','#2a4a6a','#2f5a44','#6a5a2a','#3a3444'][r()*5|0];if(rd)return;for(const q of[1,-1]){W.box(x,.2,z+q*(d/2+.06),w*.9,3.1,.14,'glass',cry?'#39505a':'#26303c',{solid:false});W.box(x,3.35,z+q*(d/2+.1),w*.94,.5,.2,'smooth',a,{solid:false});W.box(x,2.95,z+q*(d/2+.75),w*.88,.09,1.4,'smooth',a,{solid:false,rx:q*.24});if(!cry&&r()<.8)W.box(x+(r()-.5)*w*.4,3.48,z+q*(d/2+.22),w*.32,.24,.06,'glow',s,{solid:false});W.box(x+q*(w/2+.06),.2,z,.14,3.1,d*.9,'glass',cry?'#39505a':'#26303c',{solid:false});W.box(x+q*(w/2+.1),3.35,z,.2,.5,d*.94,'smooth',a,{solid:false});}};
   const roof=(x,y,z,w,d)=>{if(w<3)return;for(let i=0;i<2;i++)W.box(x+(r()-.5)*w*.6,y,z+(r()-.5)*d*.6,1.2+r()*1.4,.9+r()*.8,1.2+r()*1.2,'panel','#7a828c',{solid:false});if(r()<.35&&w>6){const q=x+(r()-.5)*w*.4,t=z+(r()-.5)*d*.4;W.cyl(q,y+1.2,t,1.2,1.2,2.2,'bark','#7a5a42',{seg:10,solid:false});W.cyl(q,y+3.4,t,.05,1.35,.9,'panel','#5a5f66',{seg:10,solid:false});for(let k=0;k<4;k++)W.box(q+(k%2?.8:-.8),y,t+(k<2?.8:-.8),.14,1.3,.14,'panel','#4a4f56',{solid:false});}};
@@ -17,6 +16,13 @@ ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
     if(k<.2){const R=Math.min(w,d)/2;W.cyl(x,y,z,R*.9,R,h,mat,c,{seg:18,solid});W.cyl(x,y+h,z,R*.55,R*.9,3,'panel','#59616d',{solid:false});if(!cry)W.cyl(x,y+h*.6,z,R*1.03,R*1.03,.5,'glow',neon[r()*5|0],{seg:18,solid:false});if(solid)shop(x,z,w,d,1);return y+h;}
     const n=k<.65?3:1+(r()*2|0);for(let i=0;i<n;i++){const hh=h*(i?.5:1)/(i?i:1)*(n>1?.7:1);W.box(x,y,z,ww,hh,dd,mat,c,{solid});W.box(x,y+hh,z,ww+.5,.7,dd+.5,'panel','#868d99',{solid});if(!cry&&r()<.6){const s=neon[r()*5|0];W.box(x,y+hh+.1,z+dd/2+.3,ww*.9,.22,.12,'glow',s,{solid:false});W.box(x,y+hh+.1,z-dd/2-.3,ww*.9,.22,.12,'glow',s,{solid:false});}if(!i&&solid)shop(x,z,ww,dd);y+=hh+.7;if(i===n-1&&solid)roof(x,y,z,ww,dd);ww*=.68;dd*=.68;}
     if(r()<.6)W.cyl(x,y,z,.08,.2,6+r()*8,'panel','#8a929c',{solid:false,seg:5});if(solid&&r()<.5)W.box(x+w*.35,.2,z,1.6,h*.35,.4,'glow',cry?'#274550':neon[r()*5|0],{solid:false,uv:0});return y;};
+  return{tower,cols,neon};};
+export const LEVELS={
+mon:{name:'La Confluència',desc:'Sis mons en un',build(W,r,v){buildOpen(W,r,v,cityKit(W,r,false));}},
+ciutat:{name:'Nova Àgora',desc:'La gran ciutat vertical',build(W,r,v){
+  const cry=v==='vidre',night=v!=='dia';W.tall=true;W.flat=true;W.wet=cry?.35:night?1:.12;W.R=122;W.night=cry?.05:night?.75:.12;W.points([[18,-90],[-18,-54],[54,-54],[-54,-18],[0,0],[54,18],[-54,54],[18,90]]);
+  W.terrain((x,z)=>0,(x,z)=>cry?'#5c7580':night?'#4a4d58':'#6a6c72','asphalt',{ext:60});
+  const{tower,cols,neon}=cityKit(W,r,cry);
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=i*36,z=j*36;if(!i&&!j)continue;if(Math.hypot(x,z)>132)continue;W.box(x,0,z,24,.2,24,'brick',cry?'#8fa7b0':'#777b84');
     if(r()<.13){for(let k=0;k<5;k++){const a=k*1.26;W.tree(x+Math.cos(a)*7,z+Math.sin(a)*7,.9+r()*.4,cry?'#8fd6e6':'#3f7a45');}W.cyl(x,.2,z,2.6,3,.7,'brick','#8d8f98');W.cyl(x,.9,z,.2,.8,2.4,'gold','#b98a3c');continue;}
     const m=r();if(m<.45)tower(x,z,19,19,24+r()*34);else if(m<.75){tower(x-5.5,z,9,19,14+r()*24);tower(x+5.5,z,9,19,20+r()*30);}else for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])tower(x+a*5.4,z+b*5.4,8.8,8.8,10+r()*22);}

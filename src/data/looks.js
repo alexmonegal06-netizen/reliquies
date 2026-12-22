@@ -95,6 +95,7 @@ noxar:{knuck:'plate',P:{sw:.2,arm:1.0,leg:1.02,chest:1.02,waist:.92,hip:.96,head
  weapon:Object.fromEntries(['L','R'].map(s=>[s,G=>{for(let i=0;i<4;i++)G.path(0,[[0,-.07,-.032+i*.022,.007],[(s==='L'?1:-1)*.012,-.16,-.032+i*.024,.009],[(s==='L'?-1:1)*.015,-.27-(i%3?.03:0),-.03+i*.027,.001]],'glow',5,3);}]))},
 };
 import {LOOKS2} from './looks2.js';
+import {LOOKS3,HAWK} from './looks3.js';
 Object.assign(HERO_LOOKS,LOOKS2);
 // ulls naturals: color de l'iris viu però sense llum pròpia forta
 for(const L of Object.values(HERO_LOOKS))for(const m of[L.mats,...(L.suits||[]).map(s=>s.m||{})]){if(m.iris){const n=parseInt(m.iris[0].slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*.72).toString(16).padStart(2,'0')).join('');m.iris=m.iris[3]?['#'+c,.18,0,.22]:m.iris;}if(m.eye)m.eye=['#e4dfda',.14];}
@@ -173,3 +174,10 @@ SM('vertex',{skin:['#d9a27c',.55],hair:['#2a1a14',.6]});
 SM('ragnor',{main:['#33251d',.85,0,-1],skin:['#6f685c',.8],rock:['#6a6253',.9],moss:['#56782a',1],dark:['#2a201a',.9],mag:['#ff8a1c',.4,0,3.4],glow:['#ff9a2a',.3,0,3],crk:['#ff8a1a'],eyeg:['#ffc05a',.3,0,4],mask:['#8b8373',.8]},{zt:()=>'main',za:()=>'main',zl:()=>'main',noHands:true,P:{sw:.35,hw:.15,arm:1.75,fore:1.1,leg:1.4,chest:1.6,waist:1.35,hip:1.35,neck:1.7,head:.98,hand:1.3}});
 HERO_LOOKS.ragnor.suits[0].name='Colós ancestral';Object.assign(HERO_LOOKS.ragnor.suits[1].m,{moss:['#eaf6ff',.9]});Object.assign(HERO_LOOKS.ragnor.suits[2].m,{rock:['#3f8a68',.35,.1],moss:['#d8b04a',.5,.6]});
 SM('ragnor_h',{rock:['#6a6253',.9],moss:['#56782a',1],mag:['#ff8a1c',.4,0,3.4]});
+// tercera fornada i arquer nou
+Object.assign(HERO_LOOKS,LOOKS3);HERO_LOOKS.helion.head={build:MASKS.helion};Object.assign(HERO_LOOKS.hawker.mats,HAWK.mats);HERO_LOOKS.hawker.extra=HAWK.extra;HERO_LOOKS.hawker.weapon=HAWK.weapon;Object.assign(HERO_LOOKS.hawker,{zt:()=>'main',za:()=>'main',zl:()=>'main'});
+// Vèrtex: segona pell amb teranyina (la rugositat .4713 activa el dibuix), lents grans i cos àgil
+{const W=.4713,V=HERO_LOOKS.vertex;Object.assign(V.mats,{main:['#12a899',W],dark:['#171b30',.55],acc:['#ff6a4a',.4,0,.5],rim:['#07090d',.35],lens:['#f4f8fa',.18,0,.75],emb:['#f4fbfa',.3,0,.6],glow:['#58ffe9',.3,0,2.4]});
+Object.assign(V,{extra:(G,P)=>OUT.vertex(G,P),back:undefined,cape:undefined,lk:1.13,nk:.034,P:{...V.P,sw:.178,arm:.84,leg:.93,chest:.9,waist:.8,hip:.9,head:1.04,neck:.86},
+ zt:(y,a)=>{const q=Math.abs(a);return y>1.36||q<.52+.62*Math.max(0,Math.min(1,(y-1)/.36))**.8?'main':'dark';},za:y=>y>1.266?'main':y>1.096?'dark':'main',zl:y=>y>.44?'dark':'main'});
+V.suits=[{name:'Turquesa i nit'},{name:'Sigil urbà',m:{main:['#23262f',W],dark:['#0e1015',.55],acc:['#7c5cff',.4,0,.8],emb:['#9a7cff',.3,0,1.6],lens:['#e6e0ff',.18,0,1]}},{name:'Festa major',m:{main:['#f2b21e',W],dark:['#8a1c3a',.55],emb:['#5a1028',.35,.2]}},...(V.suits.slice(3)||[])];}

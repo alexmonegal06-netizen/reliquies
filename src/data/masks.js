@@ -31,6 +31,14 @@ const shell=(H,m,lo,{h=.013,back=-.55,at=.42,nv=18}={})=>H.plate(m,F2,u=>[mix(lo
 // corona de raigs
 const rays=(H,n,{y=.05,h=.1,r=.1,w=.0085,mat='trim',da=.2,fall=.012,alt=.35,lean=-.12}={})=>{for(let i=-n;i<=n;i++){const a=i*da,L=(h-fall*abs(i))*(i%2?1-alt:1);H.G.spike(3,H.T(sin(a)*r,y+L*.5,cos(a)*r-.006),w*H.k,L*H.k,mat,[lean,0,-a*.8],4);}};
 const MASKS={
+// casc solar: cara daurada, galtes blanques, corona de raigs i halo al darrere
+helion(G,P){const H=face(G,P,{w:.98,jaw:1.12,chin:1.02},{by:.013,bs:.36,brow:.012,soc:.011,keel:.014,cheek:.009,muz:.007},'trim');
+  shell(H,'plate',.3,{h:.012});H.plate('plate',[-.13,.13],u=>[.1-.2*max(0,1-abs(u)*8),.98],.0175,{nu:8,nv:22,bev:.25});eyes(H,{h:.0045});
+  two(s=>{H.plate('plate',sd(s,.42,1.6),u=>{const a=(s*u-.42)/1.18;return[-.86+.5*a,.02+.24*a-.34*(1-a)];},.0125,{nu:20,nv:16,bev:.12});H.plate('trim',sd(s,.4,.5),[-.84,-.3],.016,{nu:4,nv:12,bev:.3});
+    for(let i=0;i<4;i++)H.lock([[s*.098,.035+.01*i,-.01],[s*(.128+.004*i),.075+.022*i,-.035],[s*(.146+.004*i),.115+.036*i,-.075],[s*(.146+.004*i),.15+.05*i,-.125]],.019-.0018*i,{mat:i%2?'plate':'trim',seed:1,th:.25,sub:4,tip:.03});H.ball(s*.108,.03,-.006,[.006,.014,.014],'glow');});
+  H.plate('trim',[-1.5,1.5],u=>[.36+.14*abs(u),.46+.14*abs(u)],.0205,{nu:44,nv:5,bev:.3});rays(H,3,{y:.062,h:.085,r:.112,w:.0085,da:.24,fall:.012,alt:.35,lean:.1});H.ball(0,.056,.122,[.013,.013,.007],'glow');
+  const C=.045,Z=-.15,E=[];for(let i=0;i<=40;i++){const a=i/40*PI*2;E.push([sin(a)*.2,C+cos(a)*.2,Z,.0072]);}H.path(E,'trim',7,2);H.path(E.map(p=>[p[0]*.93,C+(p[1]-C)*.93,Z,.003]),'glow',5,2);
+  for(let i=0;i<20;i++){const a=(i+.5)/20*PI*2;if(cos(a)<-.72)continue;const L=i%2?.05:.095,f=r=>[sin(a)*r,C+cos(a)*r,Z];H.lock([f(.2),f(.2+L*.35),f(.2+L*.7),f(.2+L)],i%2?.008:.0125,{mat:'trim',seed:1,th:.35,tip:.02});}},
 voltar(G,P){const H=face(G,P,{w:1.03,jaw:1.25,chin:1.1},{by:.013,bs:.24,brow:.013,soc:.011,keel:.016,cheek:.009},'plate');
   shell(H,'plate',.3,{h:.012});H.plate('trim',[-1.35,1.35],u=>[.2+.16*abs(u)-.1*max(0,1-abs(u)*4),.31+.16*abs(u)-.04*max(0,1-abs(u)*4)],.0185,{nu:44,nv:6,bev:.25});
   H.plate('trim',[-.09,.09],[-.3,.98],.0215,{nu:6,nv:22,bev:.3});eyes(H,{h:.004});
@@ -50,12 +58,9 @@ aegis(G,P){const H=face(G,P,{w:1.02,jaw:1.2,chin:1.1},{brow:0,soc:0,keel:0,cheek
 arcan(G,P){const H=person(G,P,{age:.35,jaw:1.12,chin:1.05,w:.97},{shade:.3,blush:.05});half(H,'dark',{hi:.62,pt:-.1,h:.006});H.plate('trim',[-1.3,1.3],u=>{const a=abs(u);return[.26+.2*a-.12*max(0,1-a*4),.31+.2*a-.12*max(0,1-a*4)];},.0085,{nu:40,nv:4,bev:.3,fk:1});
   eyes(H,{h:.0082,bed:null});H.ball(0,.05,.1,[.0065,.0115,.005],'glow');two(s=>H.plate('dark',sd(s,.86,1.6),u=>{const a=s*u*.5+.5;return[-.9+.1*a,-.02];},.006,{nu:10,nv:12,bev:.15}));H.plate('trim',[-.3,.3],u=>[-.99,-.86-.05*abs(u)],.007,{nu:12,nv:6,bev:.25});
   hood(H,'cape','trim',{fwd:.03,peak:.03,open:1.02});two(s=>{H.path([[s*.036,.128,.045,.0022],[s*.05,.118,.01,.0022],[s*.072,.1,-.01,.0022],[s*.082,.088,-.05,.0022]],'trim',5,4);});},
-vertex(G,P){const H=person(G,P,{age:.05,jaw:1.02,chin:.95,w:.96},{shade:.24,blush:.08},{},{mat:'hair'});
-  // casc de velocista: visera de llum, galteres, barbeta i aletes
-  H.plate('dark',[-1.42,1.42],u=>{const a=abs(u);return[-.03-.2*ss(.03,.3,a)+.2*ss(.7,1,a),.42+.05*a];},.0075,{nu:52,nv:16,bev:.08,fk:.7});eyes(H,{h:.0105,bed:null,dy:.002,k:1.04,mat:'lens'});H.plate('glow',[-1.4,1.4],u=>{const a=abs(u);return[-.055-.2*ss(.03,.3,a)+.2*ss(.7,1,a),-.02-.2*ss(.03,.3,a)+.2*ss(.7,1,a)];},.0095,{nu:46,nv:4,bev:.3,fk:.7});
-  shell(H,'mask',.4,{h:.014,at:.44});H.plate('acc',[-.12,.12],[.44,.98],.0175,{nu:6,nv:14,bev:.2});two(s=>{H.plate('mask',sd(s,.82,1.7),u=>{const a=s*u*.5+.5;return[-.88+.25*a,.1];},.0125,{nu:14,nv:14,bev:.12});H.plate('dark',sd(s,.2,.27),[.5,.96],.0165,{nu:4,nv:12,bev:.3});
-    H.cyl(s*.094,.004,-.01,.026,.031,.018,'mask',[0,0,PI/2],20);G.torus(3,H.T(s*.105,.004,-.01),.019*H.k,.0034*H.k,'glow',[0,0,PI/2],22,6);H.lock([[s*.1,.01,-.02],[s*.112,.06,-.045],[s*.118,.115,-.08],[s*.112,.17,-.125]],.0165,{mat:'mask',seed:1,th:.3,tip:.02,sub:4});});
-  H.plate('mask',[-.36,.36],u=>[-.995,-.8-.06*abs(u)],.009,{nu:14,nv:7,bev:.2});},
+vertex(G,P){const H=face(G,P,{w:.94,jaw:.92,chin:.88},{by:.018,bs:.2,brow:.0025,soc:.003,keel:.0075,kw:.012,cheek:.003,muz:0,chin:.003},'main');
+  // lents grans i anguloses amb marc fosc
+  eyes(H,{P:[[.0105,-.0075],[.0125,.004],[.034,.0235],[.0585,.0335],[.0635,.024],[.058,.0045],[.0435,-.0125],[.026,-.0165]],mat:'lens',bed:'rim',grow:.0062,h:.0036});},
 solara(G,P){const H=person(G,P,{age:0,w:.92,jaw:.78,chin:.76,fem:1,nose:.7,cheek:1,smile:.3},{lip:[1.05,.5,.46],shade:.22,blush:.1},{},{mat:'brow'});half(H,'trim',{hi:.42,pt:-.1,h:.006,w:1.2});eyes(H,{k:.96,h:.0088});
   const l=a=>a<1.15?.5:mix(.4,-.6,ss(1.15,1.7,a));H.cap(l,.012,{mat:'root'});rays(H,5,{h:.13,r:.099,w:.0085,fall:.0155,da:.24,y:.05});H.ball(0,.056,.11,[.0095,.014,.006],'glow');blades(H,13,{len:.3,up:.62,w:.03,row:2});mane(H,{len:.4,w:.85,pts:9});},
 hawker(G,P){const H=face(G,P,{w:.99,jaw:1.1,chin:1},{by:.014,bs:.42,brow:.012,soc:.011,keel:.024,kw:.013,cheek:.009,muz:.004},'plate');
@@ -72,12 +77,6 @@ sylva(G,P){const H=person(G,P,{age:0,w:.93,jaw:.78,chin:.75,fem:1,nose:.68,cheek
   H.cap(a=>a<1.15?.5:mix(.4,-.6,ss(1.15,1.7,a)),.012,{mat:'root'});mane(H,{len:.42,w:.95,pts:10});
   two(s=>{const p=(L,m='bark')=>H.path(L.map(q=>[q[0]*s,...q.slice(1)]),m,9,5);p([[.045,.09,.02,.0165],[.105,.17,-.01,.0145],[.175,.235,-.02,.0115],[.2,.33,.02,.0075],[.175,.42,.055,.001]]);p([[.105,.17,-.01,.0105],[.095,.25,.035,.008],[.075,.315,.07,.001]]);p([[.175,.235,-.02,.0095],[.245,.27,-.05,.007],[.295,.345,-.045,.001]]);p([[.2,.33,.02,.0065],[.245,.38,.02,.0045],[.265,.43,.03,.001]]);H.ball(s*.176,.24,-.018,[.009,.009,.009],'glow');});
   for(let i=0;i<13;i++){const t=(i/12-.5)*2.7,p=H.pt(t,.6-.12*abs(t),.014,0),r=rnd(i);H.lock([p,[p[0]*1.15,p[1]+.022,p[2]*1.1],[p[0]*1.32,p[1]+.036+.02*r,p[2]*1.12-.03]],.0155,{mat:i%3?'leaf':'leaf2',th:.16,seed:1,tip:.03});}},
-kaede(G,P){const H=face(G,P,{w:.97,jaw:1.05,chin:.95},{by:.012,bs:.5,brow:.014,soc:.012,keel:.013,cheek:.012,muz:.009,mw:.028});
-  eyes(H);H.plate('dark',[-.5,.5],u=>[-.71+.16*abs(u),-.47+.14*abs(u)],.0025,{nu:20,nv:7,bev:.15,fk:1});two(s=>{for(let i=0;i<4;i++){const p=H.at(s*(.005+.0085*i),-.0615+.002*i,.003);G.spike(3,H.T(p[0],p[1]+.003,p[2]),.0042,.012,'tooth',[PI,0,0],5);}const q=H.at(s*.034,-.062,.005);G.spike(3,H.T(q[0],q[1]+.004,q[2]),.0065,.04,'tooth',[.15,0,s*.1],6);
-    H.path([[s*.034,.078,.072,.0145],[s*.05,.118,.088,.012],[s*.064,.165,.078,.0085],[s*.062,.215,.045,.001]],'trim',9,6);for(let i=0;i<3;i++)G.torus(3,H.T(s*(.036+.008*i),.086+.014*i,.076+.005*i),(.0142-.001*i)*H.k,.0022*H.k,'dark',[1.1,0,-s*.35],14,5);});
-  seam(H,[[.022,-.028],[.044,-.036],[.058,-.02,.4]],.0022,'acc');seam(H,[[.03,-.082],[.047,-.06],[.05,-.04,.4]],.0018,'dark');
-  H.cap(a=>a<1.1?.6:mix(.5,-.5,ss(1.1,1.7,a)),.012);H.ball(0,.112,-.062,[.028,.024,.026],'hair');G.torus(3,H.T(0,.124,-.08),.023*H.k,.008*H.k,'acc',[.9,0,0],18,6);
-  for(let i=0;i<9;i++){const r=rnd(i*2.1),t=(i/8-.5)*2;H.lock([[t*.01,.128,-.078],[t*.036,.19+.015*r,-.135],[t*.056,.14,-.225],[t*.075,.01-.03*r,-.265],[t*.09+.02*(r-.5),-.2-.09*r,-.235]],.03,{seed:i,fl:.4,sub:4,tip:.01,th:.35});}},
 nerea(G,P){const H=person(G,P,{age:.05,w:.92,jaw:.8,chin:.78,fem:1,nose:.66,cheek:1.1,smile:.1},{lip:[.55,.62,.95],shade:.24,blush:.02,war:'#1a5a98'},{tilt:.2},{a:.4,mat:'brow'});
   H.plate('trim',[-1.35,1.35],u=>[.4+.1*abs(u)-.2*max(0,1-abs(u)*3),.52+.12*abs(u)-.1*max(0,1-abs(u)*3)],.0105,{nu:36,nv:7,bev:.25,fk:.4});H.ball(0,.05,.107,[.0105,.0135,.007],'pearl');shell(H,'dark',.5,{h:.009});
   two(s=>{for(let k=0;k<5;k++)H.lock([[s*.08,.04-.02*k,-.004],[s*(.125+.004*k),.085-.03*k,-.035],[s*(.175-.004*k),.135-.052*k,-.08],[s*(.205-.012*k),.17-.075*k,-.125]],.024,{mat:'fin',th:.1,seed:1,tip:.03});});
@@ -92,4 +91,5 @@ resso(G,P){const H=face(G,P,{w:.97,jaw:.98,chin:.95},{brow:0,soc:0,keel:.004,kw:
 ragnor(G,P){const H=face(G,P,{w:1.08,jaw:1.75,chin:1.55},{by:.01,bs:.2,brow:.021,soc:.013,keel:.012,kw:.015,cheek:.012,muz:.009,mw:.034,chin:.007},'rock');H.plate('dark',[-.42,.42],[-.56,-.5],.0015,{nu:16,nv:4,bev:.2,fk:1});eyes(H,{k:.92,mat:'eyeg',dy:-.002,h:.0035});
   for(const L of[[[0,.034],[.018,.05],[.03,.044],[.05,.056]],[[.018,.05],[.014,.078],[.036,.094]],[[.05,.056],[.052,.078],[.036,.094]],[[.05,-.012],[.036,-.036],[.042,-.07]],[[.0,.1],[.014,.078]]])seam(H,L,.0016,'dark',.0006);},
 };
+export {person,half,face,hood,mane,blades,shell,rays};
 export default MASKS;

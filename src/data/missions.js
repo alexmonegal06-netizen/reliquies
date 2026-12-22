@@ -1,6 +1,6 @@
 // Guió i estructura de les dues campanyes. Línies de cinemàtica: "qui|pla|text"; ordres: !cmd, +actor, -actor
 export const CAMPS={1:{name:'La guerra còsmica',sub:'Campanya 1',txt:'Sis relíquies. Un conqueridor. Nou desconeguts que encara no saben que són un equip.'},2:{name:'L’últim retorn',sub:'Campanya 2',txt:'Ha passat un any d’ençà que l’univers va callar. Algú ha de fer soroll.'}};
-const A=['voltar','nexar','aegis','arcan','vertex','solara','hawker','ragnor','noxar','nivia','ferrum','sylva','kaede','nerea','gravis','resso','anubar'],S5=['aegis','nexar','hawker','ragnor','noxar'];
+const A=['voltar','nexar','aegis','arcan','vertex','solara','hawker','ragnor','noxar','nivia','ferrum','sylva','kaede','nerea','gravis','resso','anubar','helion','fulmin','atles','astrel','vitriol','prisma'],S5=['aegis','nexar','hawker','ragnor','noxar'];
 export const MISSIONS=[
 {id:'c1m1',camp:1,n:1,ch:0,lv:1,title:'Un fil al buit',lvl:'ciutat',v:'',fix:['vertex'],unlock:['nexar'],sum:'El cel de Nova Àgora s’obre. Vèrtex és l’únic que hi arriba a temps.',
  pre:['!black','_|high|Nova Àgora. Onze milions de persones i cap d’elles mira el cel.','!light','_|sky|Aquesta nit haurien de mirar-lo.','vertex|mid|Mare, et truco després. No, estic bé. És que… plouen coses.','!shake','!sfx:nova','+grunt','+gunner','_|wide|L’esquerda s’obre sense fer soroll. El que en surt, sí que en fa.','vertex|close|D’acord. Demà tinc examen de termodinàmica i avui hi ha una invasió.','vertex|low|Comencem per la invasió.'],

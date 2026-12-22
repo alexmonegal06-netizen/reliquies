@@ -1,0 +1,55 @@
+// Contingut del món obert. Cada regió té 8 punts: 0 torre · 1 missió · 2 campament · 3 cursa · 4 santuari · 5 cap · 6 i 7 de pas.
+const pool=['voltar','nexar','aegis','arcan','vertex','solara','hawker','ragnor','noxar','nivia','ferrum','sylva','kaede','nerea','gravis','resso','anubar','helion','fulmin','atles','astrel','vitriol','prisma'];
+export const WORLD={id:'mon',k:'open',lvl:'mon',v:'dia',lv:1,pool,pick:3,def:['vertex','aegis'],title:'La Confluència',st:[],wm:[{w:[{grunt:1,gunner:1,runner:1,brute:1,flyer:1}]}],
+ sum:'Quan les relíquies van callar, sis mons van caure els uns damunt dels altres. Explora’ls, enderroca les torres i recupera’ls regió a regió.',
+ pre:['!black','_|high|Quan les sis relíquies van deixar de bategar, els mons es van buscar els uns als altres.','!light','_|sky|I es van trobar. Aquí.','_|wide|Neu, sorra, selva i cendra, cosides al voltant d’una sola ciutat. En diuen la Confluència.','!shake','_|high|Cinc torres negres i un eco que ningú vol anomenar. Algú els ha de posar ordre.']};
+export const KIND={torre:{n:'Torre negra',i:'tower',c:'#ff5a4a',pt:3,xp:1},missio:{n:'Missió',i:'flag',c:'#ffd25a',pt:4,xp:1.6},camp:{n:'Campament',i:'fist',c:'#ff9a4a',pt:3,xp:1.1},cursa:{n:'Cursa celeste',i:'fly',c:'#5affc8',pt:2,xp:.8},santuari:{n:'Santuari',i:'disc',c:'#c98aff',pt:3,xp:1.1},cap:{n:'Guardià de la regió',i:'star',c:'#ff3a5a',pt:7,xp:2.6},final:{n:'L’eco',i:'star',c:'#ffffff',pt:15,xp:4},alerta:{n:'Alerta',i:'pulse',c:'#ff7ad8',pt:1,xp:.7}};
+const race=(i,o=[1,7,2,4,6,3])=>o.map(k=>i*8+k);
+const A=(i,k,title,sum,st)=>({id:['agora','glacera','eldravar','khesh','thalyx','noctis'][i]+'.'+k,k:'open',kind:k,r:i,p:i*8+['torre','missio','camp','cursa','santuari','cap'].indexOf(k),title,sum,st:st.map(s=>({...s,at:s.at===undefined?undefined:[].concat(s.at).map(n=>i*8+n)}))});
+const torre=(i,t,s,w,n=2)=>A(i,'torre',t,s,[{k:'gen',at:n>2?[0,7,1]:[0,7],hp:170+i*14,w:[w],t:'Enderroca els dos generadors de la torre'}]);
+export const ACTS=[
+ torre(0,'Torre del carrer nord','La primera torre negra. Tapa mig cel de la ciutat.',{grunt:2,gunner:1}),
+ A(0,'missio','Última línia de metro','Hi ha gent atrapada a l’avinguda est i les sabueses ja els han olorat.',[{k:'res',at:1,w:[{runner:2}],t:'Trenca les presons de cristall',say:['Ràdio','Tenim veus sota la parada de l’est. Són vives. Afanyeu-vos!','#a8b4c8']},{k:'kill',at:7,w:[{runner:4},{grunt:3,gunner:2}],t:'Cobreix la retirada dels civils',say:['Civil','Corren per nosaltres… quedeu-vos enrere, sisplau!','#cfe8f0']},{k:'def',at:2,time:40,hp:900,nm:'Últim comboi',w:[{grunt:3},{runner:3,gunner:1}],t:'Protegeix el comboi fins que arrenqui'}]),
+ A(0,'camp','Barricada de l’oest','Un escamot d’ossidiana s’ha fet amo de la cruïlla.',[{k:'kill',at:2,w:[{grunt:4},{grunt:2,gunner:2},{brute:1,runner:3},{commander:1,grunt:3}],t:'Neteja la barricada'}]),
+ A(0,'cursa','Volta als terrats','Els missatgers de Nova Àgora la fan en vuitanta segons. Diuen.',[{k:'race',path:[7,1,2,4,5,6,3].map(n=>n),h:12,time:95,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(0,'santuari','El santuari del batec','Tres pedestals que repeteixen el mateix cor.',[{k:'act',at:[4,6,3],hold:3,w:[{grunt:2,runner:1}],t:'Desperta els tres pedestals'}]),
+ A(0,'cap','Skarn, un altre cop','La destral de Zarvak no accepta la jubilació.',[{k:'boss',id:'skarn',at:5,t:'Derrota en Skarn',say:['Skarn','M’he fet gran esperant-vos. La destral, no.','#ff7a2a']}]),
+ torre(1,'Torre de la glacera','S’alimenta del fred. I de nosaltres.',{gunner:2,flyer:2}),
+ A(1,'missio','Protocol desglaç','El reactor vell de la Prometeu torna a respirar sol. Algú l’ha encès.',[{k:'act',at:[1,3,7],hold:3.5,w:[{grunt:2,flyer:1}],t:'Tanca les tres vàlvules',say:['Nexar','Si tanques les tres vàlvules abans que peti, et convido a sopar. Si peta, no caldrà.','#43f0ff']},{k:'def',at:7,time:45,hp:950,nm:'Reactor vell',w:[{flyer:3,grunt:1},{runner:4}],t:'Protegeix el reactor mentre es refreda'},{k:'kill',at:1,w:[{commander:1,gunner:2}],t:'Atura qui l’ha encès',say:['Comandant','El fred també pot cremar. Us ho ensenyaré.','#ffcf4a']}]),
+ A(1,'camp','Campament de gel','Han plantat tendes damunt d’un llac. Mala idea.',[{k:'kill',at:2,w:[{gunner:4},{flyer:4,grunt:1},{brute:2},{commander:1,gunner:3}],t:'Neteja el campament'}]),
+ A(1,'cursa','El vent del nord','El vent hi va a favor. Només una estona.',[{k:'race',path:race(1),h:11,time:100,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(1,'santuari','Llàgrimes de cometa','Han caigut a la neu i encara brillen.',[{k:'col',n:6,w:[{flyer:3}],t:'Recull les llàgrimes de cometa'}]),
+ A(1,'cap','Goliath-IX','El titan de la Prometeu continua netejant. Tot.',[{k:'boss',id:'goliath',at:5,t:'Derrota el Goliath-IX',say:['Goliath-IX','PROTOCOL DE NETEJA REPRÈS.','#ff3a2a']}]),
+ torre(2,'Torre de les campanes','Des que hi és, les campanes no diuen la veritat.',{grunt:3,brute:1}),
+ A(2,'missio','El jurament dels vells','Els guardians d’Eldravar dormen sota les pedres. Cal cridar-los pel nom.',[{k:'kill',at:1,w:[{runner:4},{grunt:4}],t:'Obre pas fins al cercle',say:['Voltar','Aquestes pedres em van veure créixer. Que no les trepitgin.','#6fdcff']},{k:'act',at:[1,7,6],hold:3,w:[{runner:2}],t:'Fes sonar les tres campanes'},{k:'surv',at:7,time:45,w:[{grunt:3},{brute:1,runner:2}],t:'Aguanta fins que els vells despertin',say:['Els vells','T’hem sentit, fill del tro. Aguanta.','#ffd05a']}]),
+ A(2,'camp','Els de la clariana','Fan foc amb arbres que tenen tres-cents anys.',[{k:'kill',at:2,w:[{grunt:4},{runner:5},{brute:2,grunt:1},{commander:1,runner:4}],t:'Neteja el campament'}]),
+ A(2,'cursa','El vol del falcó','Per sobre dels camps, per sota de les torres.',[{k:'race',path:race(2,[7,1,3,6,4,2]),h:12,time:100,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(2,'santuari','La guàrdia presonera','Quatre guàrdies d’Eldravar tancats en cristall.',[{k:'res',at:[4,6],w:[{grunt:2,gunner:1}],t:'Allibera la guàrdia'}]),
+ A(2,'cap','La cendra de Morvenna','No és ella. És el que va deixar enrere.',[{k:'boss',id:'morvenna',at:5,t:'Derrota la dama de cendra',say:['Morvenna','Ella et va perdonar. Jo soc la part que no.','#ff5a2a']}]),
+ torre(3,'Torre de sorra negra','La sorra que la toca es torna vidre.',{runner:3,gunner:1}),
+ A(3,'missio','Els caçadors d’ossos','Desenterren el que Khesh va jurar no tornar a mirar.',[{k:'gen',at:[1,3],hp:210,w:[{gunner:2,grunt:1}],t:'Destrueix les perforadores',say:['Hawker','Si caven gaire més, el que hi ha a sota cavarà cap amunt.','#ff6a5a']},{k:'kill',at:7,w:[{runner:5},{brute:2}],t:'Atura el que ha sortit'},{k:'kill',at:6,w:[{commander:1,gunner:3}],t:'Troba el capatàs'}]),
+ A(3,'camp','Campament de les costelles','Dormen dins d’una bèstia. Que no es desperti.',[{k:'kill',at:2,w:[{gunner:3,grunt:2},{runner:5},{brute:2,gunner:1},{commander:1,brute:2}],t:'Neteja el campament'}]),
+ A(3,'cursa','La cresta de la duna','Qui mira avall, perd.',[{k:'race',path:race(3,[1,3,6,4,7,2]),h:10,time:100,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(3,'santuari','El rellotge de sorra','Quan s’hi acosta algú, cau més de pressa.',[{k:'surv',at:4,time:45,w:[{runner:3},{gunner:2,grunt:1},{brute:1}],t:'Resisteix fins que caigui l’últim gra'}]),
+ A(3,'cap','Azhkar, el colós','La muntanya s’ha mogut. No és una muntanya.',[{k:'boss',id:'azhkar',at:5,t:'Derrota l’Azhkar',say:['Azhkar','QUI. TREPITJA. EL. MEU. SON.','#ffd23a']}]),
+ torre(4,'Torre arrelada','La selva intenta empassar-se-la. No pot.',{flyer:4}),
+ A(4,'missio','El cor de l’eixam','Els bolets canten una nota que no és seva.',[{k:'act',at:[1,3,6],hold:3,w:[{flyer:2,runner:1}],t:'Escolta els tres bolets mare',say:['Ressò','Ho sents? Desafinen. Algú els fa cantar per força.','#ff7ad8']},{k:'col',n:5,w:[{flyer:3},{runner:3}],t:'Recull les espores pures'},{k:'def',at:7,time:45,hp:900,nm:'Bolet mare',w:[{flyer:4},{runner:3,brute:1}],t:'Protegeix el bolet mare'}]),
+ A(4,'camp','Niu de la riba','No és un campament. És un niu.',[{k:'kill',at:2,w:[{flyer:5},{runner:5},{brute:1,flyer:4},{giant:1,flyer:3}],t:'Neteja el niu'}]),
+ A(4,'cursa','Entre les corol·les','La llum marca el camí. Gairebé sempre.',[{k:'race',path:race(4,[7,2,4,6,1,3]),h:12,time:100,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(4,'santuari','La llavor que recorda','Si la deixen sola, oblida.',[{k:'def',at:4,time:45,hp:850,nm:'Llavor',w:[{flyer:3,runner:1},{grunt:3}],t:'Protegeix la llavor'}]),
+ A(4,'cap','Thessa, la reina','L’eixam té una sola veu, i és la seva.',[{k:'boss',id:'queen',at:5,t:'Derrota la Thessa',say:['Thessa','Vaig plorar pel meu poble. Ara plorareu vosaltres.','#7affc8']}]),
+ torre(5,'Torre de la ferida','La més alta. La més antiga.',{commander:1,gunner:1}),
+ A(5,'missio','El que queda de casa','Zarvak va créixer en un d’aquests carrers. Algú hi ha deixat un llum encès.',[{k:'go',at:7,t:'Segueix el llum',say:['Aegis','Jo no l’odio. Però tampoc deixaré que ningú més visqui el que va viure ell.','#5affa0']},{k:'kill',at:7,w:[{commander:1,runner:3},{brute:2,gunner:1}],t:'Defensa la casa'},{k:'res',at:[6,1],w:[{gunner:2,grunt:1}],t:'Allibera els últims de Noctis'}]),
+ A(5,'camp','La guàrdia de cendra','No els paga ningú. Per això són perillosos.',[{k:'kill',at:2,w:[{grunt:4,gunner:1},{brute:2,runner:2},{giant:1,runner:3}],t:'Venç la guàrdia de cendra'}]),
+ A(5,'cursa','Per damunt de la lava','Regla única: no toquis a terra.',[{k:'race',path:race(5,[1,3,6,4,7,2]),h:13,time:100,t:'Travessa els anells abans que s’acabi el temps'}]),
+ A(5,'santuari','Els sis noms','Sis noms gravats. Un està ratllat.',[{k:'act',at:[4,6,7],hold:3.5,w:[{grunt:2,brute:1}],t:'Llegeix els noms en veu alta'}]),
+ A(5,'cap','El Silenci','Allò que hi havia abans. I que vol tornar a haver-hi.',[{k:'boss',id:'silenci',at:5,t:'Derrota el Silenci',say:['El Silenci','…','#dfeaff']}]),
+ {id:'final',k:'open',kind:'final',r:0,p:48,title:'L’eco de la Corona',sum:'Sis regions lliures. I al centre, algú que encara porta corona.',st:[{k:'kill',at:[48],w:[{commander:1,grunt:3},{brute:2,runner:3}],t:'Obre’t pas fins a l’agulla'},{k:'boss',id:'zarvak1',at:[48],t:'Venç l’eco d’en Zarvak',say:['L’eco','No soc ell. Soc el que ell hauria estat si ningú l’hagués aturat.','#ff3a5a']}]},
+];
+export const EV=[
+ {t:'Meteorit a la vista!',s:'Ha caigut a prop i brilla massa per ser una pedra.',gen:1,st:[{k:'gen',at:[0],hp:120,w:[{runner:3}],t:'Trenca el nucli del meteorit'}]},
+ {t:'Algú demana ajuda!',s:'Una presó de cristall acaba d’aparèixer.',st:[{k:'res',at:[0],n:2,w:[{grunt:2,gunner:1}],t:'Allibera els civils'}]},
+ {t:'Un caçador et segueix',s:'Un comandant ha posat preu al teu cap.',st:[{k:'kill',at:[0],w:[{commander:1,runner:2}],t:'Venç el caçador'}]},
+ {t:'L’eixam migra',s:'Passen per aquí. I tenen gana.',st:[{k:'kill',at:[0],w:[{flyer:5},{flyer:4,runner:2}],t:'Dispersa l’eixam'}]},
+ {t:'Colós a la vista!',s:'Fa tremolar les pedres des d’aquí.',st:[{k:'kill',at:[0],w:[{giant:1}],t:'Tomba el colós'}]}];
+export const PER=10; // punts d'exploració per a cada relíquia adormida

@@ -4,7 +4,7 @@ import {makeRig} from './body.js';
 import {Animator} from './anim.js';
 import {HERO_LOOKS} from '../data/looks.js';
 import {HEROES} from '../data/heroes.js';
-const K='reliquies.por.1',N=224;
+const K='reliquies.por.2',N=224;
 export class Portraits{
   constructor(G){this.G=G;this.q=[];this.c={};try{this.c=JSON.parse(localStorage.getItem(K))||{};}catch{}}
   // omple totes les <img data-por="id:vestit"> d'un node
