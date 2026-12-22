@@ -5,7 +5,7 @@ import {HERO_LOOKS} from '../data/looks.js';
 import {MISSIONS,SIDE,TRAIN,CAMPS,CHRON} from '../data/missions.js';
 import {esc,clamp} from '../core/util.js';
 import {NEW_IDS,RAR} from '../data/heroes2.js';
-import {RelicScene,draw,odds,toSure,FORGE,SURE} from '../game/relic.js';
+import {draw,odds,toSure,FORGE,SURE} from '../game/relic.js';
 import {Portraits} from '../gfx/portraits.js';
 import {RANKS} from '../game/style.js';
 import {WORLD} from '../data/open.js';
@@ -20,7 +20,7 @@ export class Menus{
   nextM(){return MISSIONS.find(m=>!this.D.done[m.id]);}
   has(id){return this.D.free||this.D.unlocked.includes(id);}
   page(h,cls=''){this.M.hidden=false;this.M.innerHTML=`<div class="pg ${cls}">${h}</div>`;this.M.style.setProperty('--c','#8fd8ff');this.por.fill(this.M);}
-  pic(h,sk){return`<img class="por" alt="" data-por="${h}:${sk??this.D.heroes[h].suit}">`;}
+  pic(h,sk=this.D.heroes[h].suit){return`<i class="por" style="${Portraits.at(h,sk)}" data-por="${h}:${sk}"></i>`;}
   list(){return HERO_IDS.filter(h=>!HEROES[h].rar||this.has(h));}
   head(t,to,r=''){return`<div class="hd"><button data-go="${to}" aria-label="Enrere">${ico('back')}</button><h2>${t}</h2>${r?`<div class="sp">${r}</div>`:''}</div>`;}
   six(){return`<div class="six">${RELICS.map(r=>`<i style="--k:${r.color}" class="${this.D.relics.includes(r.id)?'on':''}"></i>`).join('')}</div>`;}
@@ -29,7 +29,7 @@ export class Menus{
 <button data-go="wake" class="${D.rq||giftReady(D)?'hot':'rel'}">Relíquies adormides${giftReady(D)?'<u>Gratis</u>':D.rq?`<u>${D.rq}</u>`:''}</button><button data-go="heroes">Herois</button><button data-go="camp">Campanyes</button><button data-go="side">Secundàries</button><button data-go="train">Entrenament</button><button data-go="relics">Cròniques</button><button data-go="opts">Opcions</button></nav>${this.G.save.ok?'':'<p class="p" style="margin-top:14px">Aquest navegador no deixa desar. Copia el codi de partida a Opcions.</p>'}`,'ttl');
     const e=document.createElement('div');e.className='stats';e.innerHTML=`<span><b>${got}</b>/${HERO_IDS.length} herois</span><span><b>${st}</b>/${(MISSIONS.length+SIDE.length)*3} ★</span><span><b>${D.frag}</b> ◆</span>`;this.M.appendChild(e);const g=document.createElement('div');g.className='repw';g.innerHTML=this.goalsHtml();this.M.appendChild(g);}
   // ---------- relíquies adormides ----------
-  wake(){const G=this.G,D=this.D,o=odds(D),s=toSure(D),pc=x=>Math.round(x*100)+' %',left=NEW_IDS.filter(h=>!D.unlocked.includes(h)).length;if(!G.rel){G.menuExit();G.rel=new RelicScene(G);}else if(G.rel.ph!=='idle')G.rel.reset();G.rel.onDone=r=>this.reveal(r);
+  wake(){const G=this.G,D=this.D,o=odds(D),s=toSure(D),pc=x=>Math.round(x*100)+' %',left=NEW_IDS.filter(h=>!D.unlocked.includes(h)).length;G.relIn().onDone=r=>this.reveal(r);
     this.page(this.head('Relíquies adormides','title',`${D.frag} ◆`)+`${giftReady(D)?'<button class="go big gift" data-gift>Relíquia d’avui · Gratis</button>':''}<button class="go big" data-open ${D.rq?'':'disabled'}>${D.rq?'Obre una relíquia':'No te’n queda cap'}<u>${D.rq}</u></button>${D.frag>=FORGE||!D.rq?`<button class="go g2" data-forge ${D.frag>=FORGE?'':'disabled'}>Forja’n una · ${FORGE} ◆</button>`:''}
 <div class="sure"><div class="dots">${Array.from({length:SURE},(_,i)=>`<i class="${left&&i<SURE-s?'on':''}"></i>`).join('')}</div><span>${!left?'Tens tots els herois desperts!':s<=1?'La pròxima desperta un heroi segur':`Heroi segur en ${s} relíquies`}</span></div>
 <div class="lb">Herois que hi dormen</div><div class="tm col">${NEW_IDS.map(h=>{const k=D.unlocked.includes(h),r=RAR[HEROES[h].rar];return`<button class="hb ${k?'got':'slp'}" ${k?`data-hero="${h}"`:`data-try="${h}"`} style="--c:${r[1]}">${this.pic(h,k?undefined:0)}<em>${HEROES[h].name}</em><s>${k?r[0]:'Prova’l'}</s></button>`;}).join('')}</div>

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {V,clamp,damp,dampAng,rand,fwd,yawTo,angDiff,dist2} from '../core/util.js';
-import {makeRig} from '../gfx/body.js';
+import {makeRig,retire} from '../gfx/body.js';
 import {handFx} from '../gfx/energy.js';
 import {Animator,LIMB} from '../gfx/anim.js';
 const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_m=new THREE.Matrix4(),_i=new THREE.Quaternion(),PV=new THREE.Vector3(0,1,0);
@@ -11,8 +11,8 @@ const LINE={vertex:0,hawker:0,noxar:.9,aegis:.6,voltar:.7,nexar:0,arcan:.6,solar
 export class Actor{
   constructor(G,o){this.G=G;this.id=o.id;this.name=o.name||'';this.team=o.team;this.pos=V().copy(o.pos||V());this.vel=V();this.want=V();this.yaw=o.yaw||0;this.maxHp=this.hp=o.hp||100;this.speed=o.speed||6;this.scale=o.scale||1;
     this.H=(o.look?.H||1)*this.scale;this.r=(o.r||.42)*this.H;this.h=1.85*this.H;this.dead=false;this.fly=!!o.fly;this.ground=true;this.poise=o.poise||0;this.dr=1;this.stunT=0;this.rootT=0;this.invT=0;this.slowT=0;this.flashT=0;this.act=null;this.stag=0;this.stagMax=o.stagMax||0;this.color=o.color||'#ff5a4a';this.turn=0;this.ts=1;this.ghost=0;this.airT=0;
-    if(o.look){this.style=o.style;this.setRig(o.look,o.mats||o.look.mats,o.key||o.id);}}
-  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail,!!this.G.eng.q.self);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);this.isH=0;this.hf=undefined;if(old){old.mat.dispose();old.mesh.skeleton.dispose();}this.sync(0);}
+    if(o.look){this.style=o.style;this.lite=!!o.lite;this.setRig(o.look,o.mats||o.look.mats,o.key||o.id);}}
+  setRig(look,mats,key,style){const old=this.rig;if(old)this.G.scene.remove(old.grp);this.look=look;this.H=(look.H||1)*this.scale;this.h=1.85*this.H;const g=this.rig=makeRig(look,mats,key,this.G.eng.q.detail,!!this.G.eng.q.self,this.lite);g.grp.scale.setScalar(this.H);this.an=new Animator(g,style||this.style||'def');this.G.scene.add(g.grp);this.isH=0;this.hf=undefined;if(old){retire(old.mat);old.mesh.skeleton.dispose();}this.sync(0);}
   get c(){return V(this.pos.x,this.pos.y+this.h*.55,this.pos.z);}
   get busy(){return!!this.act;}
   get canAct(){return!this.dead&&this.stunT<=0&&(!this.act||this.act.u>=(this.act.cancel??1));}
@@ -68,7 +68,7 @@ export class Actor{
     m.quaternion.slerp(_q,1-Math.exp(-(u?8:7)*dt));if(!u&&m.quaternion.angleTo(_i)<.01){m.quaternion.identity();this.tl=0;}m.position.copy(PV).applyQuaternion(m.quaternion).negate().add(PV);}
   streak(){const a=this.act,n=this.an.clip&&this.an.cn,l=n&&LIMB[n],u=this.an.ct,R=this.rb||={};const on=l&&u>.12&&u<.72&&(this.team==='hero'||this.type==='boss');
     for(const s of['L','R','F']){const k=on&&(l===s||l==='LR'&&s!=='F');if(!k){R[s]=null;continue;}const w=s!=='F'&&this.rig.wp[s]?.visible!==false&&this.rig.wp[s],big=this.act?.ev?.length&&0;const p=s==='F'?this.bone(15,-.03,.08):this.bone(s==='L'?6:9,w?-.05:-.08,w&&this.id!=='noxar'?.5:0);if(!R[s])R[s]=this.G.fx.ribbon(this.color,(w?.34:s==='F'?.24:.19)*this.H);R[s].push(p);}}
-  remove(){if(this.rig){this.G.scene.remove(this.rig.grp);this.rig.mat.dispose();this.rig.mesh.skeleton.dispose();this.rig=null;}this.gone=true;}
+  remove(){if(this.rig){this.G.scene.remove(this.rig.grp);retire(this.rig.mat);this.rig.mesh.skeleton.dispose();this.rig=null;}this.gone=true;}
 }
 // Objecte de missió amb vida: generadors, presons de cristall, nuclis a defensar
 export class Struct{

@@ -9,7 +9,7 @@ export function fit(){
   view.rot=H>W&&(view.force||matchMedia('(pointer:coarse)').matches);view.w=view.rot?H:W;view.h=view.rot?W:H;
   const r=document.documentElement,c=r.classList;c.toggle('rot',view.rot);c.toggle('pt',!view.rot&&view.h>view.w&&view.w<=900);c.toggle('low',view.h<=430);c.toggle('wide',view.w>=1100);
   r.style.height=document.body&&(document.body.style.height=H+'px')||H+'px';r.style.setProperty('--vw',view.w/100+'px');r.style.setProperty('--vh',view.h/100+'px');}
-fit();addEventListener('pageshow',fit);addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,240));
+if(typeof document!=="undefined"){fit();addEventListener('pageshow',fit);addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,240));}
 try{screen.orientation?.lock?.('landscape').catch(()=>{});}catch{}
 // Amb el joc girat, els menús es desplacen a mà (els navegadors no es posen d'acord amb els elements rotats)
 let s=null,raf=0;const sc=e=>e.target.closest?.('.pg,.box>div,.box');

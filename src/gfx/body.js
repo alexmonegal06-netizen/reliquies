@@ -207,10 +207,16 @@ float w=sin(position.y*13.-t*7.+position.x*9.)*.5+.5,w2=sin(position.y*31.-t*13.
 #include <skinning_vertex>
 float up=max(0.,objectNormal.y*.35+.65);transformed+=normalize(objectNormal)*(.022+a*(.022+.034*w*w+.016*w2)*up);transformed.y+=a*.05*w*w2;vec4 m=modelViewMatrix*vec4(transformed,1.);n1=normalMatrix*objectNormal;v1=-m.xyz;p1=position;gl_Position=projectionMatrix*m;vec4 b=m;b.z-=.42;b=projectionMatrix*b;gl_Position.z=b.z/b.w*gl_Position.w;}`.replace('{#include','{\n#include'),fragmentShader:`uniform float t,a;uniform vec3 k;varying vec3 n1,v1,p1;void main(){float d=abs(dot(normalize(n1),normalize(v1)));float f=.6+.4*sin(p1.y*24.-t*11.+sin(p1.x*21.+t*3.)*2.);float e=smoothstep(.03,.8,d)*f*mix(1.,.22,smoothstep(1.46,1.6,p1.y));gl_FragColor=vec4(k*e*a*.42,0.);}`});
 const cache=new Map();
-export function makeRig(look,mats,key,q=1,self=false){
-  let g=cache.get(key);if(!g){const B=buildBody(look,mats,q);g=reshape(B.geo(),look);if(B.face){const J3=joints(heroP(look))[3];g.userData.face={geo:faceGeo(B.face.H,J3),f:B.face.f};g.userData.face.tex=faceMesh(B.face.f,mats,null,8,q?960:560);g.addEventListener('dispose',()=>{g.userData.face.geo.dispose();g.userData.face.tex.dispose();});}cache.set(key,g);}
+export const CFG={face:960,near:15};
+export {cache as RC};
+export function model(look,mats,q=1,lite=0){const B=buildBody(look,mats,q,lite?(q?.4:.5):1),g=reshape(B.geo(),look);if(B.face)g.userData.face={geo:faceGeo(B.face.H,joints(heroP(look))[3]),f:B.face.f};return g;}
+// material retirat: se'n guarden uns quants perquè el programa gràfic no es llenci i s'hagi de tornar a compilar
+const old=new Map();export function retire(m){const k=m.customProgramCacheKey(),L=old.get(k)||[];old.set(k,L);L.push(m);if(L.length>5)L.shift().dispose();}
+export function makeRig(look,mats,key,q=1,self=false,lite=false){
+  const has=!!look.head?.build,get=(k,l)=>{let g=cache.get(k);if(!g)cache.set(k,g=model(look,mats,q,l));return g;},g=lite&&has?get(key+'~',1):get(key,0);
+  {const F=g.userData.face;if(F&&!F.tex){F.tex=faceMesh(F.f,mats,null,8,q?(lite?Math.min(480,CFG.face):CFG.face):560);g.addEventListener('dispose',()=>{F.geo.dispose();F.tex.dispose();});}}
   // versió lleugera per a quan és lluny (rig.lod tria segons la distància a la càmera)
-  let gf=null;if(look.head?.build){gf=cache.get(key+'~');if(!gf){gf=reshape(buildBody(look,mats,q,q?.4:.5).geo(),look);cache.set(key+'~',gf);}}
+  const gf=has&&!lite?get(key+'~',1):null;
   const P=heroP(look),J=joints(P),sq=stretch(look),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
   if(sq){J.forEach((j,i)=>{j[1]=legY(j[1],sq)-(i===3?sq.n:0);});}
   PAR.forEach((p,i)=>{const o=p<0?[0,0,0]:J[p];bones[i].position.set(J[i][0]-o[0],J[i][1]-o[1],J[i][2]-o[2]);if(p>=0)bones[p].add(bones[i]);});
@@ -221,8 +227,8 @@ export function makeRig(look,mats,key,q=1,self=false){
     const wm=new THREE.Mesh(wg,wmat);wm.castShadow=true;bones[s==='R'?9:6].add(wm);wp[s]=wm;}
   const im=inkMat(mat.u),ol=new THREE.SkinnedMesh(g,im);ol.bind(mesh.skeleton,mesh.bindMatrix);ol.boundingSphere=mesh.boundingSphere;grp.add(ol);for(const s in wp){const o=new THREE.Mesh(wp[s].geometry,im);wp[s].add(o);}
   let fc=null;if(g.userData.face){const F=g.userData.face,fm=charMaterial(false,mat.u,F.tex);fc=new THREE.Mesh(F.geo,fm);fc.renderOrder=1;fc.receiveShadow=self;bones[3].add(fc);fm.map=F.tex;fc.userData.t=Math.random()*3;fc.onBeforeRender=()=>{const t=(U.time.value+fc.userData.t)%4.3;mat.u.uBl.value=t<.13?1:0;};}
-  if(look.back){const G=new GB(mats);look.back(G);const bm=new THREE.Mesh(G.geo(false),wmat);bones[2].add(bm);wp.back=bm;}
-  const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?15:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k){mesh.geometry=f?g:gf;ol.visible=f;}};
+  if(look.back){let kg=cache.get(key+'_k');if(!kg){const G=new GB(mats);look.back(G);cache.set(key+'_k',kg=G.geo(false));}const bm=new THREE.Mesh(kg,wmat);bones[2].add(bm);wp.back=bm;}
+  const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?CFG.near:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k){mesh.geometry=f?g:gf;ol.visible=f;}};
   // aura d'energia: una segona pell que crema al voltant de la silueta
   let am=null;const aura=(c,k)=>{if(k<.02){if(am)am.visible=false;return;}if(!am){am=new THREE.SkinnedMesh(gf||g,auraMat());am.bind(mesh.skeleton,mesh.bindMatrix);am.boundingSphere=mesh.boundingSphere;am.renderOrder=3;grp.add(am);}am.visible=true;am.material.uniforms.k.value.set(c);am.material.uniforms.a.value=k;};
   return{grp,mesh,bones,lod,aura,mat,u:mat.u,wp,hipY:J[0][1],look};

@@ -17,7 +17,9 @@ if(process.argv.includes('--serve')){
   http.createServer(async(q,s)=>{const u=new URL(q.url,'http://x').pathname;try{
     if(u==='/'||u==='/viewer'){const h=await make(u==='/'?'src/main.js':'tools/viewer.js',false);s.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});s.end(h);}
     else if(/^\/icon-(\d+)\.png$/.test(u)){s.writeHead(200,{'content-type':'image/png'});s.end(png(Math.min(512,+u.match(/\d+/)[0])));}
+    else if(u==='/_retrats'&&q.method==='POST'&&/^(::1|::ffff:127\.|127\.)/.test(q.socket.remoteAddress)){const L=[];for await(const c of q)L.push(c);fs.writeFileSync('public/retrats.webp',Buffer.concat(L));s.writeHead(200);s.end('ok');}
+    else if(u==='/retrats.webp'){s.writeHead(200,{'content-type':'image/webp'});s.end(fs.readFileSync('public/retrats.webp'));}
     else if(u==='/manifest.webmanifest'){s.writeHead(200,{'content-type':'application/manifest+json'});s.end(fs.readFileSync('public/manifest.webmanifest'));}
     else{s.writeHead(404);s.end();}}catch(e){s.writeHead(500);s.end('<pre>'+e.message);console.error(e.message);}}).listen(port,()=>{console.log('http://localhost:'+port);for(const a of Object.values(os.networkInterfaces()).flat())if(a.family==='IPv4'&&!a.internal)console.log('iPhone/iPad (mateixa Wi-Fi): http://'+a.address+':'+port);});
 }else{fs.mkdirSync('dist',{recursive:true});const h=await make();fs.writeFileSync('dist/index.html',h);for(const n of[180,192,512])fs.writeFileSync(`dist/icon-${n}.png`,png(n));
-  const v=Date.now().toString(36);fs.copyFileSync('public/manifest.webmanifest','dist/manifest.webmanifest');fs.writeFileSync('dist/sw.js',fs.readFileSync('public/sw.js','utf8').replace('__V__',v));console.log('dist/index.html',(h.length/1024).toFixed(0)+' KB');}
+  const v=Date.now().toString(36);for(const f of['manifest.webmanifest','retrats.webp'])fs.copyFileSync('public/'+f,'dist/'+f);fs.writeFileSync('dist/sw.js',fs.readFileSync('public/sw.js','utf8').replace('__V__',v));console.log('dist/index.html',(h.length/1024).toFixed(0)+' KB');}
