@@ -161,3 +161,5 @@ textarea{width:100%;height:84px;background:rgba(0,0,0,.4);border:1px solid var(-
 #menu button:active:not(:disabled):not(.tapz),.go:active:not(:disabled){transform:scale(.965);filter:brightness(1.18)}
 .pg{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media(pointer:coarse){.go.big.gift,.hot u{animation:none}.rv>*{animation-duration:.28s}}
+.fir.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+#hud:has(.rgn.on) .tip{opacity:0}

@@ -5,6 +5,7 @@ import {Engine} from '../core/engine.js';
 import {FX} from '../gfx/fx.js';
 import {prep,ready,trim,TOUCH} from '../gfx/forge.js';
 import {RelicScene} from './relic.js';
+import {firma} from './firma.js';
 import {U,makeRig,clearRigCache} from '../gfx/body.js';
 import {World} from '../world/world.js';
 import {Actor,Struct} from './actor.js';
@@ -91,7 +92,7 @@ export class Game{
       if(q.t>25){this.fx.kill(q.e);q.e.t=1e9;q.e.life=0;this.pick.splice(i,1);}}}
   decoy(h,p,T){const L=h.look,a=new Actor(this,{id:'ill',team:'hero',look:L,mats:{...L.mats,...h.suit},key:h.id+'_'+h.sk,style:h.id,pos:p,hp:60,color:h.color});a.decoy=true;a.ghost=.35;a.yaw=h.yaw;a.life=T;a.pos.y=this.world.ground(p.x,p.z,p.y+2);this.decoys.push(a);}
   goal(k,n,max){goal(this,k,n,max);}
-  onDeath(a,src,o){if(a.team!=='hero'&&a.rig){this.goal('kill');if(a.stagMax>300)this.goal('boss');}
+  onDeath(a,src,o){if(src?.fir&&a.team!=='hero'&&!o?.quiet)firma(src,'kill',a.pos);if(a.team!=='hero'&&a.rig){this.goal('kill');if(a.stagMax>300)this.goal('boss');}
     if(a.team==='hero'){if(a.stat){this.mission?.onStruct(a);return;}if(a.decoy)return;a.reviveT=14;a.fly=false;a.endSwing?.();this.sfx('lose',a.pos);this.say(a.name+' ha caigut',a,'#ff8a7a');if(a===this.hero){this.kos=(this.kos||0)+1;this.mission&&this.mission.kos++;if(this.team.some(h=>!h.dead))this.after(.7,()=>{const n=this.team.find(h=>!h.dead);if(this.hero.dead&&n)this.setHero(n,true);});}if(this.team.every(h=>h.dead))this.mission?.fail('Tot l’equip ha caigut');return;}
     if(a.stat){this.mission?.onStruct(a);return;}
     this.sfx('boom',a.pos);const xp=a.xp||10;this.mission&&(this.mission.xp+=xp);this.fx.burst(a.c,a.color,14,7,.7,.28);if(Math.random()<.2)this.spawnPickup('hp',a.c);if(Math.random()<.25)this.spawnPickup('en',a.c);if(Math.random()<.35)this.spawnPickup('frag',a.c);
@@ -145,6 +146,7 @@ export class Game{
     _v.copy(h.pos);_v.y+=h.h*.78+.15;if(this.camF.distanceTo(_v)>14)this.camF.lerp(_v,1-Math.exp(-9*dt));else{this.camF.x=damp(this.camF.x,_v.x,22,dt);this.camF.z=damp(this.camF.z,_v.z,22,dt);this.camF.y=damp(this.camF.y,_v.y,13,dt);}
     const uq=smooth(clamp(this.ultCam/.75)),p=this.camPitch*(1-uq*.8),yw=this.camYaw+uq*2.55*(this.ultSd||1),dir=V(-Math.sin(yw)*Math.cos(p),Math.sin(p),-Math.cos(yw)*Math.cos(p));const want=this.camF.clone().addScaledVector(dir,this.camD);const k=this.world.ray(this.camF,want,14);this.camK=k<(this.camK??1)?damp(this.camK??1,k,24,dt):damp(this.camK??1,k,4,dt);const L=Math.max(1.1,this.camD*this.camK-.15);c.position.copy(this.camF).addScaledVector(dir,L);c.position.y=Math.max(c.position.y,this.world.height(c.position.x,c.position.z)+.3);
     const s=this.fx.shake*this.save.d.opt.shake;if(s>0){const t=this.time*47;c.position.x+=Math.sin(t)*s*.16;c.position.y+=Math.sin(t*1.3+1)*s*.16;}c.lookAt(this.camF.x,this.camF.y+.12,this.camF.z);{let r=0;if(h.sw){const x=h.sw.a.x-h.pos.x,z=h.sw.a.z-h.pos.z;r=clamp((x*Math.cos(yw)-z*Math.sin(yw))/14,-1,1)*.13;}this.camR=damp(this.camR||0,r,4,dt);if(Math.abs(this.camR)>.001)c.rotateZ(this.camR);if(sp+Math.abs(h.vel.y)*.6>17&&!h.ground)this.fx.wind(c,h.vel,dt);}if(s>0)c.rotateZ(Math.sin(this.time*39)*s*.02);
+    for(const a of this.team)if(a!==h&&!a.dead&&!(a.camo>0)){const n=c.position.distanceTo(a.c)<2.3+a.H;if(n)a.ghost=.5;else if(a.nr)a.ghost=0;a.nr=n;}
     const ar=view.w/view.h,bf=ar<1?74:58;const f=bf+clamp((Math.hypot(sp,h.vel.y*.7)-10)/18)*(h.id==='vertex'?18:14)-(this.ultCam>0?8:0);this.fov=damp(this.fov,f,5,dt);if(Math.abs(c.fov-this.fov)>.05){c.fov=this.fov;c.updateProjectionMatrix();}
     if(h.camo<=0&&!h.act?.hold)h.ghost=L<1.7*big?.6:0;}
   // ------- menú 3D -------

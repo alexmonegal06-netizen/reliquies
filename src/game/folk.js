@@ -1,0 +1,47 @@
+// Vida al món: gent que passeja, fuig i celebra; ecos d'herois amb encàrrecs; segells amagats.
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {V,rand,pick,dist2,TAU,clamp,yawTo,dampAng} from '../core/util.js';
+import {ECO,ECO_H,ECO_C,HI,LINES,SEAL} from '../data/eco.js';
+import {HERO_LOOKS} from '../data/looks.js';
+import {LAVA,regionAt,REG} from '../world/open.js';
+import {prep,ready,TOUCH} from '../gfx/forge.js';
+import {Actor} from './actor.js';
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3(1,1,1),_o=new THREE.Matrix4();
+const part=(g,c,x=0,y=0,z=0)=>{g=g.index?g.toNonIndexed():g;g.translate(x,y,z);const n=g.attributes.position.count,k=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));g.deleteAttribute('uv');return g;};
+const COL=[['#4a6a9a','#b05a4a','#5a8a6a','#d8b05a','#7a5a9a','#e8e4da'],['#e8eef4','#5a7a9a','#c86a4a','#3a4a6a'],['#8a5a3a','#5a7a4a','#c8a05a','#7a3a3a'],['#e8d8b0','#c87a4a','#5a7a8a','#a04a3a'],['#7a4ab0','#3aa08a','#d06aa0','#4a5ac0'],['#5a5260','#8a4a3a','#3a3a4a','#a08a7a']],SKIN=['#f0c8a4','#d8a078','#a8704c','#7a4c34'],HAIR=['#2a1c18','#5a3a22','#b8894a','#1a1a22','#8a8a92'];
+export class Folk{
+  constructor(O){this.O=O;const G=this.G=O.G,W=G.world;this.n=TOUCH?14:26;this.L=[];this.sayT=12;this.g=new THREE.Group();W.g.add(this.g);
+    const cap=(r,h,s=10)=>new THREE.CapsuleGeometry(r,h,4,s),mt=new THREE.MeshLambertMaterial({vertexColors:true});
+    const G1={bo:mergeGeometries([part(cap(.19,.34),'#fff',0,1.14,0),part(new THREE.CylinderGeometry(.2,.27,.34,10),'#d8d8d8',0,.84,0),part(new THREE.TorusGeometry(.13,.05,6,12).rotateX(Math.PI/2),'#a8a8a8',0,1.43,0)]),he:part(new THREE.SphereGeometry(.135,14,10),'#fff',0,1.62,0),ha:mergeGeometries([part(new THREE.SphereGeometry(.152,14,8,0,TAU,0,1.75),'#fff',0,1.64,-.018),part(new THREE.SphereGeometry(.07,8,6),'#fff',0,1.68,-.14)]),ar:mergeGeometries([part(cap(.058,.42,8),'#e8e8e8',0,-.25,0),part(new THREE.SphereGeometry(.06,8,6),'#e8b890',0,-.53,.01)]),le:mergeGeometries([part(cap(.082,.52,8),'#6a6a76',0,-.36,0),part(new THREE.BoxGeometry(.14,.1,.27),'#3a3a40',0,-.74,.05)])};
+    this.K={};for(const[k,g,n]of[['bo',G1.bo,1],['he',G1.he,1],['ha',G1.ha,1],['ar',G1.ar,2],['le',G1.le,2]]){const m=this.K[k]=new THREE.InstancedMesh(g,mt,this.n*n);m.frustumCulled=false;m.castShadow=k==='bo'||k==='le';for(let i=0;i<this.n*n;i++){m.setMatrixAt(i,_m.makeScale(0,0,0));m.setColorAt(i,new THREE.Color('#fff'));}this.g.add(m);W.disp.push(g);}
+    for(let i=0;i<this.n;i++)this.L.push({on:0,p:V(),y:0,t:rand(9),w:0,fx:0,ph:rand(9),k:rand(.92,1.08)});this.seals();}
+  paint(i,r){const c=new THREE.Color(),K=this.K;c.set(pick(COL[r]));K.bo.setColorAt(i,c);for(const j of[i*2,i*2+1]){K.ar.setColorAt(j,c);}c.set(pick(['#ffffff','#b8c0d8','#d8b898']));for(const j of[i*2,i*2+1])K.le.setColorAt(j,c);K.he.setColorAt(i,c.set(pick(SKIN)));K.ha.setColorAt(i,c.set(pick(HAIR)));for(const k in K)K[k].instanceColor.needsUpdate=true;}
+  free(x,z){const W=this.G.world,y=W.height(x,z);if(y<-.35||Math.hypot(x,z)>W.R-22||W.ground(x,z,90)>y+.5||LAVA.some(p=>Math.hypot(x-p[0],z-p[1])<p[2]+4))return null;return y;}
+  up(dt){const G=this.G,h=G.hero,W=G.world,foes=G.enemies.filter(e=>!e.dead&&e.pos.distanceTo(h.pos)<70),busy=foes.some(e=>e.aggro);if(this.was&&!busy)for(const a of this.L)if(a.on&&dist2(a.p,h.pos)<40)a.ch=rand(2,4);this.was=busy;this.eco(dt);this.seal(dt);let tried=0;const K=this.K;
+    this.L.forEach((a,i)=>{const d=a.on?dist2(a.p,h.pos):0;if(a.on&&d>78)a.on=0;
+      if(!a.on){if(tried++<2){const t=rand(TAU),r=this.warm?rand(34,66):rand(12,60),x=h.pos.x+Math.sin(t)*r,z=h.pos.z+Math.cos(t)*r,y=this.free(x,z);if(y!==null&&!foes.some(e=>dist2(e.pos,{x,z})<22)){a.on=1;a.p.set(x,y,z);a.y=a.ty=rand(TAU);a.t=rand(1,6);a.w=1;a.fl=0;a.ch=0;a.s=0;this.paint(i,regionAt(x,z));}}if(!a.on){if(a.z!==0){a.z=0;_m.makeScale(0,0,0);K.bo.setMatrixAt(i,_m);K.he.setMatrixAt(i,_m);K.ha.setMatrixAt(i,_m);for(const j of[i*2,i*2+1]){K.ar.setMatrixAt(j,_m);K.le.setMatrixAt(j,_m);}}return;}}
+      a.z=1;a.t-=dt;a.s=Math.min(1,a.s+dt*2);let f=null,m=17;for(const e of foes){const q=dist2(e.pos,a.p);if(q<m){m=q;f=e;}}if(f){a.fl=2.2;a.ty=yawTo(f.pos,a.p)+Math.sin(a.ph)*.4;}a.fl=Math.max(0,a.fl-dt);a.ch=Math.max(0,(a.ch||0)-dt);
+      const look=!a.fl&&d<5;if(a.fl)a.w=1;else if(look||a.ch>0){a.w=0;a.ty=yawTo(a.p,h.pos);}else if(a.t<0){a.w=a.w?0:1;a.t=a.w?rand(4,11):rand(1.5,5);a.ty=a.y+rand(-1.6,1.6);}
+      const v=a.w?(a.fl?5.4:1.35)*a.k:0;a.y=dampAng(a.y,a.ty,a.fl?9:4,dt);if(v){const x=a.p.x+Math.sin(a.y)*v*dt,z=a.p.z+Math.cos(a.y)*v*dt,lx=a.p.x+Math.sin(a.y)*1.2,lz=a.p.z+Math.cos(a.y)*1.2,hy=W.height(lx,lz);if(W.solid(lx,hy+1,lz)||hy<-.35||Math.abs(hy-a.p.y)>1.5||Math.hypot(lx,lz)>W.R-18){a.ty=a.y+(Math.sin(a.ph)>0?1:-1)*rand(1.2,2.4);a.ph+=1;}else{a.p.x=x;a.p.z=z;}a.fx+=dt*v*(a.fl?1.9:3.6);}
+      a.p.y=W.height(a.p.x,a.p.z);const sw=v?Math.sin(a.fx)*(a.fl?.95:.5):0,jump=a.ch>0?Math.abs(Math.sin(G.time*7+a.ph))*.28:v?Math.abs(Math.cos(a.fx))*.04:0,ex=a.s*a.k;
+      _q.setFromEuler(_e.set(a.fl?.16:0,a.y,0,'YXZ'));_o.compose(_p.set(a.p.x,a.p.y+jump,a.p.z),_q,_s.setScalar(ex));K.bo.setMatrixAt(i,_o);K.he.setMatrixAt(i,_o);K.ha.setMatrixAt(i,_o);
+      for(const s of[0,1]){const g=s?1:-1,up=a.fl?-2.5+sw*g*.3:a.ch>0?-2.8+.25*Math.sin(G.time*14+s):look&&s?-2.6+.3*Math.sin(G.time*9):-sw*g;_m.makeRotationFromEuler(_e.set(up,0,g*(a.ch>0||a.fl?.25:.12)));_m.setPosition(g*.235,1.36,0);K.ar.setMatrixAt(i*2+s,_m.premultiply(_o));_m.makeRotationX(sw*g);_m.setPosition(g*.1,.79,0);K.le.setMatrixAt(i*2+s,_m.premultiply(_o));}});
+    this.warm=1;for(const k in K)K[k].instanceMatrix.needsUpdate=true;
+    if((this.sayT-=dt)<0&&!busy&&!this.O.A&&!G.cine){const a=this.L.find(a=>a.on&&dist2(a.p,h.pos)<7);if(a){const r=regionAt(a.p.x,a.p.z);G.ui?.radio('Veí de '+REG[r].name,pick(LINES[r].filter(x=>x!==this.ln)),'#dfe8f4');this.sayT=rand(35,60);}else this.sayT=1;}}
+  // ---- ecos: un heroi adormit, mig transparent, que t'espera al lloc on el van recordar
+  eco(dt){const G=this.G,h=G.hero,O=this.O,W=G.world;let b=-1,m=95;for(let i=0;i<6;i++){const d=dist2(W.pts[49+i],h.pos);if(d<m){m=d;b=i;}}const done=b>=0&&O.M.a['eco'+b+'.1'],want=b>=0&&!done?b:-1;
+    if(this.ei!==want){this.ea?.remove();this.ea=null;this.ei=want;if(want>=0)prep([['h',ECO_H[want],0]],G.eng.q.detail);}
+    if(want<0)return;const id=ECO_H[want],p=W.pts[49+want];if(!this.ea){if(!ready(['h',id,0]))return;const L=HERO_LOOKS[id];this.ea=new Actor(G,{id,team:'eco',look:L,mats:L.mats,key:id+'_0',style:id,pos:p,hp:1,color:ECO_C[want]});}
+    const a=this.ea;a.ghost=0;a.rig.u.uGhost.value=.42;a.auK=1.5;a.pos.set(p.x,p.y+.35+Math.sin(G.time*1.6)*.12,p.z-4.4);if(m<30)a.yaw=dampAng(a.yaw,yawTo(a.pos,h.pos),3,dt);a.sync(dt,'pose');a.rig.u.uGhost.value=.42;if(Math.random()<dt*9)G.fx.embers(a.pos,ECO_C[want],1,1,2.4,1.5);
+    if(m<13&&!O.A&&this.hi!==want){this.hi=want;G.ui?.radio(HI[want],O.M.a['eco'+want+'.0']?'Has tornat. Encara em falta un tros de la història.':'Em sents? Fa tant que ningú em sent… Posa’t dins la llum.',ECO_C[want]);G.sfx('relic',a.pos);}else if(m>40)this.hi=-1;}
+  // ---- segells
+  seals(){const G=this.G,W=G.world,M=this.O.M;M.sg||={};this.S=[];const U=new THREE.InstancedMesh(new THREE.TorusGeometry(.62,.07,6,24).rotateX(Math.PI/2),new THREE.MeshBasicMaterial(),60);U.frustumCulled=false;this.rg=U;this.g.add(U);W.disp.push(U.geometry);let n=0;for(const s of W.seals)s.P.forEach((p,k)=>{for(let j=0;j<s.n[k];j++){U.setMatrixAt(n,_m.makeTranslation(p.x,p.y+.75+j*.5,p.z));(s.ix||=[[],[],[],[]])[k].push(n++);}});U.count=n;for(const s of W.seals){s.on=[];s.hot=-1;for(let k=0;k<4;k++)this.lit(s,k,!!M.sg[s.i]);}}
+  lit(s,k,on){const c=new THREE.Color(on?'#ffd86a':REG[s.i].c).multiplyScalar(on?2.4:.55);for(const i of s.ix[k])this.rg.setColorAt(i,c);this.rg.instanceColor.needsUpdate=true;}
+  seal(dt){const G=this.G,h=G.hero,O=this.O,M=O.M;if(h.dead||O.A)return;for(const s of G.world.seals){const d=dist2(s.c,h.pos);if(M.sg[s.i]||d>26){if(d>30)s.rd=0;continue;}if(d<16&&!s.rd){s.rd=1;G.ui?.radio('Inscripció antiga',SEAL[s.i].t,'#ffd86a',8);G.sfx('relic',s.c);}
+      let hot=-1;s.P.forEach((p,k)=>{if(dist2(p,h.pos)<2.3&&Math.abs(p.y-h.pos.y)<4)hot=k;});if(hot===s.hot)continue;s.hot=hot;if(hot<0||s.on.includes(hot))continue;const p=s.P[hot],o=SEAL[s.i].o;
+      if(s.n[hot]===o[s.on.length]){s.on.push(hot);this.lit(s,hot,true);G.sfx('ok',p);G.fx.pillar(p,'#ffd86a',1.1,8,.8);G.fx.ring(p,'#ffd86a',4,.5);if(s.on.length===4)this.solve(s);}
+      else{s.on=[];for(let k=0;k<4;k++)this.lit(s,k,false);G.sfx('clank',p);G.fx.ring(p,'#ff5a4a',5,.5);G.fx.shakeAt(p,.35);G.ui?.banner('El segell es tanca','Torna a llegir la inscripció','#ff8a7a','#ff8a7a');}}}
+  solve(s){const G=this.G,O=this.O,M=O.M,c=s.c;M.sg[s.i]=1;const n=Object.keys(M.sg).length;G.save.d.frag+=150;G.sfx('gold2',c);G.sfx('nova',c);G.fx.col(c,'#ffd86a',3,50,2.4);G.fx.sigil(c,'#ffd86a',7,3,6);G.fx.wall(c,'#ffd86a',7,3,1);for(let i=0;i<8;i++)G.after(i*.12,()=>G.spawnPickup(i%3?'frag':'hp',c.clone().add(V(0,2,0))));O.points(3,`Segell ${n}/6 · +150 ◆`);O.gift('Segell de '+REG[s.i].name);
+    if(n===6)G.after(3.4,()=>{G.ui?.banner('Els sis segells són oberts','Alguna cosa s’ha despertat a Nova Àgora','#ffd86a','#fff');G.fx.shake=1;G.sfx('quake');O.refresh();});}
+}
