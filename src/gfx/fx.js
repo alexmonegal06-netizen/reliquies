@@ -21,6 +21,7 @@ class Parts{
   flush(){if(this.hi<0)return;for(const k in this.a){const b=this.a[k];b.clearUpdateRanges();b.addUpdateRange(this.lo*b.itemSize,(this.hi-this.lo+1)*b.itemSize);b.needsUpdate=true;}this.lo=this.n;this.hi=-1;}
 }
 const SH={ // fragments d'energia; vUv, vN, vVw, a=edat 0..1, k=color
+ ona:`float d=length(vUv-.5)*2.,e=smoothstep(.86,.95,d)*smoothstep(1.,.95,d)+.45*smoothstep(.6,.7,d)*smoothstep(.78,.7,d);o=vec4(k,e*.5*(1.-a)*smoothstep(0.,.12,a));`,
  ring:`vec2 q=(vUv-.5)*2.;float d=length(q),an=atan(q.y,q.x);float n=nz(vec3(cos(an)*4.,sin(an)*4.,t*3.));float e=smoothstep(.62,.95,d)*smoothstep(1.,.965,d);float w=smoothstep(.2,.93,d)*step(d,.95)*(.25+.5*n);o=vec4(mix(k,vec3(1.),e*.45)*(1.3+1.3*e),(e*(.6+.6*n)+w*.4)*(1.-a)*(1.-a*.4));`,
  disc:`float d=length(vUv-.5)*2.;if(d>1.)discard;float e=smoothstep(.9,1.,d)+.25+.35*step(d,p1);o=vec4(k*1.3,e*.6*min(1.,(1.-a)*6.));`,
  bub:`float f=pow(1.-abs(dot(normalize(vN),normalize(vVw))),2.);float hx=.5+.5*sin(vP.y*14.+t*3.)*sin(atan(vP.x,vP.z)*9.);o=vec4(k*(1.+f),(f*.95+.08+hx*.1*f)*min(1.,(1.-a)*4.));`,
@@ -57,14 +58,14 @@ float sw=smoothstep(0.,.03,min(1.,a*7.)-fract(an/6.28318+.5));float hz2=exp(-d*3
 };
 const SHELL=new Set(['blast','bub','sun','wall','col','pill']);
 const BIG=new Set(['wall','col','sun','rays','sigil','vortex']);
-const NB=new Set(['cloud','portal','scorch','crack','splat']);
+const NB=new Set(['cloud','portal','scorch','crack','splat','ona']);
 const VS=`varying vec2 vUv;varying vec3 vN,vVw,vP;void main(){vUv=uv;vP=position;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vVw=-m.xyz;gl_Position=projectionMatrix*m;}`;
 function slashGeo(){const n=20,p=[],u=[],ix=[],nn=[];for(let i=0;i<=n;i++){const t=(i/n-.5)*2.7;for(const[r,v]of[[.35,0],[1,1]]){p.push(-Math.sin(t)*r,0,Math.cos(t)*r);u.push(i/n,v);nn.push(0,1,0);}if(i<n){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));g.setIndex(ix);return g;}
 function tailGeo(){const p=[],u=[],n=[],ix=[];for(const k of[0,1]){const o=p.length/3;for(const[x,z]of[[-1,.12],[1,.12],[1,-1],[-1,-1]]){p.push(k?0:x,k?x:0,z);n.push(k?1:0,k?0:1,0);u.push(x*.5+.5,(.12-z)/1.12);}ix.push(o,o+1,o+2,o,o+2,o+3);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g;}
 export class FX{
   constructor(eng,scene){this.eng=eng;this.s=scene;const n=eng.q.part;this.add=new Parts(scene,n,true);this.smk=new Parts(scene,n>>1,false);this.t=0;this.live=[];this.pool={};this.shake=0;this.flash=0;
     const fl=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),cy=new THREE.CylinderGeometry(1,1,1,14,1,true).translate(0,.5,0),sp=new THREE.SphereGeometry(1,20,14),pl=new THREE.PlaneGeometry(2,2);
-    this.G={ring:fl,disc:fl,bub:sp,blast:sp,orb:new THREE.SphereGeometry(1,10,8),beam:new THREE.CylinderGeometry(1,1,1,10,1,true).translate(0,.5,0).rotateX(Math.PI/2),pill:cy,mark:cy,slash:slashGeo(),portal:pl,star:pl,scorch:fl,crack:fl,jab:pl,claw:pl,rune:pl,hexa:pl,splat:pl,sigil:fl,rays:pl,vortex:pl,cloud:fl,sun:sp,col:new THREE.CylinderGeometry(1,1,1,24,1,true).translate(0,.5,0),wall:new THREE.CylinderGeometry(1,1,1,48,1,true).translate(0,.5,0),tail:tailGeo(),cone:new THREE.ConeGeometry(1,1,16,1,true).translate(0,-.5,0).rotateX(-Math.PI/2)};
+    this.G={ring:fl,ona:fl,disc:fl,bub:sp,blast:sp,orb:new THREE.SphereGeometry(1,10,8),beam:new THREE.CylinderGeometry(1,1,1,10,1,true).translate(0,.5,0).rotateX(Math.PI/2),pill:cy,mark:cy,slash:slashGeo(),portal:pl,star:pl,scorch:fl,crack:fl,jab:pl,claw:pl,rune:pl,hexa:pl,splat:pl,sigil:fl,rays:pl,vortex:pl,cloud:fl,sun:sp,col:new THREE.CylinderGeometry(1,1,1,24,1,true).translate(0,.5,0),wall:new THREE.CylinderGeometry(1,1,1,48,1,true).translate(0,.5,0),tail:tailGeo(),cone:new THREE.ConeGeometry(1,1,16,1,true).translate(0,-.5,0).rotateX(-Math.PI/2)};
     this.lights=[];for(let i=0;i<eng.q.lights;i++){const l=new THREE.PointLight(0xffffff,0,22,1.6);scene.add(l);this.lights.push({l,t:0,d:1,i:0});}
     this.mult=n>2000?1.3:n>1000?1:.55;this.dy=[];this.dp={};this.deb=null;}
   // --- cintes que segueixen un punt en moviment (mà, peu, arma) i fils de llum
@@ -103,6 +104,7 @@ export class FX{
     this.s.add(m);const e={m,type,t:0,life,up:opt.up,alive:true};this.live.push(e);return e;}
   kill(e){if(e&&e.alive)e.t=Math.max(e.t,e.life-.12);}
   // --- primitives d'alt nivell
+  ona(p,r=2,life=1){return this.mesh('ona',p,'#dcecf2',life,{up:(e,a)=>e.m.scale.setScalar(.35+r*(1-(1-a)**2))});}
   ring(p,c,r=6,life=.5,y=.12){return this.mesh('ring',V(p.x,p.y+y,p.z),c,life,{up:(e,a)=>e.m.scale.setScalar(.2+r*(1-(1-a)**3))});}
   ringV(p,dir,c,r=2,life=.35){const e=this.mesh('ring',p,c,life,{up:(e,a)=>e.m.scale.setScalar(.1+r*(1-(1-a)**2))});e.m.quaternion.setFromUnitVectors(V(0,1,0),dir);return e;}
   warn(p,r,life,c='#ff3b30'){const e=this.mesh('disc',V(p.x,p.y+.15,p.z),c,life,{up:(e,a)=>{e.m.material.uniforms.p1.value=a;}});e.m.scale.setScalar(r);return e;}

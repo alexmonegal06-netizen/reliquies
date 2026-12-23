@@ -6,7 +6,11 @@ const perfil=()=>{const n=navigator,m=n.deviceMemory||8,c=n.hardwareConcurrency|
 const def=()=>({v:1,frag:0,heroes:Object.fromEntries(HERO_IDS.map(h=>[h,{lv:1,xp:0,pts:0,up:{},suit:0,suits:[0]}])),done:{},best:{},coll:{},relics:[],unlocked:['vertex','aegis'],rq:0,pit:0,opn:0,rqv:0,free:false,mon:{a:{},s:{},c:{},r:{},p:0,ev:0,seen:0,n:0,mil:{},st:0,ed:''},day:'',rep:[],repN:0,seen:{},opt:{gfx:perfil(),gfxA:true,lang:'',mus:.7,sfx:.85,sens:1,diff:1,inv:false,size:1,auto:true,shake:1}});
 export class Save{
   constructor(){this.d=def();this.ok=true;try{const o=Portal.llegeix(K);if(o)this.merge(o);}catch{this.ok=false;}}
-  merge(o){const d=def();for(const k in d)if(o[k]!==undefined&&typeof o[k]===typeof d[k])d[k]=Array.isArray(d[k])||typeof d[k]!=='object'?o[k]:k==='heroes'?Object.fromEntries(HERO_IDS.map(h=>[h,{...d.heroes[h],...(o.heroes[h]||{})}])):{...d[k],...o[k]};if(!d.rqv){d.rqv=1;d.rq+=Math.min(10,Object.keys(d.done).length);}if(o.opt&&o.opt.gfxA===undefined)d.opt.gfxA=false;this.d=d;}
+  merge(o){const d=def(),vell=o.opt&&o.opt.gfxA===undefined;o={...o};
+    // una partida danyada o editada a mà no ha d'arrossegar valors impossibles
+    const net=(b,x)=>{const r={...b};for(const k in x||{})if(!(k in b)||typeof x[k]===typeof b[k]&&x[k]!==null&&(typeof x[k]!=='number'||isFinite(x[k])))r[k]=x[k];return r;};
+    o.opt=o.opt&&net(d.opt,o.opt);if(o.opt&&!['rendiment','equilibrat','qualitat'].includes(o.opt.gfx))o.opt.gfx=d.opt.gfx;o.heroes=Object.fromEntries(HERO_IDS.map(h=>[h,net(d.heroes[h],o.heroes?.[h])]));if(Array.isArray(o.unlocked))o.unlocked=[...new Set([...d.unlocked,...o.unlocked.filter(h=>HERO_IDS.includes(h))])];for(const k in o)if(o[k]===null)delete o[k];
+    for(const k in d)if(o[k]!==undefined&&typeof o[k]===typeof d[k])d[k]=Array.isArray(d[k])||typeof d[k]!=='object'?o[k]:k==='heroes'?Object.fromEntries(HERO_IDS.map(h=>[h,{...d.heroes[h],...(o.heroes[h]||{})}])):{...d[k],...o[k]};if(!d.rqv){d.rqv=1;d.rq+=Math.min(10,Object.keys(d.done).length);}if(vell)d.opt.gfxA=false;this.d=d;}
   store(){this.ok=Portal.desa(K,this.d)!==false;}
   code(){return btoa(unescape(encodeURIComponent(JSON.stringify(this.d))));}
   load(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!o||o.v!==1||!o.heroes)return false;this.merge(o);this.store();return true;}catch{return false;}}

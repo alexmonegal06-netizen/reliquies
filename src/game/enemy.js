@@ -14,7 +14,7 @@ export class Enemy extends Actor{
       else if(this.type==='grunt'&&front&&this.stunT<=0&&!this.act&&Math.random()<.3){this.gb=1.3;this.an.play('block',1.3,true);}
       if(this.aura>0)d*=.55;}
     const r=super.hurt(d,src,o);if(this.D?.fly&&!this.dead&&(o.heavy||o.launch)){this.fly=false;this.rec=1.6;}return r;}
-  choose(){const G=this.G;let b=null,bs=1e9;for(const h of G.foes(this)){if(h.camo>0||h.lock)continue;const d=h.pos.distanceTo(this.pos)*(h===G.hero?.8:h.decoy?.55:h.stat?(G.stage?.k==='defend'?.75:2):1);if(d<bs){bs=d;b=h;}}this.t=b;return b;}
+  choose(){const G=this.G;let b=null,bs=1e9;for(const h of G.foes(this)){if(h.camo>0||h.lock)continue;const d=h.pos.distanceTo(this.pos)*(h===G.hero?.8:h.decoy?.55:h.stat?(G.stage?.k==='def'?1:2):1);if(d<bs){bs=d;b=h;}}this.t=b;return b;}
   hitT(range,arc,dmg,o={}){return this.G.cone(this,range,arc,dmg,{knock:4,...o});}
   telegraph(t,ub){const h=this.t;if(h){this.G.threat(h,t,this,ub);}}
   atk(clip,dur,at,fn,o={}){this.telegraph(dur*at,o.ub);this.start({clip,dur,ev:[[at,fn]],...o});}
@@ -57,7 +57,7 @@ export class Enemy extends Actor{
       if(this.cd<=0&&d<3.4){this.cd=rand(1.4,2.4);this.telegraph(.35);this.start({clip:'swingR',dur:1.5,sup:1,ev:[[.22,()=>this.hitT(3.6,2,this.dmg*.7)],[.3,()=>this.an.play('swingL',.55)],[.48,()=>this.hitT(3.6,2,this.dmg*.7)],[.56,()=>{this.an.play('slam',.6);this.telegraph(.3,1);}],[.8,()=>{this.hitT(4.2,1.4,this.dmg*1.3,{heavy:1,ub:1,knock:9});G.fx.ring(this.hand(0,1.5,0),this.color,5);G.sfx('quake',this.pos);}]]});}
       else if(this.cd<=0&&d>6&&d<18){this.cd=rand(2,3.4);const v=t.pos.clone().sub(this.pos).setY(0).normalize();let hit=0;this.telegraph(.5);this.start({clip:'charge',dur:.95,free:1,sup:1,tick:(dt,a)=>{if(a.u<.45)this.vel.set(0,this.vel.y,0);else{this.vel.set(v.x*26,0,v.z*26);if(!hit&&this.pos.distanceTo(t.pos)<2.6){hit=1;t.hurt(this.dmg*1.2,this,{heavy:1,knock:9});G.fx.slash(this.c,this.yaw,this.color,3.4);}}}});}
       else this.moveTo(t.pos,S,2.6);break;}
-     case'giant':{if(this.cd<=0){if(d<6.5){this.cd=rand(1.6,2.8);ATK[pick(['slam','stomp','sweep'])](this,G,t);}else if(d<32&&Math.random()<.02+dt){this.cd=rand(3,4.5);ATK.rocks(this,G,t);}else this.moveTo(t.pos,S,4);}else this.moveTo(t.pos,S,4.5);break;}
+     case'giant':{if(this.cd<=0){if(d<6.5){this.cd=rand(1.6,2.8);ATK[pick(['slam','stomp','sweep'])](this,G,t);}else if(d<32&&Math.random()<dt*2.2){this.cd=rand(3,4.5);ATK.rocks(this,G,t);}else this.moveTo(t.pos,S,4);}else this.moveTo(t.pos,S,4.5);break;}
     }}
   lead(t,p,sp){const T=p.distanceTo(t.pos)/sp*.7;return t.c.addScaledVector(t.vel,T).sub(p).normalize();}
   dodgeProj(dt){if(this.ddT>0){this.ddT-=dt;return false;}for(const q of this.G.projs)if(q.src.team==='hero'&&!q.pierce){const v=this.c.sub(q.pos),L=v.length();if(L<7&&v.normalize().dot(q.dir)>.93){this.ddT=2.4;if(Math.random()<.4){const s=this.side;this.start({clip:'dash',dur:.35,free:1,tick:()=>this.vel.set(q.dir.z*s*15,Math.min(0,this.vel.y),-q.dir.x*s*15)});this.invT=.25;return true;}}}return false;}

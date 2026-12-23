@@ -19,7 +19,7 @@ export class UI extends Menus{
     const F=q('.fx');this.fl=[];for(let i=0;i<30;i++)this.fl.push({e:$('<div class="fl"></div>',F),t:9});this.eh=[];for(let i=0;i<7;i++)this.eh.push({e:$('<div class="ehp" hidden><div class="bar"><i></i></div></div>',F)});this.th=[];for(let i=0;i<4;i++)this.th.push($('<div class="thr" hidden></div>',F));
     this.C=$(`<div id="cin" data-ui hidden><div class="blk"></div><div class="sub"><b></b><p></p></div><button class="skip">Salta l’escena</button></div>`,root);this.C.onclick=e=>{if(e.target.closest('.skip'))G.cine?.finish();else if(G.cine)G.cine.tap=1;};
     this.F=$('<div class="fla"></div>',root);this.M=$('<div id="menu" class="corre" data-ui hidden></div>',root);this.X=$('<div data-ui class="box corre" hidden></div>',root);this.L=$('<div id="load" data-ui hidden></div>',root);
-    G.input.bind(root,q('.stick'),q('.knob'));if(!G.input.touch)root.classList.add('nt');G.input.onUnlock=()=>this.pause();this.size();addEventListener('resize',()=>this.size());root.addEventListener('click',e=>{if(e.target.closest('button'))G.audio.play('ui',.6);});this.v=V();this.initMenus();this.mapInit();}
+    G.input.bind(root,q('.stick'),q('.knob'));if(!G.input.touch)root.classList.add('nt');G.input.onUnlock=()=>this.pause();G.input.onAway=()=>{if(!G.auto&&!G.test)this.pause();};this.size();addEventListener('resize',()=>this.size());root.addEventListener('click',e=>{if(e.target.closest('button'))G.audio.play('ui',.6);});this.v=V();this.initMenus();this.mapInit();}
   size(){const w=view.w,h=view.h,m=Math.min(w,h);const k=(m>700?1.18:h<w?clamp((h-20)/372,.78,1):clamp(w/420,.78,1))*(this.G.input.touch?1:.74)*this.G.save.d.opt.size;this.root.style.setProperty('--b',k);}
   reset(){this.rq=[];this.rT=0;this.bT=0;this.tp=null;for(const s of['.rad','.ban','.tip'])this.q(s).hidden=true;this.boss(null);this.objective('');for(const f of this.fl){f.t=9;f.e.style.opacity=0;}}
   showHud(on){this.H.classList.toggle('off',!on);}
@@ -29,9 +29,11 @@ export class UI extends Menus{
   float(t,p,c,k=1){let f=this.fl[0];for(const x of this.fl)if(x.t>f.t)f=x;const txt=typeof t==='string';f.p=p.clone();f.t=0;f.L=txt?1:.7;f.k=k;f.e.textContent=t;f.e.style.color=c;f.vx=txt?0:(Math.random()-.5)*50;}
   flash(c,t){if(this.G.fast)return;const e=this.F;e.style.transition='none';e.style.background=c;e.style.opacity=.8;e.offsetWidth;e.style.transition=`opacity ${t}s`;e.style.opacity=0;}
   hurt(k){const e=this.q('.vig');e.style.transition='none';e.style.opacity=clamp(.25+k*3);e.offsetWidth;e.style.transition='opacity .6s';e.style.opacity=0;}
-  radio(n,t,c='#fff',T){this.rq=this.rq||[];if(this.rq.length>3)this.rq.shift();this.rq.push([n,t,c,T||2.6+t.length*.045]);}
+  radio(n,t,c='#fff',T){this.rq=this.rq||[];if(this.rq.length>3)this.rq.shift();this.rq.push([n,this.tecla(t),c,T||2.6+t.length*.045]);}
   banner(t,s,c,c2){const b=this.q('.ban');b.hidden=true;b.offsetWidth;b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.textContent=s;b.style.setProperty('--rc',c2||c);this.bT=1.5;}
-  objective(t){this.q('.obj p').textContent=t||'';if(t)this.G.audio.play('ok',.4);}
+  // amb teclat, els textos anomenen la tecla i no el botó de la pantalla
+  tecla(t){return this.G.input.touch?t:t.replace(/\bSALT\b/,'ESPAI').replace(/\bJUMP\b/,'SPACE');}
+  objective(t){this.q('.obj p').textContent=this.tecla(t||'');if(t)this.G.audio.play('ok',.4);}
   boss(b){this.bs=b;const e=this.q('.boss');e.hidden=!b;if(b){e.querySelector('h3').textContent=b.name;e.querySelector('h3').style.color=b.color;const B=e.querySelector('.bar'),n=b.D.ph.length;B.querySelectorAll('em').forEach(x=>x.remove());for(let i=1;i<n;i++)$(`<em style="left:${i/n*100}%"></em>`,B);}}
   bossCard(n,t,c){this.banner(n,t,c,c);this.bT=2.4;}
   cineOn(){this.showHud(false);this.C.hidden=false;this.C.style.pointerEvents='';this.sub('','','');}
@@ -66,7 +68,7 @@ export class UI extends Menus{
   // ---- tutorial contextual: cada consell surt un cop i desapareix quan fas l'acció ----
   tips(dt){const G=this.G,S=G.save.d.seen,h=G.hero,k=!G.input.touch,e=this.q('.tip');if(G.auto)return;this.tT=(this.tT||0)+dt;
     if(this.tp){const T=this.tp;if(T.ok(G,h)||this.tT>T.max){S[T.id]=1;G.save.store();this.tp=null;this.tT=0;e.hidden=true;}return;}if(this.tT<.9||G.mission?.def.k==='train')return;
-    const T=TIPS.find(t=>!S[t.id]&&t.when(G,h));if(T){this.tp={...T,max:T.max||12};this.tT=0;e.textContent=k&&T.k||T.t;e.hidden=false;this.x0=h.pos.clone();this.y0=G.camYaw;}}
+    const T=TIPS.find(t=>!S[t.id]&&t.when(G,h));if(T){this.tp={...T,max:T.max||12};this.tT=0;e.textContent=(k&&T.k||T.t).replace('WASD',G.input.mv);e.hidden=false;this.x0=h.pos.clone();this.y0=G.camYaw;}}
 }
 Object.defineProperties(UI.prototype,Object.getOwnPropertyDescriptors(MapUI));
 const fight=G=>G.enemies.some(e=>!e.dead&&e.aggro);

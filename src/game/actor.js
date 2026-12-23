@@ -47,12 +47,13 @@ export class Actor{
     // moviment
     const w=this.want;let mv=!this.dead&&this.stunT<=0&&this.rootT<=0;if(this.rootT>0&&!this.dead){w.set(0,0,0);}
     if(!mv)w.set(0,0,0);const drag=this.stunT>0?(this.ground?6:.6):this.ground||this.fly?(this.accel||11):3.2;
-    if(!this.act?.free){this.vel.x=damp(this.vel.x,w.x,drag,dt);this.vel.z=damp(this.vel.z,w.z,drag,dt);if(this.fly&&this.stunT<=0)this.vel.y=damp(this.vel.y,w.y,8,dt);else if(!this.noGrav)this.vel.y=Math.max(-46,this.vel.y-(this.act?.grav??1)*G0*dt);}
-    const L=Math.hypot(this.vel.x,this.vel.y,this.vel.z)*dt,n=Math.min(6,Math.max(1,Math.ceil(L/.6)));let nr=null;
+    if(!this.act?.free){const wk=this.wet&&!this.fly&&this.el!=='aigua'?1-.42*this.wet:1;this.vel.x=damp(this.vel.x,w.x*wk,drag,dt);this.vel.z=damp(this.vel.z,w.z*wk,drag,dt);if(this.fly&&this.stunT<=0)this.vel.y=damp(this.vel.y,w.y,8,dt);else if(!this.noGrav)this.vel.y=Math.max(-46,this.vel.y-(this.act?.grav??1)*G0*dt);}
+    const lq=W.liqY,wa=lq!==undefined&&W.liqK==='water',fl=wa?lq-this.h*(this.dead?.2:.62)+(this.swim?Math.sin(this.G.time*2.2+this.r*9)*.05:0):lq!==undefined?lq-this.h*(this.team==='hero'?.12:.28):-1e9;this.swim=false;const L=Math.hypot(this.vel.x,this.vel.y,this.vel.z)*dt,n=Math.min(6,Math.max(1,Math.ceil(L/.6)));let nr=null;
     for(let i=0;i<n;i++){this.pos.addScaledVector(this.vel,dt/n);if(!this.ghostWalk){const q=W.collide(this.pos,this.r,this.h,this.ground?.75:.35);if(q)nr=q;}
-      const g=W.ground(this.pos.x,this.pos.z,this.pos.y+.05);
-      if(this.pos.y<=g+.001||(this.ground&&!this.fly&&this.vel.y<=0&&this.pos.y-g<.55)){const vy=this.vel.y;this.pos.y=g;if(vy<0||this.ground){if(!this.ground)this.onLand&&this.onLand(vy);this.ground=true;this.vel.y=Math.max(0,this.fly?this.vel.y:0);if(this.airT&&this.stunT>0&&!this.dead){this.stunT=Math.min(this.stunT,.45);}this.airT=0;}}
+      let g=W.ground(this.pos.x,this.pos.z,this.pos.y+.05);if(g<fl){g=fl;this.swim=wa;}
+      if(this.pos.y<=g+.001||(this.ground&&!this.fly&&this.vel.y<=0&&this.pos.y-g<.55)){const vy=this.vel.y;this.pos.y=g;if(vy<0||this.ground){if(!this.ground){if(wa&&g<lq-.12)this.G.splash(this,vy);else this.onLand&&this.onLand(vy);}this.ground=true;this.vel.y=Math.max(0,this.fly?this.vel.y:0);if(this.airT&&this.stunT>0&&!this.dead){this.stunT=Math.min(this.stunT,.45);}this.airT=0;}}
       else if(this.pos.y>g+.05)this.ground=false;}
+    this.wet=wa&&this.ground?clamp((lq-this.pos.y)/this.h-.12,0,.5)*2:0;if(wa&&!this.dead&&this.pos.y<lq-.08&&this.pos.y+this.h>lq&&(this.wkT=(this.wkT||0)-dt)<=0)this.G.wake(this);
     this.wall=nr;if(!this.ground)this.airT+=dt;
     if(this.pos.y>75)this.pos.y=75;
     if(this.pos.y<W.killY){this.pos.set(this.pos.x*.7,30,this.pos.z*.7);this.vel.set(0,0,0);}
