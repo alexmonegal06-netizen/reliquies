@@ -11,7 +11,7 @@ export function texts(src){const ast=parse(src,{ecmaVersion:2023,sourceType:'mod
   const guion=s=>/^[\wç]+\|\w*\|/.test(s)?[[s.lastIndexOf('|')+1,s.slice(s.lastIndexOf('|')+1)]]:/^!title:/.test(s)?(()=>{let p=7;return s.slice(7).split(':').map(x=>{const q=[p,x];p+=x.length+1;return q;});})():/^[!+\-][a-zA-Z]/.test(s)?[]:null;
   const veu=(n,pare,clau)=>{if(!n||typeof n.type!=='string')return;
     if(n.type==='ImportDeclaration'||n.type==='ExportNamedDeclaration'&&n.source)return;
-    if(n.type==='Literal'&&typeof n.value==='string'){if(clau==='key')return;const s=n.value,g=guion(s);if(!g&&(GL.test(s)||CSS.test(s)&&!/<\w/.test(s)||/^[\x00-\x7F]*$/.test(s)&&!/[ ]/.test(s)&&!/^[A-Z][a-z]+[!?]?$/.test(s)))return;
+    if(n.type==='Literal'&&typeof n.value==='string'){if(clau==='key')return;const s=n.value,g=guion(s);if(!g&&(GL.test(s)||CSS.test(s)&&!/<\w/.test(s)||/^[\x00-\x7F]*$/.test(s)&&!/[ ]/.test(s)&&!/^[A-Z][a-z]+(-[a-z]+)*[!?]?$/.test(s)&&!/<\w[^>]*>[^<]*[a-z]{2}/i.test(s)))return;
       for(const[o,t]of g||runs(s,{tag:0})){const[k,x]=net(t);if((x.match(/\p{L}/gu)||[]).length>1)out.push({n,o:o+k,t:x,s});}return;}
     if(n.type==='TemplateLiteral'){const all=n.quasis.map(q=>q.value.cooked).join('§');if(!GL.test(all)){const st={tag:0};n.quasis.forEach(q=>{const s=q.value.cooked;if(!/</.test(all)&&CSS.test(s))return;for(const[o,t]of runs(s,st)){const[k,x]=net(t);if((x.match(/\p{L}/gu)||[]).length>1||/^(a|i|o|s)$/.test(x)||x[0]==='»')out.push({n:q,tpl:1,o:o+k,t:x,s,all});}});}n.expressions.forEach(e=>veu(e,n,'e'));return;}
     for(const k in n){const v=n[k];if(Array.isArray(v))v.forEach(x=>veu(x,n,k));else if(v&&typeof v==='object'&&typeof v.type==='string')veu(v,n,k==='key'&&n.computed?'k':k);}};
