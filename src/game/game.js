@@ -6,8 +6,8 @@ import {FX} from '../gfx/fx.js';
 import {prep,ready,trim,TOUCH} from '../gfx/forge.js';
 import {RelicScene} from './relic.js';
 import {firma} from './firma.js';
-import {U,makeRig,clearRigCache,retire} from '../gfx/body.js';
-import {World} from '../world/world.js';
+import {U,makeRig,clearRigCache,retire,charMaterial,inkMat} from '../gfx/body.js';
+import {World,encarregaCel} from '../world/world.js';
 import {Actor,Struct} from './actor.js';
 import {Hero,newCtl} from './hero.js';
 import {Enemy,Boss} from './enemy.js';
@@ -30,7 +30,15 @@ export class Game{
     this.reset();this.camYaw=0;this.camPitch=.22;this.camD=5;this.camP=V(0,5,-8);this.camF=V();this.fov=60;this.lookT=9;this.ts=1;this.slowT=0;this.stopT=0;this.auto=false;this.freeze=false;this.rockM=new THREE.MeshStandardMaterial({color:'#7a6a60',roughness:.9,emissive:'#ff5a1a',emissiveIntensity:.18});
   }
   reset(){this.free=false;this.style?this.style.reset():this.style=new Style(this);for(const a of[...(this.team||[]),...(this.enemies||[]),...(this.structs||[]),...(this.decoys||[])])a.remove();for(const p of this.projs||[])this.killProj(p);for(const p of this.pick||[])this.fx.kill(p.e);this.team=[];this.enemies=[];this.structs=[];this.decoys=[];this.projs=[];this.fields=[];this.timers=[];this.pick=[];this.threats=[];this.hero=null;this.link=0;this.comboN=0;this.comboT=0;this.usedInstant=false;this.lvK={hp:1,dmg:1,bhp:1};this.fx?.clear();this.boss=null;this.stage=null;}
-  level(id,variant){if(this.world&&this.world.id===id&&this.world.variant===(variant||'')&&!this.worldDirty)return;this.world?.dispose();this.world=new World(this.eng,this.fx,id,variant||'');this.eng.big(this.world.open);this.fx.gy=p=>this.world.ground(p.x,p.z,p.y+.5);this.worldDirty=false;this.eng.r.compile(this.scene,this.eng.cam);}
+  level(id,variant){if(this.world&&this.world.id===id&&this.world.variant===(variant||'')&&!this.worldDirty)return;this.world?.dispose();this.world=new World(this.eng,this.fx,id,variant||'');this.eng.big(this.world.open);this.fx.gy=p=>this.world.ground(p.x,p.z,p.y+.5);this.worldDirty=false;this.eng.encarrega();}
+  // primera càrrega: els materials dels personatges són els que més triguen. S'encarreguen ja, amb els mateixos llums que tindrà el món, mentre es construeix
+  avanca(){if(this.world||this.avT)return;const S=this.scene,E=this.eng,sun=new THREE.DirectionalLight(),hemi=new THREE.HemisphereLight(),en=new THREE.CubeTexture(),g=new THREE.BoxGeometry(.01,.01,.01),n=g.attributes.position.count;en.isPMREMTexture=true;for(let i=256;i>=8;i/=2)en.mipmaps.push({width:i,height:i});sun.castShadow=E.q.shadow>0;
+    for(const[k,z]of[['color',3],['aM',4],['aO',1],['skinIndex',4],['skinWeight',4]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*z),z));const sk=new THREE.Skeleton([new THREE.Bone()]),L=this.avT=[];this.avC=encarregaCel(E.r);
+    const posa=(m,pell)=>{const o=pell?new THREE.SkinnedMesh(g,m):new THREE.Mesh(g,m);if(pell)o.bind(sk,new THREE.Matrix4());L.push(o);S.add(o);};posa(charMaterial(),1);posa(charMaterial(true),1);posa(charMaterial(true));posa(charMaterial(false,null,new THREE.Texture()));const ink=inkMat(L[0].material.u);posa(ink,1);posa(ink);this.avD=[...L];
+    S.add(sun,hemi);const e0=S.environment,f0=S.fog;S.environment=en;S.fog=new THREE.Fog(0,1,2);E.encarrega();S.remove(...L);S.environment=null;S.fog=null;
+    // i les seves ombres: cada mena de malla (amb ossos, sense, repetida, amb dibuix) en vol un programa
+    if(E.q.shadow){const k=L.length,D=(side,map=null)=>new THREE.MeshDepthMaterial({side,map}),B=THREE.BackSide,Z=THREE.DoubleSide,t=new THREE.Texture();for(const s of[B,Z]){posa(D(s),1);posa(D(s));posa(D(s,t));}const im=new THREE.InstancedMesh(g,D(B),1);L.push(im);S.add(im);E.encarrega();S.remove(...L.slice(k));}
+    S.remove(sun,hemi);S.environment=e0;S.fog=f0;E.encarregaFiltres();}
   relic(id){const d=this.curDef;return!!d&&d.camp!==1&&this.save.d.relics.includes(id);}
   sfx(n,p){let v=1,pan=0;if(p&&this.state==='play'){const c=this.eng.cam,d=c.position.distanceTo(p);v=clamp(1.15-d/55)**1.5;_v.copy(p).sub(c.position).applyQuaternion(_q.copy(c.quaternion).invert());pan=clamp(_v.x/(d+4))*.7+Math.min(0,_v.x/(d+4))*.7;}if(!this.fast)this.audio.play(n,v,pan);}
   say(t,a,c){if(!this.fast)this.ui?.float(t,a.c.add(V(0,a.h*.55,0)),c,1);}
@@ -177,20 +185,28 @@ export class Game{
     const ar=view.w/view.h;if(this.menuMode==='hero'){const H=this.menuH;c.fov=ar<1?52:34;const off=ar<1?0:-1.15*H,dd=(ar<1?5.4:4.6)*Math.max(1,H*.95);c.position.set(off+.2,1.25*H,dd);c.lookAt(off,(ar<1?.55:.98)*H,0);}else if(ar>=1&&this.menuMode==='title'){const q=Math.sin(t*.16),k=Math.exp(-t*1.1);c.fov=38;c.position.set(-.75+q*.28,.5+.05*Math.sin(t*.3)+k*.5,7.3+k*2.2);c.lookAt(-1.05+q*.08,1.62,0);if(Math.random()<.35){const a=this.menuActs[Math.random()*this.menuActs.length|0];a&&this.fx.embers(a.pos,a.color,1.1,1,2.6,1.7);}}else if(ar>=1&&(this.menuActs||[]).length>5){c.fov=30;const q=Math.sin(t*.12);c.position.set(-1.55+q*.7,1.05+.1*Math.sin(t*.2),10.4-1.1*(1-Math.exp(-t*.7)));c.lookAt(-1.75,1.3,0);}else{c.fov=ar<1?70:42;const q=Math.sin(t*.12);c.position.set(q*1.6+(ar<1?0:.4),1.25+.15*Math.sin(t*.2),(ar<1?11:9.6)-Math.min(1,t*.2));c.lookAt(ar<1?0:-.9,ar<1?-1.9:1.5,0);}
     c.updateProjectionMatrix();this.fx.blobs(this.menuActs||[],this.fx.gy);this.world.update(dt,V(0,0,0));this.fx.shake=0;this.fx.update(dt);this.eng.render();}
   menuExit(){this.relOut();for(const a of this.menuActs||[])a.remove();this.menuActs=null;this.menuIds='';this.mq=[];}
-  toMenu(){this.cine?.abort();this.cine=null;this.reset();this.mission=null;this.curDef=null;this.cry=false;this.state='menu';this.level('ciutat','');this.audio.music('menu',45);this.input.on=false;this.input.clear();}
+  toMenu(){this.avanca();this.cine?.abort();this.cine=null;this.reset();this.mission=null;this.curDef=null;this.cry=false;this.state='menu';this.level('ciutat','');this.audio.music('menu',45);this.input.on=false;this.input.clear();}
   async startMission(def,ids,opt={}){
-    const F=this.foesOf(def);this.hold=1;await prep([...ids.flatMap(h=>h==='ragnor'?[['h','ragnor_h',0],['h',h,this.save.d.heroes[h].suit]]:[['h',h,this.save.d.heroes[h].suit]]),...F],this.eng.q.detail);this.hold=0;
+    const F=this.foesOf(def),dq=this.eng.q.detail,aviat=def.ob&&opt.noPre&&!opt.re;this.hold=1;this.avanca();const P=prep([...ids.flatMap(h=>h==='ragnor'?[['h','ragnor_h',0],['h',h,this.save.d.heroes[h].suit]]:[['h',h,this.save.d.heroes[h].suit]]),...(aviat?[]:F)],dq);
+    // qui juga per primer cop només espera el seu heroi: els enemics que faltin s'acaben d'esculpir mentre cau
+    const P2=aviat&&prep(F,dq);
     this.menuExit();this.reset();this.curDef=def;this.freeze=false;this.cry=def.v==='vidre'||!!def.cry;this.level(def.lvl,def.v);if(this.world.props.some(p=>!p.alive)){this.worldDirty=true;this.level(def.lvl,def.v);}
+    // el món i els models es fan alhora, i els programes gràfics del món ja s'encarreguen mentre s'esculpeixen els models
+    await P;
     const o=this.save.d.opt.diff,i=def.lv||1,avg=ids.reduce((a,x)=>a+this.save.d.heroes[x].lv,0)/ids.length;const L=Math.max(i,def.k==='side'?avg*.8:i);this.lvK={hp:(1+.075*(L-1))*[.75,1,1.25][o],dmg:(.72+.062*(L-1))*[.6,1,1.5][o],bhp:(1+.075*(L-1))*[.75,1,1.2][o]};
     {const n=Math.max(ids.length,(def.fix||[]).length),k=[.62,.62,.84,1,1.12][n]||1;this.lvK.bhp*=k*(def.ez||1);this.lvK.dmg*=(n<2?.72:1)*(def.ez||1);}
     clearRigCache(k=>k.startsWith('e_')||F.some(f=>f[0]==='b'&&k.startsWith('b_'+f[1]))||ids.some(x=>k.startsWith(x)));
     this.kos=0;const s=this.world.start||this.world.pts[0];ids.forEach((id,k)=>this.addHero(id,V(s.x+(k?(k%2?2.4:-2.4):0),s.y,s.z-(k?1.8:0))));this.hero=null;this.setHero(this.team[0]);const p1=this.world.start?this.world.pts[0]:this.world.pts[4];const y=yawTo(s,p1);for(const h of this.team)h.yaw=y;this.camYaw=y;this.camPitch=.2;this.camF.copy(this.hero.c);this.audio.root=[45,43,48,41,46,44,40,42,45][Object.keys({ciutat:0,base:0,regne:0,desert:0,alien:0,estacio:0,devastat:0,fortalesa:0,batalla:0}).indexOf(def.lvl)]||45;
-    this.warm(def);this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new(def.k==='open'?Open:def.k==='horda'?Horda:Mission)(this,def,opt);this.mission.begin();}
+    const ja=aviat?F.filter(f=>ready(f)):F,falten=F.filter(f=>!ja.includes(f));await this.warm(ja);this.hold=0;this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new(def.k==='open'?Open:def.k==='horda'?Horda:Mission)(this,def,opt);this.mission.begin();if(P2){const m=this.mission;P2.then(async()=>{const W=t=>new Promise(r=>setTimeout(r,t));for(const f of falten){if(this.mission!==m||!this.hero)return;const treu=this.mostra([f]);await W(70);treu();await W(120);}});}}
   // construeix ara els models i shaders de la missió perquè no hi hagi estrebades a mig combat
   foesOf(def){const T=new Map([['e_grunt',['e','grunt']]]);for(const s of def.wm||def.st){for(const w of s.w||[])for(const k in w)if(ENEMY_LOOKS[k])T.set('e_'+k,['e',k]);if(s.id&&BOSSES[s.id]){const l=BOSSES[s.id].look;T.set('b_'+l,['b',l]);}}return[...T.values()];}
   // un personatge que encara no ha sortit: munta'l, puja'l a la gràfica i deixa'l a punt mentre el joc és aturat
-  escalfa(L){const R=this.eng.r,rs=L.map(([k,id])=>{const l=(k==='e'?ENEMY_LOOKS:BOSS_LOOKS)[id],r=makeRig(l,l.mats,k+'_'+id,this.eng.q.detail);r.aura('#fff',.03);r.grp.position.copy(this.hero.c);r.grp.position.y-=60;r.grp.traverse(o=>{o.frustumCulled=false;const t=o.material?.map;if(t)R.initTexture(t);});this.scene.add(r.grp);return r;});R.compile(this.scene,this.eng.cam);this.eng.render();for(const r of rs){this.scene.remove(r.grp);retire(r.mat);r.mesh.skeleton.dispose();}}
-  warm(def){const net=this.fx.warm(this.hero.c,this.hero);this.camera(.1,{});this.escalfa(this.foesOf(def));net();}
+  escalfa(L){const treu=this.mostra(L);this.eng.encarrega();this.eng.render();treu();}
+  mostra(L){const R=this.eng.r,rs=L.map(([k,id])=>{const l=(k==='e'?ENEMY_LOOKS:BOSS_LOOKS)[id],r=makeRig(l,l.mats,k+'_'+id,this.eng.q.detail);r.aura('#fff',.03);r.grp.position.copy(this.hero.c);r.grp.position.y-=60;r.grp.traverse(o=>{o.frustumCulled=false;const t=o.material?.map;if(t)R.initTexture(t);});this.scene.add(r.grp);return r;});return()=>{for(const r of rs){this.scene.remove(r.grp);retire(r.mat);r.mesh.skeleton.dispose();}};}
+  async warm(L){const net=this.fx.warm(this.hero.c,this.hero);this.camera(.1,{});const treu=this.mostra(L);
+    // la gràfica acaba de preparar cada material el primer cop que el dibuixa: que sigui ara, sota terra, i no a mig salt
+    const D=this.avD||[];this.avD=null;for(const o of D){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.position.copy(this.hero.c);o.position.y-=60;this.scene.add(o);}
+    this.eng.encarrega();await this.eng.punt();this.eng.render();this.scene.remove(...D);treu();net();}
   playCine(lines,done,o){this.input.clear();this.cine=new Cine(this,lines,()=>{this.cine=null;this.ui?.cineOff();this.freeze=false;this.input.clear();if(this.hero){this.camYaw=this.hero.yaw;this.camF.copy(this.hero.c);this.lookT=0;}done&&done();},o);}
   // prova sense renderitzar: avança t segons a pas fix
   sim(t,dt=1/30){this.fast=true;let n=t/dt|0;while(n-->0&&this.state==='play'){U.time.value+=dt;if(this.cine){this.cine.abort(true);}this.step(dt);if(this.mission?.over)break;}this.fast=false;}

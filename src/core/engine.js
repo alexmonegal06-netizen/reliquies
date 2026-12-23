@@ -42,5 +42,13 @@ void main()`).replace('gl_FragColor = texture2D( tDiffuse, vUv );','vec2 sv=(vUv
   adapt(ms){if(ms>200)return;this.acc+=ms;if(++this.n<40)return;const a=this.acc/this.n;this.acc=this.n=0;this.fps=1000/a;if(this.wait>0){this.wait--;return;}if(this.lock>0){this.lock--;return;}
     if(a>20.5){this.good=0;if(!this.L)this.a0=a;if(this.up){this.cap=this.L+1;this.up=0;}if(this.L<STEP.length-1)this.lvl(this.L+1);else if(a>30&&this.auto?.()){this.wait=3;}else if(this.a0&&a>this.a0*.93){this.lock=90;this.a0=0;this.lvl(0);}}
     else{this.up=0;if(a<17.4&&this.L>(this.cap||0)&&++this.good>12){this.good=0;this.up=1;this.lvl(this.L-1);}}}
+  // encarrega tots els programes de l'escena per al mateix llenç on es dibuixarà (si no, en surten uns altres i no serveixen)
+  encarrega(){const r=this.r,t=r.getRenderTarget();if(this.comp)r.setRenderTarget(this.comp.renderTarget1);r.compile(this.scene,this.cam);r.setRenderTarget(t);}
+  // els filtres de pantalla (resplendor, ombres de contacte…) també es poden encarregar abans d'hora
+  encarregaFiltres(){if(!this.comp)return;const r=this.r,t=r.getRenderTarget(),S=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2).deleteAttribute('normal'),M=new Set(),cull=o=>{for(const v of Object.values(o||{}))for(const x of[].concat(v))if(x?.isMaterial)M.add(x);};for(const p of this.comp.passes){cull(p);cull(p.fsQuad?.material&&{m:p.fsQuad.material});}const fi=this.comp.passes.at(-1).material;for(const m of M)if(m!==fi)S.add(new THREE.Mesh(g,m));r.setRenderTarget(this.comp.renderTarget1);r.compile(S,this.cam);r.setRenderTarget(t);g.dispose();}
+  // espera que la gràfica els tingui, sense aturar la pàgina: així els fa tots alhora
+  async punt(max=20000){const t=performance.now();while(!this.lost&&performance.now()-t<max&&!this.r.info.programs.every(p=>p.isReady()))await new Promise(r=>setTimeout(r,12));
+    // «llest» no ho és del tot fins que s'hi consulta per primer cop: es fa ara i no a mig joc
+    for(const p of this.r.info.programs)if(!this.lost&&p.isReady())p.getUniforms();}
   render(){if(this.lost)return;const sm=this.r.shadowMap;if(this.q.shadow&&(this.half||this.q.shadow<2000)){sm.autoUpdate=false;this.fr=(this.fr||0)+1;if(this.fr%2)sm.needsUpdate=true;}else sm.autoUpdate=true;this.fill.position.copy(this.cam.position);this.cam.getWorldDirection(this.fill.target.position).add(this.cam.position);if(this.comp)this.comp.render();else this.r.render(this.scene,this.cam);}
 }

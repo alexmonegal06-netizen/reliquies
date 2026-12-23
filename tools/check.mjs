@@ -1,5 +1,6 @@
 // Comprovacions ràpides sense navegador: sintaxi, coherència de dades i compilació.
 import {make} from './build.mjs';
+import {models} from './models.mjs';
 import {MISSIONS,SIDE,CHRON,TRAIN} from '../src/data/missions.js';
 import {HEROES,HERO_IDS,STORY_IDS,RELICS} from '../src/data/heroes.js';
 import {ENEMIES,BOSSES} from '../src/data/enemies.js';
@@ -14,5 +15,6 @@ for(const s of[...WORLD.wm,...EV.flatMap(e=>e.st),...ACTS.flatMap(a=>a.st)])for(
 for(let i=0;i<400;i++){const e=errant('2027-'+i);ok(BOSSES[e.st[0].id]&&e.p>=8&&e.p<48&&KIND.errant,'errant '+i);}{const D={day:'',rq:0};takeGift(D);takeGift(D);ok(D.rq===1,'la relíquia diària només es dona un cop');}
 const un=new Set(['vertex','aegis',...MISSIONS.flatMap(m=>m.unlock||[])]);ok(STORY_IDS.every(h=>un.has(h)),'algun heroi no es desbloqueja');const rel=MISSIONS.filter(m=>m.camp===2).map(m=>m.relic).filter(Boolean);ok(RELICS.every(r=>rel.includes(r.id)),'falten relíquies: '+RELICS.filter(r=>!rel.includes(r.id)).map(r=>r.id));
 for(let n=1;n<=120;n++)for(const m of[.6,.8,1])for(let i=0;i<20;i++){const o=onada(n,m),t=Object.values(o.w).reduce((a,b)=>a+b,0);ok(o.cap?BOSSES[o.cap]:t>0,'onada buida '+n);ok(t<=30,'onada massa gran '+n+': '+t);for(const k in o.w)ok(ENEMIES[k],'onada: enemic '+k);}
+bad.push(...await models()); // tots els models s'esculpeixen al fil a part
 await make().catch(e=>bad.push(e.message)); // compila i comprova que no quedi cap text sense traduir
 console.log(bad.length?'ERRORS:\n'+bad.join('\n'):'Tot correcte');process.exit(bad.length?1:0);

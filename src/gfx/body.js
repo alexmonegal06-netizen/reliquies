@@ -185,7 +185,7 @@ export function charMaterial(two=false,u0=null,map=null){
   m.customProgramCacheKey=()=>'char'+two+!!map;return m;
 }
 // contorn de tinta: la mateixa malla inflada uns píxels i vista per dins
-const inkMat=u=>new THREE.ShaderMaterial({side:THREE.BackSide,vertexColors:true,uniforms:{uTime:u.uTime,uWind:u.uWind,uGhost:u.uGhost},vertexShader:`#include <common>
+export const inkMat=u=>new THREE.ShaderMaterial({side:THREE.BackSide,vertexColors:true,uniforms:{uTime:u.uTime,uWind:u.uWind,uGhost:u.uGhost},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
 attribute vec4 aM;uniform float uTime,uWind;varying vec3 c;varying float gl;void main(){
 #include <skinbase_vertex>

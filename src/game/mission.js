@@ -5,6 +5,7 @@ import {Struct} from './actor.js';
 import {CHRON} from '../data/missions.js';
 import {BOSSES} from '../data/enemies.js';
 import {RELICS} from '../data/heroes.js';
+import {ready} from '../gfx/forge.js';
 export class Mission{
   constructor(G,def,opt){this.G=G;this.def=def;this.opt=opt;this.i=-1;this.xp=0;this.frag=0;this.kos=0;this.t=0;this.q=[];this.over=false;this.marks=[];this.things=[];this.ck=0;this.air=0;this.plT=1;this.maxCombo=0;this.cap=G.eng.q.part>1000?13:10;}
   pt(i){const P=this.G.world.pts;return P[(i+P.length)%P.length];}
@@ -24,7 +25,7 @@ export class Mission{
     if(s.cin&&!this.opt.noCine)G.playCine(s.cin,run);else run();}
   waves(w,at){this.wv=w.map(o=>({...o}));this.wAt=at;this.wi=-1;this.wT=0;}
   waveTick(dt,loop){const G=this.G,s=this.s,alive=G.enemies.filter(e=>!e.dead).length+this.air;
-    if(this.q.length){this.wT-=dt;if(this.wT<=0&&alive<this.cap){this.wT=.28;const t=this.q.shift(),a=rand(TAU),r=rand(6,13),p=V(this.wAt.x+Math.cos(a)*r,this.wAt.y+2,this.wAt.z+Math.sin(a)*r);const surt=()=>{const e=G.spawn(t,p,true);if(t==='giant'&&s.feble)e.hp=e.maxHp*=s.feble;return e;};if(s.meteor){const g=t==='giant';this.air++;G.meteor(p,g?7:2.6,()=>{this.air--;const e=surt();if(g&&!this.over){G.slowmo(.3,.9);G.hero.ultC=100;G.ui?.banner(e.name||'Colós','La teva definitiva és a punt','#ff4a2a','#ff4a2a');G.sfx('roar',e.pos);}},g?1.2:.7);}else surt();}return false;}
+    if(this.q.length){this.wT-=dt;if(this.wT<=0&&alive<this.cap&&(G.fast||ready(['e',this.q[0]]))){this.wT=.28;const t=this.q.shift(),a=rand(TAU),r=rand(6,13),p=V(this.wAt.x+Math.cos(a)*r,this.wAt.y+2,this.wAt.z+Math.sin(a)*r);const surt=()=>{const e=G.spawn(t,p,true);if(t==='giant'&&s.feble)e.hp=e.maxHp*=s.feble;return e;};if(s.meteor){const g=t==='giant';this.air++;G.meteor(p,g?7:2.6,()=>{this.air--;const e=surt();if(g&&!this.over){G.slowmo(.3,.9);G.hero.ultC=100;G.ui?.banner(e.name||'Colós','La teva definitiva és a punt','#ff4a2a','#ff4a2a');G.sfx('roar',e.pos);}},g?1.2:.7);}else surt();}return false;}
     if(alive<=(this.wi<this.wv.length-1||loop?1:0)){if(this.wi>=this.wv.length-1&&!loop)return alive===0;this.wi=loop?(this.wi+1)%this.wv.length:this.wi+1;for(const[k,n]of Object.entries(this.wv[this.wi]))for(let i=0;i<n;i++)this.q.push(k);this.q.sort(()=>Math.random()-.5);if(s.ulti===this.wi)this.q.sort((a,b)=>(b==='giant')-(a==='giant'));this.wT=.3;}return false;}
   setup(s){const G=this.G,at=s.at!==undefined?this.pt([].concat(s.at)[0]):G.hero.pos.clone();this.at=at;
     switch(s.k){case'go':this.mark(at);break;case'kill':this.mark(at,'#ff6a5a');this.started=false;this.waves(s.w,at);break;
