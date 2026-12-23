@@ -7,12 +7,22 @@ const up=V(0,1,0);
 export class Enemy extends Actor{
   constructor(G,type,pos){const D=ENEMIES[type],k=G.lvK;super(G,{id:type,name:D.name,team:'enemy',look:ENEMY_LOOKS[type],key:'e_'+type,style:D.style,pos,hp:D.hp*k.hp,speed:D.speed,poise:D.poise,stagMax:D.stagMax,color:D.color,fly:D.fly,r:type==='giant'?.4:.42});
     this.type=type;this.D=D;this.dmg=D.dmg*k.dmg;this.tt=rand(.4);this.cd=rand(.6,2);this.side=Math.random()<.5?1:-1;this.accel=9;this.aggro=false;this.xp=D.xp;this.alt=rand(4.5,7);if(D.fly)this.poise0=1;if(G.cry)this.rig.u.uCry.value=.55;}
+  // salt a l'esquena de t i tall: el reflex l'avisa amb un anell on apareixerà
+  salt(t,k=1){const G=this.G,a=t.yaw+Math.PI+rand(-.5,.5),p=V(t.pos.x+Math.sin(a)*2.4,t.pos.y+.2,t.pos.z+Math.cos(a)*2.4);G.world.collide(p,this.r,this.h);G.fx.burst(this.c,this.color,12,5);G.sfx('warp',this.pos);this.pos.copy(p);this.vel.set(0,0,0);this.face(t);this.sync(0);G.fx.ring(p,this.color,2.6,.4);G.fx.burst(this.c,this.color,12,5);
+    this.atk('swingR',.8,.52,()=>{this.hitT(3,2,this.dmg*k,{knock:6});G.fx.slash(this.c,this.yaw,this.color,2.8);G.sfx('slash',this.pos);},{sup:k>1?1:0});}
+  die(src,o){super.die(src,o);const G=this.G,p=this.pos.clone();
+    if(this.type==='espurna'&&!this.pet&&!o?.quiet){G.fx.warn(p,3.6,.4,this.color);G.after(.4,()=>this.peta(p,0));}
+    if(this.type==='teixidora')for(const e of this.fils||[])if(!e.dead&&!e.gone){e.fil=0;e.stunT=Math.max(e.stunT,1.4);e.an.play('stun',1.4,true);G.fx.burst(e.c,this.color,10,5);}}
+  // esclat: sempre fereix els seus; a l'equip, només si ha arribat a detonar
+  peta(p,h){const G=this.G,q=p.clone().add(V(0,.8,0));G.fx.explode(q,this.color,4);G.sfx('boom',p);G.fx.shakeAt(p,.25);if(h)G.area(p,3.8,this.dmg*1.25,this,{heavy:1,launch:6,knock:8});for(const e of[...G.enemies])if(e!==this&&!e.dead&&!e.gone&&e.pos.distanceTo(p)<4+e.r)e.hurt((e.type==='boss'?30:58)*G.lvK.hp,null,{heavy:1,knock:6,color:this.color});}
   hurt(d,src,o={}){
     if(!this.dead){this.aggro=true;const front=src&&Math.abs(angDiff(this.yaw,yawTo(this.pos,o.at||src.pos)))<1.1;
       if(this.type==='brute'&&front&&!this.act&&this.stunT<=0&&!o.heavy){d*=.3;o={...o,quiet:1};this.G.sfx('clank',this.pos);this.G.fx.hit(this.hand(.3,.8,.6),'#ffd98a');}
       else if(this.gb>0&&front&&this.stunT<=0){if(o.heavy){this.gb=0;this.stunT=1.2;this.an.play('stun',1.2,true);this.G.say('Guàrdia trencada',this,'#ffe27a');}else{d*=.18;o={...o,quiet:1};this.G.sfx('clank',this.pos);this.G.fx.hit(this.hand(0,.6,.7),'#ffd98a');}}
       else if(this.type==='grunt'&&front&&this.stunT<=0&&!this.act&&Math.random()<.3){this.gb=1.3;this.an.play('block',1.3,true);}
-      if(this.aura>0)d*=.55;}
+      if(this.par>0&&this.stunT<=0&&src&&front){if(o.heavy){this.par=0;this.cancel();this.stunT=1.6;this.an.play('stun',1.6,true);this.G.say('Guàrdia trencada',this,'#ffe27a');this.G.sfx('break',this.pos);}
+        else{this.G.sfx('parry',this.pos);this.G.fx.hit(this.hand(0,.6,.7),this.color);if(src.pos.distanceTo(this.pos)<5.5){this.par=0;this.cancel();this.invT=.5;this.ghost=.7;this.G.after(.3,()=>{this.ghost=0;if(!this.dead&&!this.gone&&!src.dead)this.salt(src,1.35);});}return 0;}}
+      if(this.aura>0)d*=.55;if(this.fil>0){d*=.25;o={...o,quiet:1};this.G.fx.burst(this.c,'#c98aff',5,4,.3,.14);}}
     const r=super.hurt(d,src,o);if(this.D?.fly&&!this.dead&&(o.heavy||o.launch)){this.fly=false;this.rec=1.6;}return r;}
   choose(){const G=this.G;let b=null,bs=1e9;for(const h of G.foes(this)){if(h.camo>0||h.lock)continue;const d=h.pos.distanceTo(this.pos)*(h===G.hero?.8:h.decoy?.55:h.stat?(G.stage?.k==='def'?1:2):1);if(d<bs){bs=d;b=h;}}this.t=b;return b;}
   hitT(range,arc,dmg,o={}){return this.G.cone(this,range,arc,dmg,{knock:4,...o});}
@@ -21,7 +31,7 @@ export class Enemy extends Actor{
   moveTo(p,sp,keep=0){const q=p.clone().sub(this.pos);q.y=0;const L=q.length();if(L<keep){this.want.set(0,0,0);return L;}q.divideScalar(L||1);if(this.avT>0){q.applyAxisAngle(up,this.avS*1.2);}this.want.copy(q.multiplyScalar(sp));return L;}
   update(dt){
     const G=this.G;if(this.dead){this.want.set(0,0,0);this.baseUpdate(dt);if(this.deadT>1.7)this.remove();return;}
-    this.tt-=dt;this.cd-=dt;if(this.avT>0)this.avT-=dt;if(this.gb>0){this.gb-=dt;if(this.gb<=0&&!this.act)this.an.stop();}if(this.aura>0)this.aura-=dt;if(this.rec>0&&this.stunT<=0){this.rec-=dt;if(this.rec<=0)this.fly=true;}
+    this.tt-=dt;this.cd-=dt;if(this.avT>0)this.avT-=dt;if(this.gb>0){this.gb-=dt;if(this.gb<=0&&!this.act)this.an.stop();}if(this.aura>0)this.aura-=dt;if(this.fil>0)this.fil-=dt;if(this.par>0)this.par-=dt;if(this.rec>0&&this.stunT<=0){this.rec-=dt;if(this.rec<=0)this.fly=true;}
     if(this.tt<=0||!this.t||this.t.dead||this.t.gone){this.tt=rand(.4,.8);this.choose();}
     const t=this.t;if(!t){this.want.set(0,0,0);this.baseUpdate(dt);return;}
     if(!this.aggro){if(this.pos.distanceTo(t.pos)<24){this.aggro=true;for(const e of G.enemies)if(!e.aggro&&e.pos.distanceTo(this.pos)<14)e.aggro=true;}else{this.want.set(0,0,0);this.baseUpdate(dt);return;}}
@@ -57,6 +67,22 @@ export class Enemy extends Actor{
       if(this.cd<=0&&d<3.4){this.cd=rand(1.4,2.4);this.telegraph(.35);this.start({clip:'swingR',dur:1.5,sup:1,ev:[[.22,()=>this.hitT(3.6,2,this.dmg*.7)],[.3,()=>this.an.play('swingL',.55)],[.48,()=>this.hitT(3.6,2,this.dmg*.7)],[.56,()=>{this.an.play('slam',.6);this.telegraph(.3,1);}],[.8,()=>{this.hitT(4.2,1.4,this.dmg*1.3,{heavy:1,ub:1,knock:9});G.fx.ring(this.hand(0,1.5,0),this.color,5);G.sfx('quake',this.pos);}]]});}
       else if(this.cd<=0&&d>6&&d<18){this.cd=rand(2,3.4);const v=t.pos.clone().sub(this.pos).setY(0).normalize();let hit=0;this.telegraph(.5);this.start({clip:'charge',dur:.95,free:1,sup:1,tick:(dt,a)=>{if(a.u<.45)this.vel.set(0,this.vel.y,0);else{this.vel.set(v.x*26,0,v.z*26);if(!hit&&this.pos.distanceTo(t.pos)<2.6){hit=1;t.hurt(this.dmg*1.2,this,{heavy:1,knock:9});G.fx.slash(this.c,this.yaw,this.color,3.4);}}}});}
       else this.moveTo(t.pos,S,2.6);break;}
+     // corre, avisa i esclata
+     case'espurna':{if(d<2.4&&Math.abs(dy)<3){const p=this.pos;G.sfx('charge',p);this.telegraph(.85);const w=G.fx.warn(p,3.8,.85);this.start({clip:'cross',dur:.9,hold:true,sup:1,tick:(dt,a)=>{this.want.set(0,0,0);w.m.position.set(p.x,p.y+.15,p.z);this.rig.u.uGlow.value=1+3*a.u;if(Math.random()<.5)G.fx.spark(this.c,this.color,V(rand(-3,3),rand(1,4),rand(-3,3)),.3,.25);},ev:[[.94,()=>{this.pet=1;this.peta(p.clone(),1);this.hurt(1e6,null,{quiet:1});}]]});}
+      else{const a=Math.sin(G.time*5+this.alt*7)*.5,v=t.pos.clone().sub(this.pos).setY(0).normalize();this.want.set(v.x+v.z*a,0,v.z-v.x*a).multiplyScalar(S);if(this.avT>0)this.moveTo(t.pos,S);if(dy>2.5&&d<5&&this.ground&&Math.random()<dt*2){this.vel.y=14;this.ground=false;}}break;}
+     // projectils corbats amb el terra marcat; de prop, recula
+     case'morter':{if(this.cd<=0&&d<3.2){this.cd=1.6;this.atk('kickR',.7,.45,()=>this.hitT(2.8,1.6,this.dmg*.6,{knock:12,heavy:1}));}
+      else if(this.cd<=0&&d>8&&d<38){this.cd=rand(3.2,4.6);this.start({clip:'castUp',dur:1.5,ev:[.3,.45,.6].map((f,i)=>[f,()=>{const p=this.pos.clone().add(V(0,this.h*1.05,0)),T=1.35,q=t.pos.clone().addScaledVector(t.vel,i*.45);if(i)q.add(V(rand(-2.5,2.5),0,rand(-2.5,2.5)));q.y=G.world.ground(q.x,q.z,q.y+2);G.fx.warn(q,2.9,T);if(!i)G.threat(t,T,this);const v=q.clone().sub(p);G.proj({src:this,pos:p,vel:V(v.x/T,v.y/T+20*T/2,v.z/T),grav:20,dmg:this.dmg,color:this.color,size:.32,life:T+.5,aoe:2.9,boom:1,smoke:1,thru:1,o:{heavy:1,launch:5}});G.fx.smoke(p,'#5a5a50',3,2,.6,.6);G.sfx('missile',p);}])});}
+      else if(d<9){const v=this.pos.clone().sub(t.pos).setY(0).normalize();this.want.set(v.x+v.z*this.side*.5,0,v.z-v.x*this.side*.5).multiplyScalar(S*.9);}else if(d>28)this.moveTo(t.pos,S);else this.want.set(0,0,0);break;}
+     // duelista: volta, para i torna, o apareix darrere teu
+     case'reflex':{if(this.cd<=0){if(d<4.5&&Math.random()<.5){this.cd=rand(2,3);this.par=1.35;G.sfx('clank',this.pos);G.fx.bubble(this.c,this.color,1.5,1.35);this.start({clip:'block',dur:1.35,hold:true,tick:()=>this.face(t,.2),end:()=>{this.par=0;this.an.stop();}});return;}
+       if(d<3){this.cd=rand(1.6,2.6);this.telegraph(.35);this.start({clip:'thrust',dur:1.05,ev:[[.35,()=>{this.hitT(3.4,.9,this.dmg*.7);G.sfx('whoosh',this.pos);}],[.45,()=>{this.an.play('swingL',.5);this.telegraph(.3);}],[.75,()=>{this.hitT(3,2,this.dmg*.8,{knock:6});G.fx.slash(this.c,this.yaw,this.color,2.6);}]]});return;}
+       if(d<18&&G.token(this)){this.cd=rand(2.6,4);this.telegraph(.9);this.start({clip:'cross',dur:.5,tick:()=>{this.ghost=.8;},end:x=>{this.ghost=0;if(!x&&!this.dead)this.salt(t);}});return;}}
+      const L=this.moveTo(t.pos,S,this.cd<.3?2.4:5);if(L<6){const r=t.pos.clone().sub(this.pos).setY(0).normalize();this.want.set(r.z*this.side,0,-r.x*this.side).multiplyScalar(S*.5);if(this.cd<.3)this.want.addScaledVector(r,S*.7);if(Math.random()<dt*.5)this.side*=-1;}break;}
+     // suport: fils que protegeixen fins a tres companys; sola, gairebé no fa mal
+     case'teixidora':{this.auT=(this.auT||0)-dt;if(this.auT<=0){this.auT=.3;this.fils=G.enemies.filter(e=>e!==this&&!e.dead&&e.type!=='teixidora'&&e.type!=='boss'&&e.type!=='espurna'&&e.pos.distanceTo(this.pos)<16).sort((a,b)=>a.pos.distanceTo(this.pos)-b.pos.distanceTo(this.pos)).slice(0,3);for(const e of this.fils){e.fil=.55;G.fx.beam(this.c,e.c,this.color,.05,.36);}}
+      if(this.cd<=0&&d<26){this.cd=rand(2.8,4.2);this.telegraph(.5);this.start({clip:'castR',dur:.9,ev:[[.5,()=>{const p=this.hand(0,.8,.75);G.proj({src:this,pos:p,dir:this.lead(t,p,12),speed:12,homing:1.1,target:t,dmg:this.dmg,color:this.color,size:.3,life:3.2,onHit:e=>{if(e&&!e.dead)e.slowT=Math.max(e.slowT||0,1.2);}});G.sfx('arc',p);}]]});}
+      const al=this.fils?.[0];if(d<11){const v=this.pos.clone().sub(t.pos).setY(0).normalize();this.want.set(v.x+v.z*this.side*.7,0,v.z-v.x*this.side*.7).multiplyScalar(S);}else if(al&&al.pos.distanceTo(this.pos)>8)this.moveTo(al.pos,S*.8);else if(d>24)this.moveTo(t.pos,S);else{const v=t.pos.clone().sub(this.pos).setY(0).normalize();this.want.set(v.z*this.side,0,-v.x*this.side).multiplyScalar(S*.4);if(Math.random()<dt*.4)this.side*=-1;}break;}
      case'giant':{if(this.cd<=0){if(d<6.5){this.cd=rand(1.6,2.8);ATK[pick(['slam','stomp','sweep'])](this,G,t);}else if(d<32&&Math.random()<dt*2.2){this.cd=rand(3,4.5);ATK.rocks(this,G,t);}else this.moveTo(t.pos,S,4);}else this.moveTo(t.pos,S,4.5);break;}
     }}
   lead(t,p,sp){const T=p.distanceTo(t.pos)/sp*.7;return t.c.addScaledVector(t.vel,T).sub(p).normalize();}

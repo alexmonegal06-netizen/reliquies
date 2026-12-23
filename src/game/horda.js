@@ -7,13 +7,13 @@ import {prep} from '../gfx/forge.js';
 export const ARENES=[['ciutat',''],['regne',''],['desert',''],['batalla',''],['alien',''],['estacio','crisi'],['base',''],['fortalesa','']];
 export const arena=D=>{const a=ARENES[D.horda.n++%ARENES.length];return{...HORDA,lvl:a[0],v:a[1]};};
 // [cost, primera onada on surt, màxim per onada]
-const T={grunt:[1,1,14],runner:[1.2,2,12],gunner:[1.5,3,5],flyer:[1.4,4,8],brute:[3,6,4],commander:[5,8,2],giant:[7,12,2]};
-const ESP=[['Estampida','runner'],['Foc creuat','gunner','grunt'],['Cel negre','flyer'],['Murs vivents','brute','grunt']];
-const CAPS=['skarn','goliath','morvenna','azhkar','queen','custodi','silenci','zarvakJove'];
+const T={grunt:[1,1,14],runner:[1.2,2,12],gunner:[1.5,3,5],flyer:[1.4,4,8],brute:[3,6,4],commander:[5,8,2],giant:[7,12,2],espurna:[1.4,7,6],morter:[2.4,9,3],reflex:[2.8,11,3],teixidora:[3,13,2]};
+const ESP=[['Estampida','runner'],['Foc creuat','gunner','grunt'],['Cel negre','flyer'],['Murs vivents','brute','grunt'],['Vidre viu','espurna','reflex'],['Pluja de ferro','morter','teixidora','grunt']];
+const CAPS=['skarn','goliath','morvenna','azhkar','queen','custodi','silenci','zarvakJove','skarn2','goliath2','queen2','azhkar2','custodi2','morvenna2'];
 export const cap=n=>n%5?null:n%50===0?'zarvakF':CAPS[(n/5-1)%CAPS.length];
 export function onada(n,m=1,rnd=Math.random){const c=cap(n),e=!c&&n%5===3?ESP[(n-3)/5%ESP.length|0]:null,w={};let b=(c?Math.min(14,n*.4):Math.min(30,3+n*1.45))*m;const tria=L=>L[rnd()*L.length|0];
   let K=e?e.slice(1):Object.keys(T).filter(k=>T[k][1]<=n);if(!e&&K.length>3){const nou=K.filter(k=>T[k][1]>=n-1);while(K.length>3){const k=tria(K);if(!nou.includes(k)||nou.length>3)K.splice(K.indexOf(k),1);}}
-  for(let i=0;i<80&&b>.9;i++){const k=tria(K);if(T[k][0]>Math.max(b,1.5)||(w[k]||0)>=(e?14:T[k][2]))continue;w[k]=(w[k]||0)+1;b-=T[k][0];}if(!c&&!Object.keys(w).length)w[K[0]]=1;return{w,cap:c,nom:e?.[0]};}
+  for(let i=0;i<80&&b>.9;i++){const k=tria(K);if(T[k][0]>Math.max(b,1.5)||(w[k]||0)>=(e&&T[k][0]<2?14:e?T[k][2]*2:T[k][2]))continue;w[k]=(w[k]||0)+1;b-=T[k][0];}if(!c&&!Object.keys(w).length)w[K[0]]=1;return{w,cap:c,nom:e?.[0]};}
 export const DONS={
  forca:{n:'Força',t:'+15 % de dany per a tot l’equip',i:'fist',c:'#ff8a4a',max:6,f:h=>{h.base*=1.15;}},
  vida:{n:'Vitalitat',t:'+20 % de vida, i us cureu ara mateix',i:'shield',c:'#6aff9a',max:6,f:h=>{h.maxHp*=1.2;h.hp=h.maxHp;}},

@@ -7,7 +7,7 @@ export async function run(id,max=420,o={}){const G=window.G,d=all.find(m=>m.id==
   G.ui.X.hidden=true;const ids=o.ids||d.fix||d.def;await G.startMission(d,ids,{ids});const t0=performance.now();let ti=0,log=[];let last=-1;
   while(ti<max&&G.state==='play'&&!G.done&&!G.mission.lost){G.sim(1);ti+=1;if(G.mission.i!==last){last=G.mission.i;log.push(`${last}@${ti}`);}if(G.mission.over){G.mission.over&&G.timers.length;G.fast=true;if(G.cine)G.cine.abort(true);G.step(1/30);G.fast=false;}if(ti%40===0)await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0);});}
   const m=G.mission,r={id,win:!!G.done,lost:m.lost,t:ti,stage:m.i+'/'+d.st.length,k:d.st[m.i]?.k,prog:m.prog,kos:m.kos,xp:m.xp,combo:m.maxCombo,log:log.join(' '),ms:Math.round(performance.now()-t0)};G.done=false;return r;}
-window.bot=run;
+import {ATK} from '../src/game/boss.js';window.ATK=ATK;window.bot=run;
 window.R=[];window.batch=async(ids,o)=>{window.R=[];window.fin=0;for(const id of ids){try{const r=await run(id,500,o);R.push([id,r.win?'WIN':r.lost?'LOST':'STUCK',r.t,r.stage,r.prog,'kos'+r.kos,r.log,r.ms].join('|'));}catch(e){R.push(id+' ERR '+e.stack.slice(0,400));}}window.fin=1;};
 window.waitR=async(s=38)=>{for(let i=0;i<s*4&&!window.fin;i++)await new Promise(r=>setTimeout(r,250));return(window.fin?'FI\n':'...\n')+R.join('\n');};
 // comprova que cada habilitat de cada heroi fa alguna cosa mesurable
