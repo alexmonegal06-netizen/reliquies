@@ -6,13 +6,14 @@ import {FX} from '../gfx/fx.js';
 import {prep,ready,trim,TOUCH} from '../gfx/forge.js';
 import {RelicScene} from './relic.js';
 import {firma} from './firma.js';
-import {U,makeRig,clearRigCache} from '../gfx/body.js';
+import {U,makeRig,clearRigCache,retire} from '../gfx/body.js';
 import {World} from '../world/world.js';
 import {Actor,Struct} from './actor.js';
 import {Hero,newCtl} from './hero.js';
 import {Enemy,Boss} from './enemy.js';
 import {Mission} from './mission.js';
 import {Open} from './open.js';
+import {Horda} from './horda.js';
 import {goal} from './goals.js';
 import {Cine} from './cine.js';
 import {Style} from './style.js';
@@ -98,7 +99,7 @@ export class Game{
   onDeath(a,src,o){if(src?.fir&&a.team!=='hero'&&!o?.quiet)firma(src,'kill',a.pos);if(a.team!=='hero'&&a.rig){this.goal('kill');if(a.stagMax>300)this.goal('boss');}
     if(a.team==='hero'){if(a.stat){this.mission?.onStruct(a);return;}if(a.decoy)return;a.reviveT=14;a.fly=false;a.endSwing?.();this.sfx('lose',a.pos);this.say(a.name+' ha caigut',a,'#ff8a7a');if(a===this.hero){this.kos=(this.kos||0)+1;this.mission&&this.mission.kos++;if(this.team.some(h=>!h.dead))this.after(.7,()=>{const n=this.team.find(h=>!h.dead);if(this.hero.dead&&n)this.setHero(n,true);});}if(this.team.every(h=>h.dead))this.mission?.fail('Tot l’equip ha caigut');return;}
     if(a.stat){this.mission?.onStruct(a);return;}
-    this.sfx('boom',a.pos);const xp=a.xp||10;this.mission&&(this.mission.xp+=xp);this.fx.burst(a.c,a.color,14,7,.7,.28);if(Math.random()<.2)this.spawnPickup('hp',a.c);if(Math.random()<.25)this.spawnPickup('en',a.c);if(Math.random()<.35)this.spawnPickup('frag',a.c);
+    this.mission?.mort?.(a,o);this.sfx('boom',a.pos);const xp=a.xp||10;this.mission&&(this.mission.xp+=xp);this.fx.burst(a.c,a.color,14,7,.7,.28);if(Math.random()<.2)this.spawnPickup('hp',a.c);if(Math.random()<.25)this.spawnPickup('en',a.c);if(Math.random()<.35)this.spawnPickup('frag',a.c);
     if(this.cry&&a.type!=='boss'){const p=a.c;this.fx.warn(a.pos,2.6,.7,'#7fe6ff');this.after(.7,()=>{this.fx.blast(p,'#9aeaff',3);this.sfx('slash',p);for(const h of this.foes({team:'enemy'}))if(h.pos.distanceTo(p)<3.2)h.hurt(6*this.lvK.dmg,null,{knock:5});});}
     if(a!==this.boss&&!this.boss&&this.state==='play'&&this.team.some(h=>h===src)&&(this.xpN=(this.xpN||0)+1)>2&&!this.mission?.q?.length&&!this.enemies.some(e=>e!==a&&!e.dead&&e.aggro)){this.xpN=0;this.slowmo(.28,.5);this.fx.ring(a.pos,a.color,7,.5);this.fx.shake=Math.max(this.fx.shake,.35);}
     if(a===this.boss){this.boss=null;this.slowmo(.18,1.6);this.fx.explode(a.c,a.color,10);this.sfx('nova',a.pos);this.flash('#fff',.4);this.projs.forEach(p=>{if(p.src.team==='enemy')p.dead=true;});for(const e of this.enemies)if(e!==a&&!e.dead)e.hurt(9999,null,{quiet:1});}}
@@ -180,10 +181,12 @@ export class Game{
     {const n=Math.max(ids.length,(def.fix||[]).length),k=[.62,.62,.84,1,1.12][n]||1;this.lvK.bhp*=k*(def.ez||1);this.lvK.dmg*=(n<2?.72:1)*(def.ez||1);}
     clearRigCache(k=>k.startsWith('e_')||F.some(f=>f[0]==='b'&&k.startsWith('b_'+f[1]))||ids.some(x=>k.startsWith(x)));
     this.kos=0;const s=this.world.start||this.world.pts[0];ids.forEach((id,k)=>this.addHero(id,V(s.x+(k?(k%2?2.4:-2.4):0),s.y,s.z-(k?1.8:0))));this.hero=null;this.setHero(this.team[0]);const p1=this.world.start?this.world.pts[0]:this.world.pts[4];const y=yawTo(s,p1);for(const h of this.team)h.yaw=y;this.camYaw=y;this.camPitch=.2;this.camF.copy(this.hero.c);this.audio.root=[45,43,48,41,46,44,40,42,45][Object.keys({ciutat:0,base:0,regne:0,desert:0,alien:0,estacio:0,devastat:0,fortalesa:0,batalla:0}).indexOf(def.lvl)]||45;
-    this.warm(def);this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new(def.k==='open'?Open:Mission)(this,def,opt);this.mission.begin();}
+    this.warm(def);this.ui?.reset();this.state='play';this.input.on=true;this.input.clear();this.mission=new(def.k==='open'?Open:def.k==='horda'?Horda:Mission)(this,def,opt);this.mission.begin();}
   // construeix ara els models i shaders de la missió perquè no hi hagi estrebades a mig combat
   foesOf(def){const T=new Map([['e_grunt',['e','grunt']]]);for(const s of def.wm||def.st){for(const w of s.w||[])for(const k in w)if(ENEMY_LOOKS[k])T.set('e_'+k,['e',k]);if(s.id&&BOSSES[s.id]){const l=BOSSES[s.id].look;T.set('b_'+l,['b',l]);}}return[...T.values()];}
-  warm(def){const q=this.eng.q.detail;for(const[k,id]of this.foesOf(def)){const L=(k==='e'?ENEMY_LOOKS:BOSS_LOOKS)[id],r=makeRig(L,L.mats,k+'_'+id,q);r.mat.dispose();r.mesh.skeleton.dispose();}this.fx.warm(this.hero.c);this.eng.r.compile(this.scene,this.eng.cam);this.camera(.1,{});this.eng.render();}
+  // un personatge que encara no ha sortit: munta'l, puja'l a la gràfica i deixa'l a punt mentre el joc és aturat
+  escalfa(L){const R=this.eng.r,rs=L.map(([k,id])=>{const l=(k==='e'?ENEMY_LOOKS:BOSS_LOOKS)[id],r=makeRig(l,l.mats,k+'_'+id,this.eng.q.detail);r.aura('#fff',.03);r.grp.position.copy(this.hero.c);r.grp.position.y-=60;r.grp.traverse(o=>{o.frustumCulled=false;const t=o.material?.map;if(t)R.initTexture(t);});this.scene.add(r.grp);return r;});R.compile(this.scene,this.eng.cam);this.eng.render();for(const r of rs){this.scene.remove(r.grp);retire(r.mat);r.mesh.skeleton.dispose();}}
+  warm(def){const net=this.fx.warm(this.hero.c,this.hero);this.camera(.1,{});this.escalfa(this.foesOf(def));net();}
   playCine(lines,done,o){this.input.clear();this.cine=new Cine(this,lines,()=>{this.cine=null;this.ui?.cineOff();this.freeze=false;this.input.clear();if(this.hero){this.camYaw=this.hero.yaw;this.camF.copy(this.hero.c);this.lookT=0;}done&&done();},o);}
   // prova sense renderitzar: avança t segons a pas fix
   sim(t,dt=1/30){this.fast=true;let n=t/dt|0;while(n-->0&&this.state==='play'){U.time.value+=dt;if(this.cine){this.cine.abort(true);}this.step(dt);if(this.mission?.over)break;}this.fast=false;}

@@ -126,6 +126,8 @@ export const SIDE=[
 {id:'s8',k:'side',after:'c2m10',lv:22,title:'El torneig de la Corona',lvl:'fortalesa',v:'',pool:A,pick:4,def:['aegis','voltar','noxar','nexar'],sum:'Els millors enemics, un darrere l’altre. Sense pietat.',st:[{k:'boss',id:'skarn',at:4,t:'Primer: Skarn'},{k:'boss',id:'morvenna',at:4,t:'Segon: Morvenna'},{k:'boss',id:'silenci',at:4,t:'Tercer: El Silenci'},{k:'boss',id:'zarvakF',at:4,t:'Final: Zarvak, l’Etern'}]},
 ];
 export const TRAIN={id:'train',k:'train',lv:1,title:'Sala d’entrenament',lvl:'ciutat',v:'dia',pool:A,pick:3,def:['voltar'],sum:'Prova qualsevol heroi, fins i tot els que encara dormen. No es desa res.',st:[{k:'surv',at:4,time:9999,w:[{grunt:3},{runner:3,gunner:1},{flyer:3},{brute:1,grunt:2},{commander:1}],t:'Entrenament lliure · pausa per sortir'}]};
+// Mode d'onades sense fi: les onades i l'escenari els posa game/horda.js
+export const HORDA={id:'horda',k:'horda',lv:1,title:'La nit sense fi',lvl:'ciutat',v:'',pool:A,pick:3,def:['vertex','aegis','nexar'],sum:'Onades que no s’acaben mai. Tria un do entre onada i onada, planta cara als caps i aguanta tant com puguis.',st:[],wm:[{w:[{grunt:1,runner:1,gunner:1,flyer:1,brute:1,commander:1,giant:1}]}]};
 export const CHRON=[['Àudio 001','«Mare, si sents un soroll estrany al sostre, soc jo. Si en sents dos, no.»'],['Grafit del pont','Algú ha pintat un fil turquesa que creua tota la ciutat. No té principi.'],
 ['Diari de la Dra. Exart','«Dia 41. Batega més fort quan hi ha gent riant a la sala. No ho posaré a l’informe.»'],['Manual del Goliath','Pàgina 9, escrit a mà: “Li agrada que li diguin bon dia.”'],
 ['Campana trencada','La inscripció diu: “Toca quan menteixin. Calla quan callin.”'],['Carta sense enviar','«Germà: he plantat un til·ler on hi havia el teu cavall de fusta. M.»'],
@@ -146,4 +148,4 @@ export const CHRON=[['Àudio 001','«Mare, si sents un soroll estrany al sostre,
 ['Rellotge aturat','Marca el segon exacte. Si te l’acostes a l’orella, algú riu.'],['Lletra petita del Silenci','“…”'],
 ['Primera trucada','«Hola? …Mare? …Sí. Sí, he sopat.»'],['Mur de noms','Els nou primers són al mig. Algú hi ha afegit: “i la Morvenna”.'],
 ['El llapis','Té marques de dents. És d’Arcan, segur.'],['Penúltima crònica','Si les has trobades totes: gràcies per escoltar. El soroll també ets tu.']];
-export const all=[...MISSIONS,...SIDE,TRAIN];
+export const all=[...MISSIONS,...SIDE,TRAIN,HORDA];

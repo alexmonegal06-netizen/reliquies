@@ -19,7 +19,7 @@ export class Hero extends Actor{
   }
   setBeast(b,quiet){if(this.id!=='ragnor'||this.beast===b)return;this.beast=b;const L=HERO_LOOKS[b?'ragnor':'ragnor_h'];this.setRig(L,{...L.mats,...(b?this.suit:{})},b?'ragnor_'+this.sk:'ragnor_h_0',b?'ragnor':'ragnor_h');this.r=b?.75:.42;this.speed=b?7.4:8;
     if(!quiet){this.start({clip:b?'roar':'heroic',dur:b?.8:.4,sup:1,cancel:.7});this.G.fx.blast(this.c,this.color,b?5:2.5);this.G.fx.smoke(this.pos,'#5a4a44',10,4);this.G.sfx(b?'roar':'morph',this.pos);if(b)this.G.area(this.pos,5,this.D(1),this,{heavy:1,knock:9});}}
-  D(m){let k=1;if(this.fcr){this.fcr=0;k*=3;}if(this.conf===0&&this.id==='nexar')k*=1.2;if(this.buffT>0)k*=1.3;if(this.starT>0)k*=1.5;if(this.ultT>0)k*=1.6;if(this.id==='ragnor'&&!this.beast)k*=.55;if(this!==this.G.hero)k*=.5;if(this.ctr>0)k*=1.6;return this.base*m*k*rand(.93,1.07);}
+  D(m){let k=1;if(this.fcr){this.fcr=0;k*=3;}if(this.conf===0&&this.id==='nexar')k*=1.2;if(this.buffT>0)k*=1.3;if(this.starT>0)k*=1.5;if(this.ultT>0)k*=1.6;if(this.id==='ragnor'&&!this.beast)k*=.55;if(this!==this.G.hero)k*=.5*(1+.4*(this.G.mission?.dons?.germans||0));if(this.ctr>0)k*=1.6;return this.base*m*k*rand(.93,1.07);}
   S(i){return 1+.18*this.up[i];}
   crit(){if(this.camo>0){this.camo=0;this.ghost=0;this.G.say('Crític!',this,this.color);return 3;}return 1;}
   aimVec(){const G=this.G;if(this===G.hero&&!G.auto){const d=V();G.eng.cam.getWorldDirection(d);if(!this.fly){d.y=Math.max(d.y,-.12);}return d.normalize();}return fwd(this.yaw);}

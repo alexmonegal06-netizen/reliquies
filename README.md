@@ -1,6 +1,6 @@
 # Relíquies: La guerra còsmica
 
-Joc d'acció 3D en tercera persona. Nou herois, dues campanyes de deu missions, vuit missions secundàries i sala d'entrenament. Funciona a l'ordinador, a l'iPhone i a l'iPad amb el mateix fitxer.
+Joc d'acció 3D en tercera persona. Nou herois, dues campanyes de deu missions, vuit missions secundàries, un mode d’onades sense fi («La nit sense fi») i sala d'entrenament. Funciona a l'ordinador, a l'iPhone i a l'iPad amb el mateix fitxer.
 
 ## Jugar-hi
 - **Sense instal·lar res:** `dist/index.html` és el joc sencer en un sol fitxer. Obre'l amb Chrome, Edge, Firefox o Safari.
