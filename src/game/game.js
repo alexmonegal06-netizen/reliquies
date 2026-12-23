@@ -85,6 +85,10 @@ export class Game{
       if(p.trail||p.streak)this.fx.spark(p.pos,p.color,V(),.28,p.size*1.8);if(p.smoke)this.fx.smoke(p.pos,'#6a6470',1,.4,.7,p.size*2);}}
   // ------- entitats -------
   spawn(type,pos,aggro){const p=pos.clone();p.y=Math.max(p.y,this.world.ground(p.x,p.z,pos.y+3));this.world.collide(p,.6,2);const e=new Enemy(this,type,p);if(e.fly)e.pos.y+=6;e.yaw=this.hero?yawTo(p,this.hero.pos):0;e.aggro=!!aggro;this.enemies.push(e);this.fx.pillar(p,'#ff3a5a',1*e.H,7,.7);this.fx.burst(e.c,'#ff3a5a',8,4);this.sfx('warp',p);return e;}
+  // meteorit: cau des de l'esquerda del cel, esclata i (si cal) en surt algú. Només espectacle, no fa mal
+  meteor(p,r=3,fn,T=.85,c='#ff6a3a'){const F=this.fx,q=V(p.x,this.world.ground(p.x,p.z,Math.max(80,p.y)),p.z),a=q.clone().add(V(rand(-16,16),64,rand(18,44))),d=q.clone().sub(a).normalize(),m=F.orb(a,'#ffd9a0',.24*r),tl=F.tail(a,c,.34*r,5*r);tl.m.lookAt(_v.copy(a).add(d));let k=0,sm=0;
+    const fi=()=>{if(k)return;k=1;for(const e of[m,tl]){e.t=1e9;e.life=0;}F.explode(q,c,r*1.5);F.wall(q,c,r*2.2,1.6,.5);F.crack(q,c,Math.min(5,r));F.shakeAt(q,r*.09);this.sfx('boom',q);this.breakProps(q,r,this.hero);fn&&fn(q);};
+    this.field({t:T,up:(dt,f)=>{const u=clamp(1-f.t/T);m.m.position.lerpVectors(a,q,u);tl.m.position.copy(m.m.position);if((sm-=dt)<0){sm=.05;F.burst(m.m.position,c,2,2,.5,.3,0);}if(f.t<=0)fi();},end:fi});}
   spawnBoss(id,pos){const p=pos.clone();p.y=this.world.ground(p.x,p.z,40);const b=new Boss(this,id,p);b.yaw=yawTo(p,this.hero.pos);this.enemies.push(b);this.boss=b;return b;}
   bossLine(b,t){this.ui?.radio(b.name,t,b.color);}
   spawnPickup(k,p){if(this.pick.length>24)return;const c={hp:'#6aff9a',en:'#7fd8ff',frag:'#ffd56a'}[k];this.pick.push({k,p:p.clone(),v:V(rand(-3,3),rand(4,7),rand(-3,3)),t:0,e:this.fx.orb(p,c,k==='frag'?.16:.24)});}
