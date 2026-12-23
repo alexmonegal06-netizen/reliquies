@@ -31,6 +31,8 @@ El progrés es desa al navegador de cada dispositiu. Per passar-lo d'un a l'altr
 - `npm install`, `npm run dev` (http://localhost:5178), `npm run build` (genera `dist`), `npm test`.
 - `src/core` motor, àudio, entrada, desat · `src/gfx` cossos, animació, efectes · `src/world` escenaris · `src/game` combat, herois, enemics, missions, cinemàtiques · `src/data` textos i números · `src/ui` HUD i menús.
 - `tools/bot.js` (només en desenvolupament): a la consola, `await bot('c1m1')` juga una missió sola, `await skills()` prova totes les habilitats, `await touch()` i `await mouse()` proven els controls, i `whole(['vertex','aegis'])`, `grid([['ciutat','dia'],['regne','']])` i `boom()` ensenyen personatges, escenaris i efectes; `multi([['aegis',2,4]])` i `swing()` ensenyen cops i balanceig fotograma a fotograma, i `limbs()` comprova que cap extremitat desaparegui.
+- **Idiomes:** escriu els textos en català al codi i afegeix la traducció a `src/i18n/en.json` (`null` si no canvia). `node tools/idioma.mjs` llista els que falten i `npm test` falla si en queda cap. `npm run build` fa la versió catalana a `dist`; a Opcions es pot canviar d'idioma.
+- **Portals:** `npm run portals` fa els ZIP de CrazyGames i itch.io a `../portals/sortida/reliquies/`; `node tools/prova-portals.mjs` els juga i `node tools/material.mjs` en fa portades i vídeos.
 - La web compilada és a la branca `gh-pages`.
 
 ## Límits coneguts

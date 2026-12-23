@@ -1593,7 +1593,6 @@
 "Bastió": "Bastion",
 "Ràfega": "Burst",
 "Configuració": "Setup",
-"Fletxa": "Arrow",
 "Un altre!": "Another one!",
 "Culpable!": "Guilty!",
 "Rematada!": "Finisher!",
@@ -1914,5 +1913,6 @@
 "Viatja-hi": "Travel there",
 "Seguint-la": "Tracking",
 "Marca-la": "Track it",
-"Ziga-zaga": "Zigzag"
+"Ziga-zaga": "Zigzag",
+"Fletxa:": "Arrow:"
 }
