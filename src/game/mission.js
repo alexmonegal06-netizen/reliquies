@@ -8,7 +8,7 @@ import {RELICS} from '../data/heroes.js';
 export class Mission{
   constructor(G,def,opt){this.G=G;this.def=def;this.opt=opt;this.i=-1;this.xp=0;this.frag=0;this.kos=0;this.t=0;this.q=[];this.over=false;this.marks=[];this.things=[];this.ck=0;this.maxCombo=0;this.cap=G.eng.q.part>1000?13:10;}
   pt(i){const P=this.G.world.pts;return P[(i+P.length)%P.length];}
-  begin(){const G=this.G;const go=()=>{this.nextStage();this.chron();};if(this.def.pre&&!this.opt.noCine)G.playCine(this.def.pre,go);else go();}
+  begin(){const G=this.G;const go=()=>{this.nextStage();this.chron();};if(this.def.pre&&!this.opt.noCine&&!this.opt.noPre)G.playCine(this.def.pre,go);else go();}
   chron(){const G=this.G,n=this.def.ch;if(n===undefined)return;const got=G.save.d.coll[this.def.id]||[];let k=0;for(let t=0;t<60&&k<2;t++){const a=(n*7.3+t*2.4)%TAU,r=30+((n*37+t*23)%60),x=Math.cos(a)*r,z=Math.sin(a)*r;const y=G.world.ground(x,z,60);if(y<(G.world.liqY??-99)+.4)continue;if(!got[k])this.things.push({k:'chron',n:k,p:V(x,y+1.4,z),e:G.fx.orb(V(x,y+1.4,z),'#ffe9a0',.3),b:G.fx.marker(V(x,y,z),'#ffe9a0',.25,16)});k++;}}
   clear(){for(const m of this.marks)this.G.fx.kill(m),m.t=1e9,m.life=0;this.marks=[];}
   mark(p,c='#5ad8ff',r=1.6){const m=this.G.fx.marker(V(p.x,p.y-.5,p.z),c,r,70);this.marks.push(m);return m;}

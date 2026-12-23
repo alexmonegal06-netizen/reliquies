@@ -40,7 +40,7 @@ void main()`).replace('gl_FragColor = texture2D( tDiffuse, vUv );','vec2 sv=(vUv
   // qualitat dinàmica: esglaons cada cop més lleugers fins que va fi. Si cap no guanya temps (mode estalvi a 30 fps), torna a la nitidesa i no insisteix.
   lvl(n){this.L=n;const[s,l,b]=STEP[n];this.scale=Math.max(s,this.q.min/Math.min(devicePixelRatio||1,this.q.dpr));if(this.lp)this.lp.on=!!l;if(this.bloom)this.bloom.enabled=!!b;this.resize();this.wait=1;this.acc=this.n=0;}
   adapt(ms){if(ms>200)return;this.acc+=ms;if(++this.n<40)return;const a=this.acc/this.n;this.acc=this.n=0;this.fps=1000/a;if(this.wait>0){this.wait--;return;}if(this.lock>0){this.lock--;return;}
-    if(a>20.5){this.good=0;if(!this.L)this.a0=a;if(this.up){this.cap=this.L+1;this.up=0;}if(this.L<STEP.length-1)this.lvl(this.L+1);else if(this.a0&&a>this.a0*.93){this.lock=90;this.a0=0;this.lvl(0);}}
+    if(a>20.5){this.good=0;if(!this.L)this.a0=a;if(this.up){this.cap=this.L+1;this.up=0;}if(this.L<STEP.length-1)this.lvl(this.L+1);else if(a>30&&this.auto?.()){this.wait=3;}else if(this.a0&&a>this.a0*.93){this.lock=90;this.a0=0;this.lvl(0);}}
     else{this.up=0;if(a<17.4&&this.L>(this.cap||0)&&++this.good>12){this.good=0;this.up=1;this.lvl(this.L-1);}}}
   render(){if(this.lost)return;const sm=this.r.shadowMap;if(this.q.shadow&&(this.half||this.q.shadow<2000)){sm.autoUpdate=false;this.fr=(this.fr||0)+1;if(this.fr%2)sm.needsUpdate=true;}else sm.autoUpdate=true;this.fill.position.copy(this.cam.position);this.cam.getWorldDirection(this.fill.target.position).add(this.cam.position);if(this.comp)this.comp.render();else this.r.render(this.scene,this.cam);}
 }

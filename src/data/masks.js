@@ -59,8 +59,9 @@ arcan(G,P){const H=person(G,P,{age:.35,jaw:1.12,chin:1.05,w:.97},{shade:.3,blush
   eyes(H,{h:.0082,bed:null});H.ball(0,.05,.1,[.0065,.0115,.005],'glow');two(s=>H.plate('dark',sd(s,.86,1.6),u=>{const a=s*u*.5+.5;return[-.9+.1*a,-.02];},.006,{nu:10,nv:12,bev:.15}));H.plate('trim',[-.3,.3],u=>[-.99,-.86-.05*abs(u)],.007,{nu:12,nv:6,bev:.25});
   hood(H,'cape','trim',{fwd:.03,peak:.03,open:1.02});two(s=>{H.path([[s*.036,.128,.045,.0022],[s*.05,.118,.01,.0022],[s*.072,.1,-.01,.0022],[s*.082,.088,-.05,.0022]],'trim',5,4);});},
 vertex(G,P){const H=face(G,P,{w:.94,jaw:.92,chin:.88},{by:.018,bs:.2,brow:.0025,soc:.003,keel:.0075,kw:.012,cheek:.003,muz:0,chin:.003},'main');
-  // lents grans i anguloses amb marc fosc
-  eyes(H,{P:[[.0105,-.0075],[.0125,.004],[.034,.0235],[.0585,.0335],[.0635,.024],[.058,.0045],[.0435,-.0125],[.026,-.0165]],mat:'lens',bed:'rim',grow:.0062,h:.0036});},
+  // visera d'una sola peça en V i cabell curt descobert: res de lents separades
+  H.plate('rim',[-1.2,1.2],u=>{const a=abs(u);return[-.14+.2*a-.06*max(0,1-a*4),.13+.28*a];},.0085,{nu:46,nv:9,bev:.15});H.plate('lens',[-1.1,1.1],u=>{const a=abs(u);return[-.085+.2*a-.06*max(0,1-a*4),.075+.27*a];},.0125,{nu:46,nv:7,bev:.25});
+  H.cap(a=>a<1.15?.62:mix(.45,-.5,ss(1.15,1.8,a)),.013,{mat:'root'});blades(H,13,{len:.15,up:1,w:.024,spread:1.35});},
 solara(G,P){const H=person(G,P,{age:0,w:.92,jaw:.78,chin:.76,fem:1,nose:.7,cheek:1,smile:.3},{lip:[1.05,.5,.46],shade:.22,blush:.1},{},{mat:'brow'});half(H,'trim',{hi:.42,pt:-.1,h:.006,w:1.2});eyes(H,{k:.96,h:.0088});
   const l=a=>a<1.15?.5:mix(.4,-.6,ss(1.15,1.7,a));H.cap(l,.012,{mat:'root'});rays(H,5,{h:.13,r:.099,w:.0085,fall:.0155,da:.24,y:.05});H.ball(0,.056,.11,[.0095,.014,.006],'glow');blades(H,13,{len:.3,up:.62,w:.03,row:2});mane(H,{len:.4,w:.85,pts:9});},
 hawker(G,P){const H=face(G,P,{w:.99,jaw:1.1,chin:1},{by:.014,bs:.42,brow:.012,soc:.011,keel:.024,kw:.013,cheek:.009,muz:.004},'plate');

@@ -1,5 +1,5 @@
 // Comprovacions ràpides sense navegador: sintaxi, coherència de dades i compilació.
-import {build} from 'esbuild';
+import {make} from './build.mjs';
 import {MISSIONS,SIDE,CHRON,TRAIN} from '../src/data/missions.js';
 import {HEROES,HERO_IDS,STORY_IDS,RELICS} from '../src/data/heroes.js';
 import {ENEMIES,BOSSES} from '../src/data/enemies.js';
@@ -12,5 +12,5 @@ const ids=new Set();for(const m of[...MISSIONS,...SIDE,TRAIN]){ok(!ids.has(m.id)
 for(const s of[...WORLD.wm,...EV.flatMap(e=>e.st),...ACTS.flatMap(a=>a.st)])for(const w of s.w||[])for(const k in w)ok(ENEMIES[k],'món: enemic '+k);const oi=new Set();for(const a of ACTS){ok(!oi.has(a.id),'món: repetit '+a.id);oi.add(a.id);ok(KIND[a.kind]&&a.p>=0&&a.p<49&&a.title&&a.sum,'món: '+a.id);for(const s of a.st){ok(s.t,'món: sense text '+a.id);if(s.k==='boss')ok(BOSSES[s.id],'món: cap '+s.id);for(const n of[].concat(s.at??[],s.path??[]))ok(n>=0&&n<49,'món: punt '+a.id);}}for(let r=0;r<6;r++)ok(ACTS.filter(a=>a.r===r&&a.kind!=='final').length===6,'món: regió '+r);
 for(let i=0;i<400;i++){const e=errant('2027-'+i);ok(BOSSES[e.st[0].id]&&e.p>=8&&e.p<48&&KIND.errant,'errant '+i);}{const D={day:'',rq:0};takeGift(D);takeGift(D);ok(D.rq===1,'la relíquia diària només es dona un cop');}
 const un=new Set(['vertex','aegis',...MISSIONS.flatMap(m=>m.unlock||[])]);ok(STORY_IDS.every(h=>un.has(h)),'algun heroi no es desbloqueja');const rel=MISSIONS.filter(m=>m.camp===2).map(m=>m.relic).filter(Boolean);ok(RELICS.every(r=>rel.includes(r.id)),'falten relíquies: '+RELICS.filter(r=>!rel.includes(r.id)).map(r=>r.id));
-await build({entryPoints:['src/main.js'],bundle:true,write:false,define:{DEV:'false'},target:'safari15',logLevel:'error'});
+await make().catch(e=>bad.push(e.message)); // compila i comprova que no quedi cap text sense traduir
 console.log(bad.length?'ERRORS:\n'+bad.join('\n'):'Tot correcte');process.exit(bad.length?1:0);

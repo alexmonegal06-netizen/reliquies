@@ -8,7 +8,7 @@ export const NUCLI={
  corrent:{n:'Nucli de corrent',i:'pulse',t:'Les habilitats tornen un 28 % més de pressa, −10 % de vida.',hp:.9,d:1,cd:.72}};
 // quan: 0-2 habilitat · ult · kill · dodge · hit (cada 12 cops seguits)
 export const FIRMA={
- vertex:['Teranyina viva','hit',['bolt','cd'],'Cada 12 cops seguits, un fil elèctric salta a tres enemics i les habilitats avancen 1,5 s.'],
+ vertex:['Xarxa viva','hit',['bolt','cd'],'Cada 12 cops seguits, un fil elèctric salta a tres enemics i les habilitats avancen 1,5 s.'],
  arcan:['Horitzó plegat',0,['pull','echo'],'atrau tots els enemics propers cap al mateix punt i, un instant després, hi esclata un segon portal.'],
  aegis:['Voluntat d’escut',1,['shield','taunt'],'dona un escut a tot l’equip i obliga els enemics a mirar cap a tu.'],
  voltar:['Tempesta que no marxa','kill',['bolt'],'Cada enemic vençut fa caure un llamp sobre tres enemics més.'],

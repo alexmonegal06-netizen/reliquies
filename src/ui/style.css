@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .bt.ult::after,.bt.cb::after{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--c) var(--cd,0%),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%);mask:radial-gradient(closest-side,transparent 88%,#000 90%);pointer-events:none}
 .bt.cb::before{display:none}.bt.cb{opacity:.6}.bt.cb.rdy,.bt.ult.rdy{opacity:1;background:var(--c);color:#070817;animation:pu 1s infinite alternate}
 @keyframes pu{to{box-shadow:0 0 22px 3px var(--c)}}
-.kb{display:none}.nt .kb{display:block;position:absolute;top:-4px;right:-4px;font-size:10px;font-weight:700;background:#eef1fa;color:#070817;border-radius:4px;padding:0 4px;bottom:auto}
+.kb{display:none}.nt .kb{display:block;position:absolute;top:-4px;right:-4px;font-size:11.5px;font-weight:700;background:#eef1fa;color:#070817;border-radius:4px;padding:0 4px;bottom:auto}
 .tl{position:absolute;left:calc(var(--sl) + 14px);top:calc(var(--st) + 10px);width:min(250px,calc(var(--vw)*44));pointer-events:none}
 .me{display:flex;gap:10px;align-items:center}.sig{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(9,13,38,.7);border:2px solid var(--c);color:var(--c);flex:none}.sig .i{width:26px;height:26px}
 .me h3{font-size:19px;text-shadow:0 1px 5px #000}.me h3 small{font:600 12px 'Avenir Next','Segoe UI',sans-serif;color:#d5dbee;margin-left:6px}
@@ -163,3 +163,4 @@ textarea{width:100%;height:84px;background:rgba(0,0,0,.4);border:1px solid var(-
 @media(pointer:coarse){.go.big.gift,.hot u{animation:none}.rv>*{animation-duration:.28s}}
 .fir.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 #hud:has(.rgn.on) .tip{opacity:0}
+.corre,.pg,.box{overscroll-behavior:contain}

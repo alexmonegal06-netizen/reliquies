@@ -35,6 +35,8 @@ export const kit=(G,P,{m='plate',d='dark',t='trim',g='glow',heavy=0,emblem='bolt
   if(boots){G.panel('L',s,m,PP,u=>[.115,.4+.035*(1-abs(u))],.012+.004*heavy,{nu:26,nv:16,bev:.05,fn:(q,y)=>.012*Math.exp(-q*q*9)+.012*ss01((y-.2)/.2)});G.panel('L',s,m,[1.0,2.3],u=>[.3+.02*abs(u),.49-.09*u*u],.03,{nu:12,nv:12,bev:.16});G.panel('L',s,g,[.62,.8],[.17,.38],.03,{nu:4,nv:14,bev:.3});G.panel('L',s,t,PP,[.112,.13],.02,{nu:20,nv:4,bev:.3});}
  });
  if(emblem==='none')return;
+ if(emblem==='porta'){for(const[x,h]of[[-.034,.05],[0,.078],[.034,.05]])G.box(2,[x,1.4+(h-.05)*.4,.15],[.0095,h*.62,.016],g,null,.5);return;} // tres barres: la porta que aguanta
+ if(emblem==='galo'){for(const y of[1.425,1.385])two(s=>G.path(2,[[0,y-.022,.158,.0085],[s*.05,y+.012,.15,.0065]],g,4,3));return;}
 G.cyl(2,[0,1.4,.142],.044,.05,.03,t,[PI/2,0,0],26);G.cyl(2,[0,1.4,.15],.036,.036,.022,emblem==='bolt'?d:g,[PI/2,0,0],24);const z=.164;
  if(emblem==='bolt'){G.path(2,[[.014,1.428,z,.0085],[-.007,1.402,z,.008],[.008,1.398,z,.008],[-.013,1.37,z,.001]],g,6,2);G.torus(2,[0,1.4,.157],.036,.0032,g,[PI/2,0,0],26,5);}
  else if(emblem==='sun')for(let i=0;i<12;i++){const q=i/12*PI*2,l=i%2?.022:.036;G.spike(2,[sin(q)*(.046+l/2),1.4+cos(q)*(.046+l/2),.15],.008,l,t,[0,0,-q],4);}
@@ -63,7 +65,7 @@ nexar(G,P){pauld(G,P,'main','acc',1.12,{n:2,tilt:.3});vambrace(G,'main','acc',{h
   G.panel('L',s,'main',PP,[.115,.43],.018,{nu:24,nv:14,bev:.08,fn:(a,y)=>.01*Math.exp(-a*a*8)+.012*Math.exp(-(((y-.33)/.08)**2))*(cos(a)<0?1:.2)});G.panel('L',s,'glow',[-.1,.1],[.2,.36],.034,{nu:4,nv:8,bev:.3});G.panel('L',s,'acc',PP,[.112,.13],.024,{nu:20,nv:4,bev:.3});
   G.panel('L',s,'main',[-.85,.85],u=>[.465+.02*abs(u),.565-.02*abs(u)],.022,{bulge:.014,nu:12,nv:8});});
  belt2(G,'dark','acc');G.cyl(2,[0,1.392,.142],.042,.05,.036,'dark',[PI/2,0,0],24);G.torus(2,[0,1.392,.162],.036,.0065,'main',[PI/2,0,0],24,6);G.cyl(2,[0,1.392,.158],.026,.026,.014,'glow',[PI/2,0,0],3);G.torus(2,[0,1.392,.162],.027,.003,'glow',[PI/2,0,0],24,5);},
-aegis(G,P){kit(G,P,{heavy:1,emblem:'star',sh:1.12});two(s=>{G.panel('T',1,'plate',s>0?(v=>[mix(2.55,2.05,v),2.95]):(v=>[-2.95,-mix(2.55,2.05,v)]),[1.3,1.475],.013,{bulge:.008,nu:12,nv:11,bev:.14});for(let i=0;i<2;i++)G.dome(s,'plate',[.112-.004*i,.09,.118-.004*i],[-.52-.3*i,-.16-.3*i],[-1.3,1.3],{tilt:.42,nu:22,nv:7,c:[0,1.462-.008*i,0]});
+aegis(G,P){kit(G,P,{heavy:1,emblem:'porta',sh:1.12});two(s=>{G.panel('T',1,'plate',s>0?(v=>[mix(2.55,2.05,v),2.95]):(v=>[-2.95,-mix(2.55,2.05,v)]),[1.3,1.475],.013,{bulge:.008,nu:12,nv:11,bev:.14});for(let i=0;i<2;i++)G.dome(s,'plate',[.112-.004*i,.09,.118-.004*i],[-.52-.3*i,-.16-.3*i],[-1.3,1.3],{tilt:.42,nu:22,nv:7,c:[0,1.462-.008*i,0]});
   G.panel('L',s,'trim',[-1.1,1.1],u=>[.598-.045*abs(u),.61-.045*abs(u)],.034,{nu:10,nv:4,bev:.3});});for(let i=0;i<6;i++)G.panel('T',1,i%2?'trim':'plate',[PI-.13+.008*i,PI+.13-.008*i],[1.07+.066*i,1.125+.066*i],.018,{bulge:.006,nu:7,nv:6,bev:.28});},
 arcan(G,P){pauld(G,P,'dark','trim',1.02,{n:3,tilt:.38});vambrace(G,'dark','trim',{h:.014,flare:.022,y:[.915,1.11]});greave(G,'dark','trim',{h:.015,ridge:.018});
  two(s=>{G.panel('T',1,'main',sd(s,.02,1.5),u=>[1.315,1.48],.01,{bulge:.007,nu:18,nv:11,bev:.1});G.panel('T',1,'strap',s>0?(v=>[mix(.05,1.25,v),mix(.3,1.45,v)]):(v=>[-mix(.3,1.45,v),-mix(.05,1.25,v)]),[1.2,1.5],.02,{nu:5,nv:16,bev:.25});G.panel('T',1,'trim',s>0?(v=>[mix(.42,.2,v),mix(.48,.26,v)]):(v=>[-mix(.48,.26,v),-mix(.42,.2,v)]),[1.08,1.31],.009,{nu:4,nv:12,bev:.3});
@@ -79,9 +81,8 @@ vertex(G,P){two(s=>{ // vestit ajustat: canvis de color amb filet, llançafils i
   G.panel('T',1,'acc',s>0?(v=>[mix(.5,1.12,v**.8),mix(.545,1.17,v**.8)]):(v=>[-mix(.545,1.17,v**.8),-mix(.5,1.12,v**.8)]),[1.0,1.36],.0035,{nu:4,nv:18,bev:.3});
   G.panel('A',s,'acc',PP,[1.262,1.27],.0035,{nu:18,nv:4,bev:.3});G.panel('A',s,'acc',PP,[1.092,1.1],.0035,{nu:18,nv:4,bev:.3});G.panel('L',s,'acc',PP,u=>[.47-.05*u*u,.478-.05*u*u],.0035,{nu:22,nv:4,bev:.3});
   G.panel('A',s,'rim',PP,[.925,.96],.011,{nu:20,nv:6,bev:.25});G.panel('A',s,'rim',[-1.1,.4],[.915,.985],.017,{nu:9,nv:8,bev:.25});G.panel('A',s,'glow',[-.6,-.1],[.935,.965],.021,{nu:6,nv:5,bev:.3});G.panel('L',s,'rim',PP,[.035,.06],.006,{nu:20,nv:4,bev:.3});});
-  // emblema propi: un rombe i quatre arestes que en surten, com el vèrtex d'un poliedre
-  const z=u=>.16-.32*u*u,E=(L,w)=>two(s=>G.path(2,L.map(([x,y],i)=>[s*x,y,z(x),w*(i===L.length-1?.2:1)]),'emb',4,2));
-  G.spike(2,[0,1.425,.158],.021,.05,'emb',null,4);G.spike(2,[0,1.378,.158],.021,.045,'emb',[PI,0,0],4);E([[.03,1.415],[.085,1.46],[.125,1.468]],.0062);E([[.026,1.392],[.075,1.352],[.082,1.29]],.0062);E([[.03,1.404],[.055,1.404],[.1,1.404]],.003);
+  // emblema propi: una V de dos galons que baixa fins al melic
+  const z=u=>.16-.32*u*u;two(s=>{for(const[y,w]of[[0,.0105],[-.052,.0065]])G.path(2,[[s*.118,1.47+y,z(.118),w*.5],[s*.06,1.405+y,z(.06),w],[0,1.33+y,z(0),w*1.1]],'emb',6,3);});
  },
 solara(G,P){kit(G,P,{emblem:'sun'});two(s=>{for(let i=0;i<5;i++)G.spike(s>0?4:7,[s*(P.sw+.06+.016*i),1.545-.034*i,-.05+.022*i],.0145,.19-.022*i,'plate',[(i-1.5)*.2-.1,0,-s*(.5+.3*i)],4);for(let i=0;i<3;i++)G.panel('L',s,i%2?'dark':'plate',[-.9+.95*i,0+.95*i],u=>[.74-.08*(1-abs(u))+.02*i,.955],.02+.003*(i%2),{nu:9,nv:10,bev:.18});});
  for(let i=0;i<5;i++)G.panel('T',1,'plate',[PI-.16+.022*i,PI+.16-.022*i],u=>[1.09+.056*i+.01*abs(u),1.135+.056*i+.01*abs(u)],.012,{bulge:.004,nu:7,nv:5,bev:.28});},

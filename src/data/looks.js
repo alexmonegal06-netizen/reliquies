@@ -176,8 +176,8 @@ HERO_LOOKS.ragnor.suits[0].name='Colós ancestral';Object.assign(HERO_LOOKS.ragn
 SM('ragnor_h',{rock:['#6a6253',.9],moss:['#56782a',1],mag:['#ff8a1c',.4,0,3.4]});
 // tercera fornada i arquer nou
 Object.assign(HERO_LOOKS,LOOKS3);HERO_LOOKS.helion.head={build:MASKS.helion};Object.assign(HERO_LOOKS.hawker.mats,HAWK.mats);HERO_LOOKS.hawker.extra=HAWK.extra;HERO_LOOKS.hawker.weapon=HAWK.weapon;Object.assign(HERO_LOOKS.hawker,{zt:()=>'main',za:()=>'main',zl:()=>'main'});
-// Vèrtex: segona pell amb teranyina (la rugositat .4713 activa el dibuix), lents grans i cos àgil
-{const W=.4713,V=HERO_LOOKS.vertex;Object.assign(V.mats,{main:['#12a899',W],dark:['#171b30',.55],acc:['#ff6a4a',.4,0,.5],rim:['#07090d',.35],lens:['#f4f8fa',.18,0,.75],emb:['#f4fbfa',.3,0,.6],glow:['#58ffe9',.3,0,2.4]});
+// Vèrtex: vestit d'acròbata llis, visera en V, cabell al vent i cos àgil
+{const W=.5,V=HERO_LOOKS.vertex;Object.assign(V.mats,{main:['#12a899',W],dark:['#171b30',.55],acc:['#ff6a4a',.4,0,.5],rim:['#07090d',.35],lens:['#ff7a55',.18,.2,1.3],hair:['#3a2030',.6],root:['#24131e',.8],emb:['#ff7a55',.3,.2,.9],glow:['#58ffe9',.3,0,2.4]});
 Object.assign(V,{extra:(G,P)=>OUT.vertex(G,P),back:undefined,cape:undefined,lk:1.13,nk:.034,P:{...V.P,sw:.178,arm:.84,leg:.93,chest:.9,waist:.8,hip:.9,head:1.04,neck:.86},
  zt:(y,a)=>{const q=Math.abs(a);return y>1.36||q<.52+.62*Math.max(0,Math.min(1,(y-1)/.36))**.8?'main':'dark';},za:y=>y>1.266?'main':y>1.096?'dark':'main',zl:y=>y>.44?'dark':'main'});
-V.suits=[{name:'Turquesa i nit'},{name:'Sigil urbà',m:{main:['#23262f',W],dark:['#0e1015',.55],acc:['#7c5cff',.4,0,.8],emb:['#9a7cff',.3,0,1.6],lens:['#e6e0ff',.18,0,1]}},{name:'Festa major',m:{main:['#f2b21e',W],dark:['#8a1c3a',.55],emb:['#5a1028',.35,.2]}},...(V.suits.slice(3)||[])];}
+V.suits=[{name:'Turquesa i nit'},{name:'Sigil urbà',m:{main:['#23262f',W],dark:['#0e1015',.55],acc:['#7c5cff',.4,0,.8],emb:['#9a7cff',.3,0,1.6],lens:['#9a7cff',.18,.2,1.4],hair:['#c9c4e6',.6]}},{name:'Festa major',m:{main:['#f2b21e',W],dark:['#8a1c3a',.55],emb:['#8a1c3a',.35,.2],lens:['#c81e50',.18,.2,1],hair:['#5a2a18',.6]}},...(V.suits.slice(3)||[])];}
