@@ -14,7 +14,7 @@ const recorregut=async v=>{const sdk=v!=='itch',full=v.endsWith('full'),p=await 
   comprova(await p.js("G.state==='play'&&G.mission.def.id==='c1m1'&&!G.cine"),'el jugador nou no entra directe');comprova(await p.js("document.documentElement.lang==='en'&&document.title==='Relics: Cosmic War'"),'no és en anglès');
   if(sdk)comprova(!(await reg()).includes('start'),'start abans de tocar res');
   const a=await p.js('[G.hero.pos.x,G.hero.pos.z]');await p.tecla('KeyW',true);await p.fins(`Math.hypot(G.hero.pos.x-(${a[0]}),G.hero.pos.z-(${a[1]}))>3`,15000);await p.tecla('KeyW',false);if(sdk)comprova((await reg()).filter(x=>x==='start').length===1,'falta start');
-  await prem(p,'KeyJ');await p.fins('!!G.hero.act',4000);
+  await p.js("window.ATC=0;{const h=G.hero,f=h.light;h.light=function(){window.ATC=1;return f.apply(this,arguments);};}");await prem(p,'KeyJ');await p.fins('ATC',4000).catch(async e=>{throw Error(e.message+' '+await p.js("JSON.stringify({st:G.state,mort:G.hero.dead,at:G.hero.stunT,act:G.hero.act?.clip,buf:G.hero.buf,cine:!!G.cine,hold:G.hold,on:G.input.on,id:G.hero.id})"));});
   await prem(p,'KeyP');await p.fins("G.state==='pause'");await p.dorm(250);if(sdk)comprova((await reg()).at(-1)==='stop'||(await reg()).includes('stop'),'la pausa no fa stop');await p.boto('[data-pz=res]');await p.fins("G.state==='play'");
   await p.js("G.auto=true;G.ui.sfx;void(G.mission.opt.noCine=true);G.mission.win()");for(let i=0;i<60&&!await p.js("!!document.querySelector('[data-end]')");i++){await p.js('G.cine&&G.cine.abort(true)');await p.dorm(300);}
   await surt(p,'[data-end=next]');comprova(await p.js("!!document.querySelector('[data-premi]')")===full,'botó de premi');if(sdk)comprova((await reg()).some(x=>x==='festa'),'falta happytime');

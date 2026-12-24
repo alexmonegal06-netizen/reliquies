@@ -87,7 +87,7 @@ export class Hero extends Actor{
     for(let i=0;i<3;i++)if(c.s[i]){if(can)this.skill(i);else this.buf=['s',i,.35];}
     if(c.atk){this.holdT=0;this.armed=true;if(can)this.light();else this.buf=['a',0,.3];}
     if(c.atkHeld&&this.armed){this.holdT+=dt;if(this.holdT>.36&&(can||this.act?.u>.55)&&this.stunT<=0){this.armed=false;this.cancel();this.tg=this.target(this.d.ranged?36:14);if(this.tg)this.face(this.tg);HEAVY[this.id](this,G,this.tg);this.comboT=0;}}else if(!c.atkHeld)this.armed=false;
-    if(this.buf){this.buf[2]-=dt;if(this.buf[2]<0)this.buf=null;else if(this.canAct){const b=this.buf;this.buf=null;b[0]==='a'?this.light():this.skill(b[1]);}}
+    if(this.buf){this.buf[2]-=this.stunT>0?dt*.35:dt;if(this.buf[2]<0)this.buf=null;else if(this.canAct){const b=this.buf;this.buf=null;b[0]==='a'?this.light():this.skill(b[1]);}}
     // moviment
     this.runT=c.mag>.85&&!this.act?this.runT+=dt:0;let sp=this.speed*(this.runT>1?G.free?1.75:1.32:1)*(this.conf===2&&this.id==='nexar'?1.35:1)*(this.camo>0?1.2:1)*(this.slowT>0?.45:1)*(this.blocking?.35:1);
     if(this.fly)sp=(this.d.fly||14)*(this.runT>.8?1.45:.8)*(this.blocking?.5:1)*(this.slowT>0?.5:1);if(this.act&&!this.act.free)sp*=this.act.mv??.2;
