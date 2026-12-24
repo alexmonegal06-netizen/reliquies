@@ -1,5 +1,7 @@
 // Atmosfera compartida: boira amb resplendor del sol i materials d'escenari amb variació, molsa/neu i bassals.
 import * as THREE from 'three';
+// alçada del dibuix en píxels, per als efectes que no poden ser més prims que un píxel
+export const ALT={value:768};
 export const SUN={d:{x:0,y:1,z:0},c:{r:0,g:0,b:0}}; // objectes plans: tots els materials en comparteixen la referència
 export const TIME={value:0};
 const C=THREE.ShaderChunk,add={fSd:{value:SUN.d},fSc:{value:SUN.c}};

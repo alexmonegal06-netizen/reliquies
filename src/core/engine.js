@@ -6,7 +6,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {view,fit} from './view.js';
 import {nivell} from './util.js';
 import {LightPass} from '../gfx/post.js';
-import {SUN} from '../gfx/atmos.js';
+import {SUN,ALT} from '../gfx/atmos.js';
 export const PROFILES={
   rendiment:{name:'Rendiment',dpr:1.1,min:.6,shadow:0,bloom:false,part:700,lights:0,env:64,detail:0,fps:60,msaa:0},
   equilibrat:{name:'Equilibrat',dpr:1.75,min:1.1,shadow:1024,bloom:true,part:1400,lights:1,env:128,detail:1,fps:60,msaa:2,ao:8},
@@ -35,7 +35,7 @@ export class Engine{
   // baixada automàtica: prepara els programes del perfil nou mentre es continua jugant i només llavors fa el canvi
   async baixa(n){if(this.baixant)return;this.baixant=1;try{if(!PROFILES[n].shadow&&this.q.shadow){this.ombres(false);this.encarrega();this.ombres(true);await this.punt(6000);}this.setProfile(n,3);}finally{this.baixant=0;}}
   mkComp(){const r=this.r,ple=this.q.bloom;r.toneMappingExposure=ple?1.05:1.25;this.bloom=null;{const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:this.q.msaa,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)});const c=this.comp=new EffectComposer(r,rt);c.addPass(new RenderPass(this.scene,this.cam));let tL;if(ple){const lp=this.lp=new LightPass(this.cam,this.q.ao);c.addPass(lp);tL=lp.rt.texture;this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.26,.45,1.05);c.addPass(this.bloom);}else{tL=this.clar||(this.clar=new THREE.DataTexture(new Uint8Array([255,0,0,255]),1,1));tL.needsUpdate=true;}const op=new OutputPass();this.fxu={uSh:{value:new THREE.Vector4(.5,.5,0,0)},uAs:{value:1.7},uFx:{value:0},tL:{value:tL},uPx:{value:new THREE.Vector2()},uSun:{value:SUN.c}};Object.assign(op.uniforms,this.fxu);const fs=op.material.fragmentShader.replace('void main()',`uniform vec4 uSh;uniform float uAs;uniform sampler2D tL;uniform vec2 uPx;uniform vec3 uSun;uniform float uFx;
-vec3 cp(vec2 u){vec3 c=min(texture2D(tDiffuse,u).rgb,vec3(60.));return c/(1.+max(c.r,max(c.g,c.b)));}
+vec3 cp(vec2 u){vec3 c=texture2D(tDiffuse,u).rgb;/* un valor impossible en un sol píxel d'un efecte no ha de sortir blanc */c=vec3(c.r>=0.?min(c.r,60.):0.,c.g>=0.?min(c.g,60.):0.,c.b>=0.?min(c.b,60.):0.);return c/(1.+max(c.r,max(c.g,c.b)));}
 vec3 lit(vec2 u){vec3 c=cp(u),a=cp(u+vec2(uPx.x,0.)),b=cp(u-vec2(uPx.x,0.)),d=cp(u+vec2(0.,uPx.y)),e=cp(u-vec2(0.,uPx.y));vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e)));
  if(uFx>.5){const vec3 L=vec3(.299,.587,.114);float la=dot(a,L),lb=dot(b,L),ld=dot(d,L),le=dot(e,L),lc=dot(c,L),l0=min(lc,min(min(la,lb),min(ld,le))),l1=max(lc,max(max(la,lb),max(ld,le)));
   if(l1-l0>max(.025,l1*.1)){vec2 g=vec2(le-ld,la-lb);g=clamp(g/(min(abs(g.x),abs(g.y))+max((la+lb+ld+le)*.03,.008)),-6.,6.)*uPx;vec3 A=.5*(cp(u-g*.1667)+cp(u+g*.1667)),B=A*.5+.25*(cp(u-g*.5)+cp(u+g*.5));float q=dot(B,L);c=q<l0||q>l1?A:B;}}
@@ -47,7 +47,7 @@ void main()`).replace('gl_FragColor = texture2D( tDiffuse, vUv );','vec2 sv=(vUv
   big(on){this.half=!!on;const n=!STEP[this.L][3]?0:on?Math.min(2,this.q.msaa):this.q.msaa;if(this.fxu)this.fxu.uFx.value=n?0:1;for(const t of this.comp?[this.comp.renderTarget1,this.comp.renderTarget2]:[])if(t.samples!==n){t.samples=n;t.dispose();}}
   resize(){fit();const w=view.w,h=view.h;this.w=w;this.h=h;const p=Math.min(devicePixelRatio||1,this.q.dpr)*this.scale;this.r.setPixelRatio(p);this.r.setSize(w,h,false);
     if(this.comp){this.comp.setPixelRatio(p);this.comp.setSize(w,h);this.bloom?.setSize(w*p*.5,h*p*.5);}
-    this.cam.aspect=w/h;if(this.fxu){this.fxu.uAs.value=w/h;this.fxu.uPx.value.set(1/(w*p),1/(h*p));}this.cam.updateProjectionMatrix();}
+    ALT.value=h*p;this.cam.aspect=w/h;if(this.fxu){this.fxu.uAs.value=w/h;this.fxu.uPx.value.set(1/(w*p),1/(h*p));}this.cam.updateProjectionMatrix();}
   // qualitat dinàmica: esglaons cada cop més lleugers fins que va fi. Si es queda clavat a 30 fps tant a dalt com a baix (mode estalvi), torna a la nitidesa i no insisteix.
   lvl(n){this.L=n;const[s,l,b]=STEP[n],D=Math.min(devicePixelRatio||1,this.q.dpr);
     // el mínim de nitidesa no pot passar mai del que té la pantalla: en una d'1× faria pujar la resolució en lloc de baixar-la
