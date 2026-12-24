@@ -171,7 +171,7 @@ export class Game{
   // la cambra de relíquies es construeix un sol cop i es queda a punt
   relIn(){if(!this.rel){for(const a of this.menuActs||[])a.rig.grp.visible=false;const r=this.rel0||(this.rel0=new RelicScene(this));r.enter();this.rel=r;}else if(this.rel.ph!=='idle')this.rel.reset();return this.rel;}
   // porta els personatges de la portada i deixa els programes gràfics compilats abans de treure la pantalla de càrrega
-  async menuReady(){this.hold=1;await prep(this.mq.map(s=>['h',s.id,s.sk]),this.eng.q.detail,{lite:TOUCH});while(this.mq.length){this.menuAdd();await new Promise(r=>setTimeout(r));}this.relWarm();this.hold=0;this.menuFrame(.016);}
+  async menuReady(){this.hold=1;await prep(this.mq.map(s=>['h',s.id,s.sk]),this.eng.q.detail,{lite:TOUCH});while(this.mq.length){this.menuAdd();await new Promise(r=>setTimeout(r));}if(!this.menuActs)return;this.relWarm();this.hold=0;this.menuFrame(.016);}
   relWarm(){if(this.rel0||this.state!=='menu')return;this.relIn().update(.016);this.relOut();}
   // canvi de pantalla: es reaprofiten els personatges que ja hi són i els nous entren d'un en un quan la forja els té a punt
   menuScene(ids,mode){this.relOut();const D=this.save.d,L=view.w>view.h,PS=mode==='title'&&L?this.poster():null,lite=TOUCH&&mode!=='hero';if(PS)ids=PS.map(p=>p[0]);else if(mode==='title')ids=['vertex','voltar','solara'];
