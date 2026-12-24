@@ -20,3 +20,5 @@ export function vnoise(x,y,s=0,p=0){let xi=Math.floor(x),yi=Math.floor(y);const 
  return lerp(lerp(H(x0,y0,s),H(x1,y0,s),u),lerp(H(x0,y1,s),H(x1,y1,s),u),v);}
 export function fbm(x,y,s=0,o=4,p=0){let a=.5,r=0;for(let i=0;i<o;i++){r+=a*vnoise(x,y,s+i*17,p);x*=2;y*=2;p*=2;a*=.5;}return r;}
 export const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// força de la gràfica pel nom: 0 molt justa · 1 integrada · 2 dedicada o desconeguda
+export const nivell=s=>/SwiftShader|llvmpipe|Basic Render/i.test(s)||/Intel/i.test(s)&&!/Arc|Iris/i.test(s)?0:/Intel/i.test(s)&&!/Arc.*\b[AB]\d{3}/i.test(s)||/Radeon(\(TM\))?( RX)?( Vega)?( \d+M?)? Graphics|Vega (\d|1[01])\b/i.test(s)?1:2;

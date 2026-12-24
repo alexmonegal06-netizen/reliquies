@@ -209,6 +209,14 @@ float up=max(0.,objectNormal.y*.35+.65);transformed+=normalize(objectNormal)*(.0
 const cache=new Map();
 export const CFG={face:960,near:15};
 export {cache as RC};
+// malla ajuntada: els vèrtexs que cauen a la mateixa cel·la passen a ser-ne un de sol. Només canvia l'índex; els atributs es comparteixen.
+function ajunta(g,c,fi){const P=g.attributes.position.array,N=g.attributes.normal.array,S=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,X=g.index.array,n=P.length/3,R=new Uint32Array(n),M=new Map(),o=[];
+  for(let i=0;i<n;i++){const j=i*3,b=W[i*4]>=.5?S[i*4]:S[i*4+1];let d=0;if(fi){const x=Math.abs(N[j]),y=Math.abs(N[j+1]),z=Math.abs(N[j+2]);d=x>y&&x>z?(N[j]<0?0:1):y>z?(N[j+1]<0?2:3):N[j+2]<0?4:5;}
+    const k=((((Math.floor(P[j]/c)+512)*1024+Math.floor(P[j+1]/c)+512)*1024+Math.floor(P[j+2]/c)+512)*16+b)*6+d,v=M.get(k);if(v===undefined)M.set(k,R[i]=i);else R[i]=v;}
+  for(let i=0;i<X.length;i+=3){const a=R[X[i]],b=R[X[i+1]],d=R[X[i+2]];if(a!==b&&b!==d&&a!==d)o.push(a,b,d);}return new Uint32Array(o);}
+// [per veure de lluny, per a les ombres]
+export const lluny=g=>[ajunta(g,.028,1),ajunta(g,.05,0)];
+const cosi=(g,i)=>{const u=g.userData,L=u.cg||(u.cg=[]);if(L[i])return L[i];if(!u.far)u.far=lluny(g);const o=new THREE.BufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(new THREE.BufferAttribute(u.far[i],1));o.boundingSphere=g.boundingSphere;g.addEventListener('dispose',()=>o.dispose());return L[i]=o;};
 export function model(look,mats,q=1,lite=0){const B=buildBody(look,mats,q,lite?(q?.4:.5):1),g=reshape(B.geo(),look);if(B.face)g.userData.face={geo:faceGeo(B.face.H,joints(heroP(look))[3]),f:B.face.f};return g;}
 // material retirat: se'n guarden uns quants perquè el programa gràfic no es llenci i s'hagi de tornar a compilar
 const old=new Map();export function retire(m){const k=m.customProgramCacheKey(),L=old.get(k)||[];old.set(k,L);L.push(m);if(L.length>5)L.shift().dispose();}
@@ -216,7 +224,8 @@ export function makeRig(look,mats,key,q=1,self=false,lite=false){
   const has=!!look.head?.build,get=(k,l)=>{let g=cache.get(k);if(!g)cache.set(k,g=model(look,mats,q,l));return g;},g=lite&&has?get(key+'~',1):get(key,0);
   {const F=g.userData.face;if(F&&!F.tex){F.tex=faceMesh(F.f,mats,null,8,q?(lite?Math.min(480,CFG.face):CFG.face):560);g.addEventListener('dispose',()=>{F.geo.dispose();F.tex.dispose();});}}
   // versió lleugera per a quan és lluny (rig.lod tria segons la distància a la càmera)
-  const gf=has&&!lite?get(key+'~',1):null;
+  // els enemics també en tenen, però només quan el fil de models ja l'ha feta: mai no s'esculpeix a mig joc
+  let gf=has?(lite?g:get(key+'~',1)):null;const lleu=()=>gf||(has?null:gf=cache.get(key+'~')||null),foe=/^[eb]_/.test(key),ombra=()=>lleu()?cosi(gf,1):null;let nv=0;
   const P=heroP(look),J=joints(P),sq=stretch(look),bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;return b;});
   if(sq){J.forEach((j,i)=>{j[1]=legY(j[1],sq)-(i===3?sq.n:0);});}
   PAR.forEach((p,i)=>{const o=p<0?[0,0,0]:J[p];bones[i].position.set(J[i][0]-o[0],J[i][1]-o[1],J[i][2]-o[2]);if(p>=0)bones[p].add(bones[i]);});
@@ -228,9 +237,10 @@ export function makeRig(look,mats,key,q=1,self=false,lite=false){
   const im=inkMat(mat.u),ol=new THREE.SkinnedMesh(g,im);ol.bind(mesh.skeleton,mesh.bindMatrix);ol.boundingSphere=mesh.boundingSphere;grp.add(ol);for(const s in wp){const o=new THREE.Mesh(wp[s].geometry,im);wp[s].add(o);}
   let fc=null;if(g.userData.face){const F=g.userData.face,fm=charMaterial(false,mat.u,F.tex);fc=new THREE.Mesh(F.geo,fm);fc.renderOrder=1;fc.receiveShadow=self;bones[3].add(fc);fm.map=F.tex;fc.userData.t=Math.random()*3;fc.onBeforeRender=()=>{const t=(U.time.value+fc.userData.t)%4.3;mat.u.uBl.value=t<.13?1:0;};}
   if(look.back){let kg=cache.get(key+'_k');if(!kg){const G=new GB(mats);look.back(G);cache.set(key+'_k',kg=G.geo(false));}const bm=new THREE.Mesh(kg,wmat);bones[2].add(bm);wp.back=bm;}
-  const lod=(cam,p,H)=>{if(!gf)return;const d=cam.distanceTo(p)/H,k=q?CFG.near:8,f=mesh.geometry===gf;if(f?d<k*.9:d>k){mesh.geometry=f?g:gf;ol.visible=f;}};
+  // 0 sencer · 1 lleuger · 2 lluny; el marge evita que vagi i vingui quan és just al límit
+  const lod=(cam,p,H)=>{if(!lleu())return;const d=cam.distanceTo(p)/H,a=q?CFG.near:8,k=foe?a*.55:a,m=nv===2?.9:1,n=d>(q?16:12)*m?2:d>k*(nv===1?.9:1)?1:0;if(n!==nv){nv=n;mesh.geometry=n>1?cosi(gf,0):n?gf:g;ol.geometry=mesh.geometry;}ol.visible=lite||d<a;};
   // aura d'energia: una segona pell que crema al voltant de la silueta
   let am=null;const aura=(c,k)=>{if(k<.02){if(am)am.visible=false;return;}if(!am){am=new THREE.SkinnedMesh(gf||g,auraMat());am.bind(mesh.skeleton,mesh.bindMatrix);am.boundingSphere=mesh.boundingSphere;am.renderOrder=3;grp.add(am);}am.visible=true;am.material.uniforms.k.value.set(c);am.material.uniforms.a.value=k;};
-  return{grp,mesh,bones,lod,aura,mat,u:mat.u,wp,hipY:J[0][1],look};
+  return{grp,mesh,bones,lod,lleu,ombra,aura,mat,u:mat.u,wp,hipY:J[0][1],look};
 }
 export function clearRigCache(keep){for(const[k,g]of cache)if(!keep(k)){g.dispose();cache.delete(k);}}

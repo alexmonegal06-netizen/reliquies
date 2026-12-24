@@ -26,7 +26,7 @@ const POST=[['vertex',.15,3.1,-.12,0,'reach'],['solara',-1.5,.9,.25,.75,'hover']
 const ROCK=new THREE.DodecahedronGeometry(1,0);
 export class Game{
   constructor(canvas,save,audio,input){
-    this.save=save;this.audio=audio;this.input=input;this.eng=new Engine(canvas,save.d.opt.gfx);this.scene=this.eng.scene;this.fx=new FX(this.eng,this.scene);this.fx.focus=()=>this.hero&&!this.hero.dead?this.hero.c:null;this.time=0;this.state='menu';
+    this.save=save;this.audio=audio;this.input=input;this.eng=new Engine(canvas,save.d.opt.gfx);this.eng.casters=()=>this.state==='menu'?this.menuActs||[]:[...this.team,...this.enemies];this.scene=this.eng.scene;this.fx=new FX(this.eng,this.scene);this.fx.focus=()=>this.hero&&!this.hero.dead?this.hero.c:null;this.time=0;this.state='menu';
     this.reset();this.camYaw=0;this.camPitch=.22;this.camD=5;this.camP=V(0,5,-8);this.camF=V();this.fov=60;this.lookT=9;this.ts=1;this.slowT=0;this.stopT=0;this.auto=false;this.freeze=false;this.rockM=new THREE.MeshStandardMaterial({color:'#7a6a60',roughness:.9,emissive:'#ff5a1a',emissiveIntensity:.18});
   }
   reset(){this.free=false;this.style?this.style.reset():this.style=new Style(this);for(const a of[...(this.team||[]),...(this.enemies||[]),...(this.structs||[]),...(this.decoys||[])])a.remove();for(const p of this.projs||[])this.killProj(p);for(const p of this.pick||[])this.fx.kill(p.e);this.team=[];this.enemies=[];this.structs=[];this.decoys=[];this.projs=[];this.fields=[];this.timers=[];this.pick=[];this.threats=[];this.hero=null;this.link=0;this.comboN=0;this.comboT=0;this.usedInstant=false;this.lvK={hp:1,dmg:1,bhp:1};this.fx?.clear();this.boss=null;this.stage=null;}

@@ -19,7 +19,7 @@ if(G){
   // qui no ha jugat mai entra directe a la primera missió; el menú ve després
   if(nou&&!DEV||location.hash==='#nou'){if(TOUCH){CFG.face=560;CFG.near=6;}try{G.audio.prep();}catch(e){G.audio.c=null;}ui.play(MISSIONS[0],MISSIONS[0].fix,{noPre:true}).then(()=>Portal.carregat()).catch(mal);}
   else ui.load({title:'Relíquies',camp:0},async()=>{G.toMenu();ui.title();if(TOUCH){CFG.face=560;CFG.near=6;}try{G.audio.prep();}catch(e){G.audio.c=null;}await Promise.race([G.menuReady(),new Promise(r=>setTimeout(r,9000))]);Portal.carregat();if(view.rot)setTimeout(()=>ui.toast('Gira el dispositiu: es juga en horitzontal'),500);}).catch(mal);
-  G.eng.auto=()=>{const o=save.d.opt;if(!o.gfxA||o.gfx==='rendiment'||G.state!=='play')return false;o.gfx=o.gfx==='qualitat'?'equilibrat':'rendiment';G.eng.setProfile(o.gfx);save.store();return true;};
+  G.eng.auto=()=>{const o=save.d.opt;if(!o.gfxA||o.gfx==='rendiment'||G.state!=='play')return false;o.gfx=o.gfx==='qualitat'?'equilibrat':'rendiment';G.eng.baixa(o.gfx);save.store();return true;};
   Portal.enSilenciar(()=>snd.vol());
   // el portal sap quan es juga de debò: des del primer toc, i mai en pausa, al menú o a la pantalla final
   let tocat=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{tocat=true;},{passive:true,capture:true});
